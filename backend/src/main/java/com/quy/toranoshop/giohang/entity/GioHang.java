@@ -4,6 +4,8 @@ import com.quy.toranoshop.khachhang.entity.KhachHang;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -25,8 +27,9 @@ import lombok.Setter;
 public class GioHang {
 
     @Id
-    @Column(name = "MaGioHang", nullable = false)
-    private String maGioHang;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "MaGioHang")
+    private Long maGioHang;
 
     @Builder.Default
     @Column(name = "TongTien", nullable = false)

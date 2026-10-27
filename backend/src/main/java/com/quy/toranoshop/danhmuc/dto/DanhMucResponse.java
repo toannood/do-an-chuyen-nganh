@@ -12,6 +12,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class DanhMucResponse {
-    private String maDanhMuc;
+
+    private Long maDanhMuc;
     private String tenDanhMuc;
 }

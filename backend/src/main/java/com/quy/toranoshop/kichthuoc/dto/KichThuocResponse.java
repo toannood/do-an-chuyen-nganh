@@ -12,6 +12,7 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class KichThuocResponse {
-    private String maKichThuoc;
+
+    private Long maKichThuoc;
     private String tenKichThuoc;
 }

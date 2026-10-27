@@ -12,6 +12,6 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class MauRequest {
-    private String maMau;
+
     private String tenMau;
 }

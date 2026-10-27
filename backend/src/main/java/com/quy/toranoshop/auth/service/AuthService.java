@@ -1,0 +1,56 @@
+package com.quy.toranoshop.auth.service;
+
+import com.quy.toranoshop.auth.dto.AuthResponse;
+import com.quy.toranoshop.auth.dto.DangKyRequest;
+import com.quy.toranoshop.auth.dto.DangNhapRequest;
+import com.quy.toranoshop.common.exception.AppException;
+import com.quy.toranoshop.enums.ErrorCode;
+import com.quy.toranoshop.enums.LoaiTaiKhoan;
+import com.quy.toranoshop.taikhoan.entity.TaiKhoan;
+import com.quy.toranoshop.taikhoan.repository.TaiKhoanRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class AuthService {
+
+    private final TaiKhoanRepository taiKhoanRepository;
+    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
+
+    public AuthResponse dangKy(DangKyRequest request) {
+        if (taiKhoanRepository.existsByEmail(request.getEmail())) {
+            throw new AppException(ErrorCode.EMAIL_EXISTED);
+        }
+
+        TaiKhoan taiKhoan = TaiKhoan.builder()
+                .email(request.getEmail())
+                .matKhau(passwordEncoder.encode(request.getMatKhau()))
+                .loaiTaiKhoan(LoaiTaiKhoan.NGUOI_DUNG)
+                .build();
+
+        return toResponse(taiKhoanRepository.save(taiKhoan));
+    }
+
+    public AuthResponse dangNhap(DangNhapRequest request) {
+        TaiKhoan taiKhoan = taiKhoanRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new AppException(ErrorCode.TAI_KHOAN_NOT_FOUND));
+
+        boolean hopLe = passwordEncoder.matches(request.getMatKhau(), taiKhoan.getMatKhau());
+        if (!hopLe) {
+            throw new AppException(ErrorCode.SAI_MAT_KHAU);
+        }
+
+        return toResponse(taiKhoan);
+    }
+
+    private AuthResponse toResponse(TaiKhoan taiKhoan) {
+        return AuthResponse.builder()
+                .maTaiKhoan(taiKhoan.getMaTaiKhoan())
+                .email(taiKhoan.getEmail())
+                .loaiTaiKhoan(taiKhoan.getLoaiTaiKhoan())
+                .build();
+    }
+}

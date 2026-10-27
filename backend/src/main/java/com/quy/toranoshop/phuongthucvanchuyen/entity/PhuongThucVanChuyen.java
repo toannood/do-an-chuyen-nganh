@@ -2,6 +2,8 @@ package com.quy.toranoshop.phuongthucvanchuyen.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
@@ -21,8 +23,9 @@ import lombok.Setter;
 public class PhuongThucVanChuyen {
 
     @Id
-    @Column(name = "MaPhuongThucVanChuyen", nullable = false)
-    private String maPhuongThucVanChuyen;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "MaPhuongThucVanChuyen")
+    private Long maPhuongThucVanChuyen;
 
     @Column(name = "TenPhuongThucVanChuyen", nullable = false)
     private String tenPhuongThucVanChuyen;

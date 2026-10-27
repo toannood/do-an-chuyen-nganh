@@ -12,6 +12,6 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class DanhMucRequest {
-    private String maDanhMuc;
+
     private String tenDanhMuc;
 }

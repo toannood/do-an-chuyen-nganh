@@ -3,6 +3,10 @@ package com.quy.toranoshop.giamgia.entity;
 import com.quy.toranoshop.enums.LoaiHinhGiamGia;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
@@ -23,8 +27,9 @@ import lombok.Setter;
 public class GiamGia {
 
     @Id
-    @Column(name = "MaGiamGia", nullable = false)
-    private String maGiamGia;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "MaGiamGia")
+    private Long maGiamGia;
 
     @Column(name = "GiaTriGiam")
     private BigDecimal giaTriGiam;
@@ -35,6 +40,7 @@ public class GiamGia {
     @Column(name = "NgayKetThuc")
     private LocalDateTime ngayKetThuc;
 
+    @Enumerated(EnumType.STRING)
     @Column(name = "LoaiHinhGiamGia")
     private LoaiHinhGiamGia loaiHinhGiamGia;
 }

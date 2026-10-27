@@ -2,6 +2,8 @@ package com.quy.toranoshop.khuyenmai.entity;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
@@ -21,8 +23,9 @@ import lombok.Setter;
 public class KhuyenMai {
 
     @Id
-    @Column(name = "MaKhuyenMai", nullable = false)
-    private String maKhuyenMai;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "MaKhuyenMai")
+    private Long maKhuyenMai;
 
     @Column(name = "TenKhuyenMai")
     private String tenKhuyenMai;

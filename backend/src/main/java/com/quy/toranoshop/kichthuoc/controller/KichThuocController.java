@@ -28,7 +28,7 @@ public class KichThuocController {
     }
 
     @GetMapping("/{maKichThuoc}")
-    public ApiResponse<KichThuocResponse> getById(@PathVariable String maKichThuoc) {
+    public ApiResponse<KichThuocResponse> getById(@PathVariable Long maKichThuoc) {
         return ApiResponse.success(kichThuocService.getById(maKichThuoc));
     }
 
@@ -38,12 +38,12 @@ public class KichThuocController {
     }
 
     @PutMapping("/{maKichThuoc}")
-    public ApiResponse<KichThuocResponse> update(@PathVariable String maKichThuoc, @RequestBody KichThuocRequest request) {
+    public ApiResponse<KichThuocResponse> update(@PathVariable Long maKichThuoc, @RequestBody KichThuocRequest request) {
         return ApiResponse.success("Cập nhật kích thước thành công", kichThuocService.update(maKichThuoc, request));
     }
 
     @DeleteMapping("/{maKichThuoc}")
-    public ApiResponse<Void> delete(@PathVariable String maKichThuoc) {
+    public ApiResponse<Void> delete(@PathVariable Long maKichThuoc) {
         kichThuocService.delete(maKichThuoc);
         return ApiResponse.success("Xóa kích thước thành công");
     }

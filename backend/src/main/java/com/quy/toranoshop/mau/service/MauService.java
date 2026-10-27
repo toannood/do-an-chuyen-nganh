@@ -7,10 +7,8 @@ import com.quy.toranoshop.mau.dto.MauResponse;
 import com.quy.toranoshop.mau.entity.Mau;
 import com.quy.toranoshop.mau.repository.MauRepository;
 import java.util.List;
-import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -22,37 +20,30 @@ public class MauService {
         return mauRepository.findAll()
                 .stream()
                 .map(this::toResponse)
-                .collect(Collectors.toList());
+                .toList();
     }
 
-    public MauResponse getById(String maMau) {
+    public MauResponse getById(Long maMau) {
         Mau mau = mauRepository.findById(maMau)
                 .orElseThrow(() -> new AppException(ErrorCode.MAU_NOT_FOUND));
         return toResponse(mau);
     }
 
-    @Transactional
     public MauResponse create(MauRequest request) {
-        if (mauRepository.existsById(request.getMaMau())) {
-            throw new AppException(ErrorCode.MAU_EXISTED);
-        }
         Mau mau = Mau.builder()
-                .maMau(request.getMaMau())
                 .tenMau(request.getTenMau())
                 .build();
         return toResponse(mauRepository.save(mau));
     }
 
-    @Transactional
-    public MauResponse update(String maMau, MauRequest request) {
+    public MauResponse update(Long maMau, MauRequest request) {
         Mau mau = mauRepository.findById(maMau)
                 .orElseThrow(() -> new AppException(ErrorCode.MAU_NOT_FOUND));
         mau.setTenMau(request.getTenMau());
         return toResponse(mauRepository.save(mau));
     }
 
-    @Transactional
-    public void delete(String maMau) {
+    public void delete(Long maMau) {
         if (!mauRepository.existsById(maMau)) {
             throw new AppException(ErrorCode.MAU_NOT_FOUND);
         }

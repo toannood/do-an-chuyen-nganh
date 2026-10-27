@@ -28,7 +28,7 @@ public class MauController {
     }
 
     @GetMapping("/{maMau}")
-    public ApiResponse<MauResponse> getById(@PathVariable String maMau) {
+    public ApiResponse<MauResponse> getById(@PathVariable Long maMau) {
         return ApiResponse.success(mauService.getById(maMau));
     }
 
@@ -38,12 +38,12 @@ public class MauController {
     }
 
     @PutMapping("/{maMau}")
-    public ApiResponse<MauResponse> update(@PathVariable String maMau, @RequestBody MauRequest request) {
+    public ApiResponse<MauResponse> update(@PathVariable Long maMau, @RequestBody MauRequest request) {
         return ApiResponse.success("Cập nhật màu sắc thành công", mauService.update(maMau, request));
     }
 
     @DeleteMapping("/{maMau}")
-    public ApiResponse<Void> delete(@PathVariable String maMau) {
+    public ApiResponse<Void> delete(@PathVariable Long maMau) {
         mauService.delete(maMau);
         return ApiResponse.success("Xóa màu sắc thành công");
     }

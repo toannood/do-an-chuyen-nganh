@@ -4,6 +4,8 @@ import com.quy.toranoshop.sanpham.entity.SanPham;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
@@ -24,13 +26,14 @@ import lombok.Setter;
 public class HinhAnh {
 
     @Id
-    @Column(name = "MaAnh", nullable = false)
-    private String maAnh;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "MaAnh")
+    private Long maAnh;
 
     @Column(name = "TenAnh")
     private String tenAnh;
 
-    @Column(name = "DuongDan", nullable = false)
+    @Column(name = "DuongDan", length = 500, nullable = false)
     private String duongDan;
 
     @ManyToOne(fetch = FetchType.LAZY)

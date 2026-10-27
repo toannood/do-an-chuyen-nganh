@@ -28,7 +28,7 @@ public class DanhMucController {
     }
 
     @GetMapping("/{maDanhMuc}")
-    public ApiResponse<DanhMucResponse> getById(@PathVariable String maDanhMuc) {
+    public ApiResponse<DanhMucResponse> getById(@PathVariable Long maDanhMuc) {
         return ApiResponse.success(danhMucService.getById(maDanhMuc));
     }
 
@@ -38,12 +38,12 @@ public class DanhMucController {
     }
 
     @PutMapping("/{maDanhMuc}")
-    public ApiResponse<DanhMucResponse> update(@PathVariable String maDanhMuc, @RequestBody DanhMucRequest request) {
+    public ApiResponse<DanhMucResponse> update(@PathVariable Long maDanhMuc, @RequestBody DanhMucRequest request) {
         return ApiResponse.success("Cập nhật danh mục thành công", danhMucService.update(maDanhMuc, request));
     }
 
     @DeleteMapping("/{maDanhMuc}")
-    public ApiResponse<Void> delete(@PathVariable String maDanhMuc) {
+    public ApiResponse<Void> delete(@PathVariable Long maDanhMuc) {
         danhMucService.delete(maDanhMuc);
         return ApiResponse.success("Xóa danh mục thành công");
     }

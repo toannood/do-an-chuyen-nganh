@@ -51,7 +51,7 @@ services:
   # Mặc định khi code hàng ngày, các thành viên chạy MySQL + phpMyAdmin bằng Docker và chạy code Java trên IDE.
   app:
     build:
-      context: ./backend
+      context: .
       dockerfile: Dockerfile
     container_name: torano-app
     profiles:

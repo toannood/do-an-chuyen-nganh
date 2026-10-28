@@ -12,7 +12,6 @@ import lombok.Setter;
 @AllArgsConstructor
 @Builder
 public class MauResponse {
-
     private Long maMau;
     private String tenMau;
 }

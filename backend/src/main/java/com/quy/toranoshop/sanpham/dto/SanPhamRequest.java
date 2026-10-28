@@ -1,8 +1,5 @@
 package com.quy.toranoshop.sanpham.dto;
-
-import com.quy.toranoshop.danhmuc.entity.DanhMuc;
 import com.quy.toranoshop.enums.TinhTrang;
-import com.quy.toranoshop.hinhanh.entity.HinhAnh;
 import lombok.*;
 
 import java.util.List;

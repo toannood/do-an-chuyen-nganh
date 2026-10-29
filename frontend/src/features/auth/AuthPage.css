@@ -159,3 +159,43 @@
 .logout-btn:hover {
   background: #b91c1c;
 }
+
+.auth-wrapper.auth-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  min-height: 100vh;
+  overflow-y: auto;
+  background: rgba(17, 18, 21, 0.62);
+}
+
+.auth-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 16px;
+  padding-bottom: 16px;
+  color: #737b88;
+  font-size: 14px;
+  margin-bottom: 40px;
+}
+
+.auth-wrapper:not(.auth-modal) {
+  min-height: 0;
+  padding: 0 20px 40px;
+}
+
+.auth-breadcrumb a:hover {
+  color: #111827;
+}
+
+.auth-close {
+  position: absolute;
+  top: 10px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  color: #6b7280;
+  font-size: 28px;
+  line-height: 1;
+}

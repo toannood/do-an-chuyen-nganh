@@ -1,40 +1,47 @@
 import { useEffect, useState } from 'react'
-import StorefrontLayout from '../layouts/StorefrontLayout'
+import ClientLayout from '../layouts/ClientLayout'
 import AdminLayout from '../layouts/AdminLayout'
+import HomePage from '../features/home/HomePage'
 import AuthPage from '../features/auth/AuthPage'
 import SanPhamPage from '../features/sanpham/SanPhamPage'
 
-const resolveViewFromHash = () => {
-  const hash = window.location.hash.replace('#', '')
-  if (hash === '/admin/san-pham' || hash === 'admin-san-pham') {
+function resolveRoute() {
+  const pathname = window.location.pathname
+  const hash = window.location.hash.replace(/^#/, '')
+  if (pathname === '/admin/san-pham' || hash === '/admin/san-pham' || hash === 'admin-san-pham') {
     return 'admin-san-pham'
   }
-  return 'auth'
+  if (pathname === '/dang-ky') return 'dang-ky'
+  if (pathname === '/dang-nhap') return 'dang-nhap'
+  if (pathname === '/tai-khoan') return 'tai-khoan'
+  return 'storefront'
 }
 
 function AppRoutes() {
-  const [currentView, setCurrentView] = useState(resolveViewFromHash)
-  const [currentUser, setCurrentUser] = useState(null)
+  const [route, setRoute] = useState(resolveRoute)
 
   useEffect(() => {
-    const onHashChange = () => {
-      setCurrentView(resolveViewFromHash())
+    const syncRoute = () => setRoute(resolveRoute())
+    window.addEventListener('popstate', syncRoute)
+    window.addEventListener('hashchange', syncRoute)
+    return () => {
+      window.removeEventListener('popstate', syncRoute)
+      window.removeEventListener('hashchange', syncRoute)
     }
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
   }, [])
 
-  const handleNavigate = (targetView) => {
-    setCurrentView(targetView)
-    if (targetView === 'admin-san-pham') {
-      window.location.hash = '/admin/san-pham'
-    } else {
-      window.location.hash = '/dang-nhap'
-    }
+  const handleNavigate = (target) => {
+    const path = target === 'admin-san-pham'
+      ? '/admin/san-pham'
+      : target === 'auth'
+        ? '/tai-khoan'
+        : '/'
+    window.history.pushState({}, '', path)
+    setRoute(resolveRoute())
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  if (currentView === 'admin-san-pham') {
+  if (route === 'admin-san-pham') {
     return (
       <AdminLayout activeMenu="admin-san-pham" onNavigate={handleNavigate}>
         <SanPhamPage />
@@ -43,18 +50,11 @@ function AppRoutes() {
   }
 
   return (
-    <StorefrontLayout
-      currentView={currentView}
-      onNavigate={handleNavigate}
-      currentUser={currentUser}
-    >
-      <AuthPage
-        currentUser={currentUser}
-        onAuthSuccess={(userData) => setCurrentUser(userData)}
-        onLogout={() => setCurrentUser(null)}
-        onNavigate={handleNavigate}
-      />
-    </StorefrontLayout>
+    <ClientLayout>
+      {route === 'dang-nhap' || route === 'dang-ky' || route === 'tai-khoan'
+        ? <AuthPage initialMode={route === 'dang-ky' ? 'dang-ky' : 'dang-nhap'} onNavigate={handleNavigate} />
+        : <HomePage />}
+    </ClientLayout>
   )
 }
 

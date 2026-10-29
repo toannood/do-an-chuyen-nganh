@@ -1,9 +1,11 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { authApi } from './authApi'
+import { useAuth } from '../../context/AuthContext'
 import './AuthPage.css'
 
-function AuthPage({ currentUser, onAuthSuccess, onLogout, onNavigate }) {
-  const [mode, setMode] = useState('dang-nhap')
+function AuthPage({ onNavigate, initialMode = 'dang-nhap' }) {
+  const { user: currentUser, isAuthenticated, login, logout } = useAuth()
+  const [mode, setMode] = useState(initialMode)
   const [email, setEmail] = useState('')
   const [matKhau, setMatKhau] = useState('')
   const [loading, setLoading] = useState(false)
@@ -30,10 +32,10 @@ function AuthPage({ currentUser, onAuthSuccess, onLogout, onNavigate }) {
         setMatKhau('')
       } else {
         const res = await authApi.dangNhap({ email, matKhau })
-        if (onAuthSuccess) {
-          onAuthSuccess(res.data)
-        }
+        login(res.data, res.data?.token || res.token || null)
         setSuccessMsg(res.message || 'Đăng nhập thành công')
+        window.history.pushState({}, '', '/')
+        window.dispatchEvent(new PopStateEvent('popstate'))
       }
     } catch (err) {
       setError(err.message || 'Không thể kết nối tới máy chủ Backend')
@@ -47,9 +49,9 @@ function AuthPage({ currentUser, onAuthSuccess, onLogout, onNavigate }) {
     setMatKhau('')
     setError('')
     setSuccessMsg('')
-    if (onLogout) {
-      onLogout()
-    }
+    logout()
+    window.history.pushState({}, '', '/')
+    window.dispatchEvent(new PopStateEvent('popstate'))
   }
 
   return (
@@ -87,7 +89,7 @@ function AuthPage({ currentUser, onAuthSuccess, onLogout, onNavigate }) {
             </p>
           </div>
 
-          {currentUser ? (
+          {isAuthenticated ? (
             <div className="owen-account-panel">
               <div className="owen-alert owen-alert-success">
                 Xin chào <strong>{currentUser.email}</strong>, bạn đã đăng nhập hệ thống.

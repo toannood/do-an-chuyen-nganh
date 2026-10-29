@@ -1,161 +1,253 @@
-.auth-wrapper {
-  min-height: 100vh;
+.owen-auth-page {
+  background-color: var(--owen-white);
+  min-height: calc(100vh - 200px);
+}
+
+.owen-breadcrumb-bar {
+  background-color: var(--owen-bg-subtle);
+  border-bottom: 1px solid var(--owen-border-light);
+}
+
+.owen-breadcrumb-inner {
+  max-width: var(--owen-container);
+  margin: 0 auto;
+  padding: 12px 24px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 20px;
+  gap: 8px;
+  font-size: 13px;
 }
 
-.auth-card {
-  width: 100%;
-  max-width: 420px;
-  background: #ffffff;
-  border-radius: 12px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
-  padding: 32px;
-}
-
-.brand-title {
-  text-align: center;
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: 1px;
-  color: #111827;
-  margin-bottom: 6px;
-}
-
-.brand-subtitle {
-  text-align: center;
-  font-size: 14px;
-  color: #6b7280;
-  margin-bottom: 24px;
-}
-
-.tab-group {
-  display: flex;
-  background: #f3f4f6;
-  border-radius: 8px;
-  padding: 4px;
-  margin-bottom: 24px;
-}
-
-.tab-btn {
-  flex: 1;
-  padding: 10px;
-  border: none;
+.owen-bc-link {
   background: transparent;
-  font-size: 14px;
-  font-weight: 600;
-  color: #6b7280;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-
-.tab-btn.active {
-  background: #ffffff;
-  color: #111827;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.form-group {
-  margin-bottom: 16px;
-}
-
-.form-group label {
-  display: block;
-  font-size: 14px;
-  font-weight: 500;
-  color: #374151;
-  margin-bottom: 6px;
-}
-
-.form-group input {
-  width: 100%;
-  padding: 11px 14px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.2s;
-}
-
-.form-group input:focus {
-  border-color: #111827;
-}
-
-.submit-btn {
-  width: 100%;
-  padding: 12px;
-  background: #111827;
-  color: #ffffff;
   border: none;
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: 600;
+  color: var(--owen-text-muted);
   cursor: pointer;
-  margin-top: 8px;
-  transition: background 0.2s;
+  font-size: 13px;
 }
 
-.submit-btn:hover {
-  background: #374151;
+.owen-bc-link:hover {
+  color: var(--owen-black);
 }
 
-.submit-btn:disabled {
-  background: #9ca3af;
+.owen-bc-sep {
+  color: var(--owen-border-divider);
+}
+
+.owen-bc-active {
+  color: var(--owen-black);
+  font-weight: 600;
+}
+
+.owen-auth-container {
+  max-width: var(--owen-container);
+  margin: 0 auto;
+  padding: 56px 24px 72px;
+  display: flex;
+  justify-content: center;
+}
+
+.owen-auth-box {
+  width: 100%;
+  max-width: 520px;
+  background-color: var(--owen-white);
+  border: 1px solid var(--owen-border-light);
+  padding: 40px 36px;
+}
+
+.owen-auth-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.owen-auth-title {
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--owen-black);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.owen-auth-subtitle {
+  font-size: 14px;
+  color: var(--owen-text-muted);
+  line-height: 1.5;
+}
+
+.owen-auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--owen-border-light);
+  margin-bottom: 28px;
+}
+
+.owen-auth-tab {
+  padding: 13px 16px;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--owen-text-light);
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.owen-auth-tab:hover {
+  color: var(--owen-black);
+}
+
+.owen-auth-tab.active {
+  color: var(--owen-black);
+  border-bottom-color: var(--owen-black);
+}
+
+.owen-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.owen-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.owen-field-group label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--owen-text-main);
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.owen-field-group input {
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--owen-border-input);
+  border-radius: var(--owen-radius-sm);
+  font-size: 14px;
+  color: var(--owen-black);
+  background-color: var(--owen-white);
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.owen-field-group input:focus {
+  border-color: var(--owen-black);
+}
+
+.owen-auth-submit {
+  width: 100%;
+  height: 54px;
+  background-color: var(--owen-black);
+  color: var(--owen-snow);
+  border: 1px solid var(--owen-black);
+  border-radius: var(--owen-radius-lg);
+  font-size: 16px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  margin-top: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.owen-auth-submit:hover {
+  background-color: var(--owen-dark);
+}
+
+.owen-auth-submit:disabled {
+  background-color: var(--owen-text-light);
+  border-color: var(--owen-text-light);
   cursor: not-allowed;
 }
 
-.alert {
-  padding: 12px;
-  border-radius: 8px;
+.owen-alert {
+  padding: 13px 16px;
+  border-radius: var(--owen-radius-sm);
   font-size: 14px;
-  margin-bottom: 16px;
-}
-
-.alert-error {
-  background: #fef2f2;
-  color: #dc2626;
-  border: 1px solid #fecaca;
-}
-
-.alert-success {
-  background: #f0fdf4;
-  color: #16a34a;
-  border: 1px solid #bbf7d0;
-}
-
-.user-info {
-  background: #f9fafb;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 16px;
   margin-bottom: 20px;
 }
 
-.user-info p {
-  font-size: 14px;
-  margin-bottom: 8px;
-  color: #374151;
+.owen-alert-error {
+  background-color: #FFF5F5;
+  color: var(--owen-sale-red);
+  border: 1px solid var(--owen-sale-red);
 }
 
-.user-info p:last-child {
-  margin-bottom: 0;
+.owen-alert-success {
+  background-color: var(--owen-bg-subtle);
+  color: var(--owen-black);
+  border: 1px solid var(--owen-black);
 }
 
-.logout-btn {
-  width: 100%;
-  padding: 11px;
-  background: #dc2626;
-  color: #ffffff;
-  border: none;
-  border-radius: 8px;
+.owen-account-details {
+  border: 1px solid var(--owen-border-light);
+  background-color: var(--owen-bg-subtle);
+  padding: 20px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.owen-account-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--owen-border-light);
+  padding-bottom: 10px;
+}
+
+.owen-account-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.owen-account-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--owen-text-muted);
+}
+
+.owen-account-val {
   font-size: 14px;
   font-weight: 600;
-  cursor: pointer;
+  color: var(--owen-black);
 }
 
-.logout-btn:hover {
-  background: #b91c1c;
+.owen-account-badge {
+  background-color: var(--owen-black);
+  color: var(--owen-white);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--owen-radius-sm);
+}
+
+.owen-account-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.owen-auth-logout {
+  width: 100%;
+  height: 46px;
+  background-color: var(--owen-bg-neutral-btn);
+  color: var(--owen-black);
+  border: none;
+  border-radius: var(--owen-radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.owen-auth-logout:hover {
+  background-color: var(--owen-sale-red);
+  color: var(--owen-white);
 }

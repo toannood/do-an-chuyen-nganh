@@ -1,0 +1,194 @@
+.owen-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background-color: rgba(0, 0, 0, 0.58);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  animation: owenFadeIn 0.16s ease-out;
+}
+
+.owen-modal-card {
+  width: 100%;
+  max-width: 480px;
+  background-color: var(--owen-white);
+  border: 1px solid var(--owen-border-light);
+  padding: 28px 28px 24px;
+  position: relative;
+  animation: owenSlideUp 0.18s ease-out;
+}
+
+.owen-modal-card.variant-danger {
+  border-top: 4px solid var(--owen-sale-red);
+}
+
+.owen-modal-card.variant-warning {
+  border-top: 4px solid var(--owen-dark);
+}
+
+.owen-modal-card.variant-restore {
+  border-top: 4px solid var(--owen-black);
+}
+
+.owen-modal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.owen-modal-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  padding: 4px 10px;
+  border-radius: var(--owen-radius-sm);
+  text-transform: uppercase;
+}
+
+.owen-modal-badge.badge-danger {
+  background-color: #FFF5F5;
+  color: var(--owen-sale-red);
+  border: 1px solid var(--owen-sale-red);
+}
+
+.owen-modal-badge.badge-warning {
+  background-color: var(--owen-bg-pill);
+  color: var(--owen-text-main);
+  border: 1px solid var(--owen-border-input);
+}
+
+.owen-modal-badge.badge-restore {
+  background-color: var(--owen-black);
+  color: var(--owen-white);
+}
+
+.owen-modal-close {
+  background: transparent;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  color: var(--owen-text-light);
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.owen-modal-close:hover {
+  color: var(--owen-black);
+}
+
+.owen-modal-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--owen-black);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+}
+
+.owen-modal-message {
+  font-size: 14px;
+  color: var(--owen-text-main);
+  line-height: 1.6;
+  margin-bottom: 14px;
+}
+
+.owen-modal-sub {
+  background-color: var(--owen-bg-subtle);
+  border-left: 3px solid var(--owen-black);
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--owen-text-muted);
+  margin-bottom: 20px;
+}
+
+.owen-modal-card.variant-danger .owen-modal-sub {
+  border-left-color: var(--owen-sale-red);
+  background-color: #FFF5F5;
+  color: var(--owen-sale-red);
+}
+
+.owen-modal-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.owen-modal-btn-cancel {
+  height: 46px;
+  background-color: var(--owen-bg-pill);
+  color: var(--owen-black);
+  border: 1px solid var(--owen-border-input);
+  border-radius: var(--owen-radius-md);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.owen-modal-btn-cancel:hover {
+  background-color: var(--owen-bg-neutral-btn);
+}
+
+.owen-modal-btn-confirm {
+  height: 46px;
+  border: none;
+  border-radius: var(--owen-radius-md);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.owen-modal-btn-confirm.btn-danger {
+  background-color: var(--owen-sale-red);
+  color: var(--owen-white);
+}
+
+.owen-modal-btn-confirm.btn-danger:hover {
+  background-color: var(--owen-sale-red-alt);
+}
+
+.owen-modal-btn-confirm.btn-warning,
+.owen-modal-btn-confirm.btn-restore,
+.owen-modal-btn-confirm.btn-default {
+  background-color: var(--owen-black);
+  color: var(--owen-snow);
+}
+
+.owen-modal-btn-confirm.btn-warning:hover,
+.owen-modal-btn-confirm.btn-restore:hover,
+.owen-modal-btn-confirm.btn-default:hover {
+  background-color: var(--owen-dark);
+}
+
+.owen-modal-btn-confirm:disabled,
+.owen-modal-btn-cancel:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@keyframes owenFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes owenSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

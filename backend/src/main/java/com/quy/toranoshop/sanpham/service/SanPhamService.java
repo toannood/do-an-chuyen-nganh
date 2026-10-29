@@ -1,23 +1,42 @@
 package com.quy.toranoshop.sanpham.service;
 
+import com.quy.toranoshop.chitietsanpham.entity.ChiTietSanPham;
+import com.quy.toranoshop.chitietsanpham.repository.ChiTietSanPhamRepository;
 import com.quy.toranoshop.common.exception.AppException;
 import com.quy.toranoshop.danhmuc.entity.DanhMuc;
 import com.quy.toranoshop.danhmuc.repository.DanhMucRepository;
 import com.quy.toranoshop.enums.ErrorCode;
+import com.quy.toranoshop.enums.TinhTrang;
 import com.quy.toranoshop.hinhanh.entity.HinhAnh;
 import com.quy.toranoshop.hinhanh.repository.HinhAnhRepository;
+import com.quy.toranoshop.kichthuoc.entity.KichThuoc;
+import com.quy.toranoshop.kichthuoc.repository.KichThuocRepository;
+import com.quy.toranoshop.mau.entity.Mau;
+import com.quy.toranoshop.mau.repository.MauRepository;
 import com.quy.toranoshop.sanpham.dto.SanPhamRequest;
 import com.quy.toranoshop.sanpham.dto.SanPhamResponse;
 import com.quy.toranoshop.sanpham.entity.SanPham;
 import com.quy.toranoshop.sanpham.repository.SanPhamRepository;
+import java.io.IOException;
+import java.io.InputStream;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.Row;
+import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.ArrayList;
-import java.util.List;
+import org.springframework.web.multipart.MultipartFile;
 
 import static com.quy.toranoshop.enums.ErrorCode.SAN_PHAM_NOT_FOUND;
+import static com.quy.toranoshop.enums.TinhTrang.NGUNG_KINH_DOANH;
 
 @Service
 @RequiredArgsConstructor
@@ -26,6 +45,9 @@ public class SanPhamService {
     private final SanPhamRepository sanPhamRepository;
     private final HinhAnhRepository hinhAnhRepository;
     private final DanhMucRepository danhMucRepository;
+    private final ChiTietSanPhamRepository chiTietSanPhamRepository;
+    private final MauRepository mauRepository;
+    private final KichThuocRepository kichThuocRepository;
 
     @Transactional(readOnly = true)
     public List<SanPhamResponse> getAllSanPham() {
@@ -39,12 +61,13 @@ public class SanPhamService {
 
     @Transactional(readOnly = true)
     public SanPhamResponse getSanPhamById(Long maSanPham) {
-        SanPham sanPham = sanPhamRepository.findById(maSanPham).orElseThrow(()-> new AppException(SAN_PHAM_NOT_FOUND));
+        SanPham sanPham = sanPhamRepository.findById(maSanPham)
+                .orElseThrow(() -> new AppException(SAN_PHAM_NOT_FOUND));
         return toResponse(sanPham);
     }
 
     @Transactional
-    public SanPhamResponse create(SanPhamRequest request) {
+    public SanPhamResponse createSanPham(SanPhamRequest request) {
         DanhMuc danhMuc = danhMucRepository.findById(request.getMaDanhMuc())
                 .orElseThrow(() -> new AppException(ErrorCode.DANH_MUC_NOT_FOUND));
         SanPham sanPham = SanPham.builder()
@@ -59,6 +82,89 @@ public class SanPhamService {
         return toResponse(savedSanPham);
     }
 
+    public void restoreSanPham(Long id){
+        SanPham sanPham = sanPhamRepository.findById(id).orElseThrow(()-> new AppException(ErrorCode.SAN_PHAM_NOT_FOUND));
+        sanPham.setTinhTrang(TinhTrang.DANG_BAN);
+        sanPhamRepository.save(sanPham);
+    }
+
+    @Transactional
+    public List<SanPhamResponse> importFromExcel(MultipartFile file) throws IOException {
+        Map<String, SanPham> sanPhamMap = new LinkedHashMap<>();
+        DataFormatter formatter = new DataFormatter();
+
+        try (InputStream is = file.getInputStream();
+             Workbook workbook = new XSSFWorkbook(is)) {
+
+            Sheet sheet = workbook.getSheetAt(0);
+
+            for (int i = 1; i <= sheet.getLastRowNum(); i++) {
+                Row row = sheet.getRow(i);
+                if (row == null) {
+                    continue;
+                }
+
+                String tenSanPham = formatter.formatCellValue(row.getCell(0)).trim();
+                if (tenSanPham.isEmpty()) {
+                    continue;
+                }
+
+                String thuongHieu = formatter.formatCellValue(row.getCell(1)).trim();
+                String moTa = formatter.formatCellValue(row.getCell(2)).trim();
+                Long maDanhMuc = Long.parseLong(formatter.formatCellValue(row.getCell(3)).trim());
+                Long maMau = Long.parseLong(formatter.formatCellValue(row.getCell(4)).trim());
+                Long maKichThuoc = Long.parseLong(formatter.formatCellValue(row.getCell(5)).trim());
+                Integer soLuongTon = Integer.parseInt(formatter.formatCellValue(row.getCell(6)).trim());
+                BigDecimal donGia = new BigDecimal(formatter.formatCellValue(row.getCell(7)).trim());
+                String hinhAnhRaw = formatter.formatCellValue(row.getCell(8)).trim();
+
+                SanPham sanPham = sanPhamMap.get(tenSanPham);
+                if (sanPham == null) {
+                    DanhMuc danhMuc = danhMucRepository.findById(maDanhMuc)
+                            .orElseThrow(() -> new AppException(ErrorCode.DANH_MUC_NOT_FOUND));
+
+                    SanPham newSp = SanPham.builder()
+                            .tenSanPham(tenSanPham)
+                            .thuongHieu(thuongHieu)
+                            .moTa(moTa)
+                            .tinhTrang(TinhTrang.DANG_BAN)
+                            .danhMuc(danhMuc)
+                            .build();
+
+                    sanPham = sanPhamRepository.save(newSp);
+                    sanPhamMap.put(tenSanPham, sanPham);
+
+                    if (!hinhAnhRaw.isEmpty()) {
+                        List<String> urls = Arrays.asList(hinhAnhRaw.split(","));
+                        saveHinhAnhs(sanPham, urls);
+                    }
+                }
+
+                Mau mau = mauRepository.findById(maMau)
+                        .orElseThrow(() -> new AppException(ErrorCode.MAU_NOT_FOUND));
+                KichThuoc kichThuoc = kichThuocRepository.findById(maKichThuoc)
+                        .orElseThrow(() -> new AppException(ErrorCode.KICH_THUOC_NOT_FOUND));
+
+                ChiTietSanPham chiTiet = ChiTietSanPham.builder()
+                        .sanPham(sanPham)
+                        .mau(mau)
+                        .kichThuoc(kichThuoc)
+                        .soLuongTon(soLuongTon)
+                        .donGia(donGia)
+                        .tinhTrang(TinhTrang.DANG_BAN)
+                        .build();
+
+                chiTietSanPhamRepository.save(chiTiet);
+            }
+        }
+
+        List<SanPhamResponse> responses = new ArrayList<>();
+        for (SanPham sp : sanPhamMap.values()) {
+            responses.add(toResponse(sp));
+        }
+        return responses;
+    }
+
     private void saveHinhAnhs(SanPham sanPham, List<String> urls) {
         if (urls == null || urls.isEmpty()) {
             return;
@@ -67,7 +173,7 @@ public class SanPhamService {
             if (url != null && !url.isBlank()) {
                 HinhAnh hinhAnh = HinhAnh.builder()
                         .tenAnh(sanPham.getTenSanPham())
-                        .duongDan(url)
+                        .duongDan(url.trim())
                         .sanPham(sanPham)
                         .build();
                 hinhAnhRepository.save(hinhAnh);
@@ -76,7 +182,7 @@ public class SanPhamService {
     }
 
     @Transactional
-    public SanPhamResponse update(Long maSanPham, SanPhamRequest request) {
+    public SanPhamResponse updateSanPham(Long maSanPham, SanPhamRequest request) {
         SanPham sanPham = sanPhamRepository.findById(maSanPham)
                 .orElseThrow(() -> new AppException(ErrorCode.SAN_PHAM_NOT_FOUND));
         if (request.getMaDanhMuc() != null) {
@@ -98,16 +204,18 @@ public class SanPhamService {
         return toResponse(updatedSanPham);
     }
 
+    @Transactional
     public void deleteSanPham(Long maSanPham) {
-        SanPham sanPham = sanPhamRepository.findById(maSanPham).orElseThrow(()-> new AppException(SAN_PHAM_NOT_FOUND));
-        hinhAnhRepository.deleteBySanPham_MaSanPham(maSanPham);
-        sanPhamRepository.delete(sanPham);
+        SanPham sanPham = sanPhamRepository.findById(maSanPham)
+                .orElseThrow(() -> new AppException(SAN_PHAM_NOT_FOUND));
+        sanPham.setTinhTrang(NGUNG_KINH_DOANH);
+        sanPhamRepository.save(sanPham);
     }
 
     private SanPhamResponse toResponse(SanPham sanPham) {
         List<String> hinhAnhStr = new ArrayList<>();
         List<HinhAnh> hinhAnhList = hinhAnhRepository.findBySanPham_MaSanPham(sanPham.getMaSanPham());
-        for(HinhAnh hinhAnh : hinhAnhList) {
+        for (HinhAnh hinhAnh : hinhAnhList) {
             hinhAnhStr.add(hinhAnh.getDuongDan());
         }
 

@@ -2,14 +2,13 @@ import { useState } from 'react'
 import { authApi } from './authApi'
 import './AuthPage.css'
 
-function AuthPage() {
+function AuthPage({ currentUser, onAuthSuccess, onLogout, onNavigate }) {
   const [mode, setMode] = useState('dang-nhap')
   const [email, setEmail] = useState('')
   const [matKhau, setMatKhau] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
-  const [currentUser, setCurrentUser] = useState(null)
 
   const switchMode = (newMode) => {
     setMode(newMode)
@@ -26,12 +25,14 @@ function AuthPage() {
     try {
       if (mode === 'dang-ky') {
         await authApi.dangKy({ email, matKhau })
-        setSuccessMsg('Đăng ký thành công! Bạn có thể đăng nhập ngay.')
+        setSuccessMsg('Đăng ký tài khoản thành công. Quý khách có thể đăng nhập ngay.')
         setMode('dang-nhap')
         setMatKhau('')
       } else {
         const res = await authApi.dangNhap({ email, matKhau })
-        setCurrentUser(res.data)
+        if (onAuthSuccess) {
+          onAuthSuccess(res.data)
+        }
         setSuccessMsg(res.message || 'Đăng nhập thành công')
       }
     } catch (err) {
@@ -41,95 +42,165 @@ function AuthPage() {
     }
   }
 
-  const handleLogout = () => {
-    setCurrentUser(null)
+  const handleUserLogout = () => {
     setEmail('')
     setMatKhau('')
     setError('')
     setSuccessMsg('')
+    if (onLogout) {
+      onLogout()
+    }
   }
 
   return (
-    <div className="auth-wrapper">
-      <div className="auth-card">
-        <h1 className="brand-title">TORANO SHOP</h1>
-        <p className="brand-subtitle">Hệ thống thời trang nam</p>
+    <div className="owen-auth-page">
+      <div className="owen-breadcrumb-bar">
+        <div className="owen-breadcrumb-inner">
+          <button
+            type="button"
+            className="owen-bc-link"
+            onClick={() => onNavigate && onNavigate('storefront')}
+          >
+            TRANG CHỦ
+          </button>
+          <span className="owen-bc-sep">/</span>
+          <span className="owen-bc-active">
+            {mode === 'dang-nhap' ? 'ĐĂNG NHẬP TÀI KHOẢN' : 'ĐĂNG KÝ TÀI KHOẢN'}
+          </span>
+        </div>
+      </div>
 
-        {currentUser ? (
-          <div>
-            <div className="alert alert-success">Đăng nhập thành công!</div>
-            <div className="user-info">
-              <p>
-                <strong>Mã tài khoản:</strong> {currentUser.maTaiKhoan}
-              </p>
-              <p>
-                <strong>Email:</strong> {currentUser.email}
-              </p>
-              <p>
-                <strong>Vai trò:</strong> {currentUser.loaiTaiKhoan}
-              </p>
-            </div>
-            <button type="button" className="logout-btn" onClick={handleLogout}>
-              Đăng xuất
-            </button>
+      <div className="owen-auth-container">
+        <div className="owen-auth-box">
+          <div className="owen-auth-header">
+            <h1 className="owen-auth-title">
+              {currentUser
+                ? 'THÔNG TIN TÀI KHOẢN'
+                : mode === 'dang-nhap'
+                  ? 'ĐĂNG NHẬP'
+                  : 'ĐĂNG KÝ TÀI KHOẢN MỚI'}
+            </h1>
+            <p className="owen-auth-subtitle">
+              {currentUser
+                ? 'Quản lý thông tin thành viên và quyền truy cập hệ thống Torano.'
+                : 'Đăng nhập để theo dõi đơn hàng, lưu danh sách sản phẩm yêu thích và nhận nhiều ưu đãi đặc quyền.'}
+            </p>
           </div>
-        ) : (
-          <>
-            <div className="tab-group">
-              <button
-                type="button"
-                className={`tab-btn ${mode === 'dang-nhap' ? 'active' : ''}`}
-                onClick={() => switchMode('dang-nhap')}
-              >
-                Đăng nhập
-              </button>
-              <button
-                type="button"
-                className={`tab-btn ${mode === 'dang-ky' ? 'active' : ''}`}
-                onClick={() => switchMode('dang-ky')}
-              >
-                Đăng ký
-              </button>
+
+          {currentUser ? (
+            <div className="owen-account-panel">
+              <div className="owen-alert owen-alert-success">
+                Xin chào <strong>{currentUser.email}</strong>, bạn đã đăng nhập hệ thống.
+              </div>
+
+              <div className="owen-account-details">
+                <div className="owen-account-row">
+                  <span className="owen-account-label">MÃ TÀI KHOẢN</span>
+                  <span className="owen-account-val">#{currentUser.maTaiKhoan}</span>
+                </div>
+                <div className="owen-account-row">
+                  <span className="owen-account-label">EMAIL ĐĂNG NHẬP</span>
+                  <span className="owen-account-val">{currentUser.email}</span>
+                </div>
+                <div className="owen-account-row">
+                  <span className="owen-account-label">PHÂN QUYỀN</span>
+                  <span className="owen-account-badge">
+                    {currentUser.loaiTaiKhoan === 'NGUOI_DUNG'
+                      ? 'Người dùng'
+                      : currentUser.loaiTaiKhoan === 'NHAN_VIEN'
+                        ? 'Nhân viên'
+                        : currentUser.loaiTaiKhoan === 'ADMIN'
+                          ? 'Quản trị viên'
+                          : currentUser.loaiTaiKhoan}
+                  </span>
+                </div>
+              </div>
+
+              <div className="owen-account-actions">
+                <button
+                  type="button"
+                  className="owen-auth-submit"
+                  onClick={() => onNavigate && onNavigate('admin-san-pham')}
+                >
+                  ĐI TỚI KHU VỰC QUẢN TRỊ SẢN PHẨM
+                </button>
+                <button
+                  type="button"
+                  className="owen-auth-logout"
+                  onClick={handleUserLogout}
+                >
+                  ĐĂNG XUẤT TÀI KHOẢN
+                </button>
+              </div>
             </div>
-
-            {error && <div className="alert alert-error">{error}</div>}
-            {successMsg && <div className="alert alert-success">{successMsg}</div>}
-
-            <form onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label htmlFor="email">Email</label>
-                <input
-                  id="email"
-                  type="email"
-                  placeholder="Nhập email của bạn"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  required
-                />
+          ) : (
+            <>
+              <div className="owen-auth-tabs" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === 'dang-nhap'}
+                  className={`owen-auth-tab ${mode === 'dang-nhap' ? 'active' : ''}`}
+                  onClick={() => switchMode('dang-nhap')}
+                >
+                  ĐĂNG NHẬP
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === 'dang-ky'}
+                  className={`owen-auth-tab ${mode === 'dang-ky' ? 'active' : ''}`}
+                  onClick={() => switchMode('dang-ky')}
+                >
+                  ĐĂNG KÝ
+                </button>
               </div>
 
-              <div className="form-group">
-                <label htmlFor="matKhau">Mật khẩu</label>
-                <input
-                  id="matKhau"
-                  type="password"
-                  placeholder="Nhập mật khẩu"
-                  value={matKhau}
-                  onChange={(e) => setMatKhau(e.target.value)}
-                  required
-                />
-              </div>
+              {error && <div className="owen-alert owen-alert-error">{error}</div>}
+              {successMsg && (
+                <div className="owen-alert owen-alert-success">{successMsg}</div>
+              )}
 
-              <button type="submit" className="submit-btn" disabled={loading}>
-                {loading
-                  ? 'Đang xử lý...'
-                  : mode === 'dang-nhap'
-                    ? 'Đăng nhập'
-                    : 'Đăng ký tài khoản'}
-              </button>
-            </form>
-          </>
-        )}
+              <form className="owen-auth-form" onSubmit={handleSubmit}>
+                <div className="owen-field-group">
+                  <label htmlFor="email">EMAIL *</label>
+                  <input
+                    id="email"
+                    type="email"
+                    placeholder="Nhập địa chỉ email của bạn"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="owen-field-group">
+                  <label htmlFor="matKhau">MẬT KHẨU *</label>
+                  <input
+                    id="matKhau"
+                    type="password"
+                    placeholder="Nhập mật khẩu"
+                    value={matKhau}
+                    onChange={(e) => setMatKhau(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  className="owen-auth-submit"
+                  disabled={loading}
+                >
+                  {loading
+                    ? 'ĐANG XỬ LÝ...'
+                    : mode === 'dang-nhap'
+                      ? 'ĐĂNG NHẬP'
+                      : 'TẠO TÀI KHOẢN'}
+                </button>
+              </form>
+            </>
+          )}
+        </div>
       </div>
     </div>
   )

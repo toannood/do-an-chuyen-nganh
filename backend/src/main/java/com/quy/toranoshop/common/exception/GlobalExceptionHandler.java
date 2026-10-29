@@ -23,4 +23,15 @@ public class GlobalExceptionHandler {
         );
         return ResponseEntity.status(ErrorCode.UNCATEGORIZED_EXCEPTION.getHttpStatus()).body(response);
     }
+
+    @ExceptionHandler(org.springframework.web.bind.MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<Void>> handleValidationException(
+            org.springframework.web.bind.MethodArgumentNotValidException ex
+    ) {
+        String message = ex.getBindingResult().getFieldError() != null
+                ? ex.getBindingResult().getFieldError().getDefaultMessage()
+                : ErrorCode.INVALID_PRODUCT_DATA.getMessage();
+        ApiResponse<Void> response = ApiResponse.error(ErrorCode.INVALID_PRODUCT_DATA.getCode(), message);
+        return ResponseEntity.status(ErrorCode.INVALID_PRODUCT_DATA.getHttpStatus()).body(response);
+    }
 }

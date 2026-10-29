@@ -4,6 +4,10 @@ server:
 spring:
   application:
     name: Torano-Shop
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 50MB
 
   datasource:
     url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:${MYSQL_PORT:3307}/${MYSQL_DATABASE:torano_shop}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8}
@@ -18,3 +22,9 @@ spring:
     properties:
       hibernate:
         format_sql: true
+
+cloudinary:
+  name: ${CLOUDINARY_CLOUD_NAME:pbhco4hv}
+  apiKey: ${CLOUDINARY_API_KEY:329487269943568}
+  apiSecret: ${CLOUDINARY_API_SECRET:AQ5EOWUZ7tcRD86z8JmxyTQ1XjY}
+

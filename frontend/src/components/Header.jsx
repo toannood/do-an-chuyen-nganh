@@ -2,7 +2,6 @@ import { useState } from 'react'
 import Icon from './Icon'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
-import AuthPage from '../features/auth/AuthPage'
 
 const navigation = [
   { label: 'SẢN PHẨM MỚI' },
@@ -17,17 +16,12 @@ function Header() {
   const { isAuthenticated } = useAuth()
   const { showToast } = useToast()
   const [menuOpen, setMenuOpen] = useState(false)
-  const [authOpen, setAuthOpen] = useState(false)
   const [search, setSearch] = useState('')
 
   const unavailable = (label) => showToast(`${label}: Chức năng chưa sẵn sàng`)
   const accountLabel = 'Tài khoản'
   const openAccount = () => {
-    if (isAuthenticated) {
-      setAuthOpen(true)
-      return
-    }
-    window.history.pushState({}, '', '/dang-nhap')
+    window.history.pushState({}, '', isAuthenticated ? '/tai-khoan' : '/dang-nhap')
     window.dispatchEvent(new PopStateEvent('popstate'))
   }
 
@@ -50,7 +44,6 @@ function Header() {
         </ul></nav>
       </header>
       {menuOpen && <><button className="overlay on" aria-label="Đóng danh mục" onClick={() => setMenuOpen(false)}/><aside className="panel left on"><div className="panel-head">DANH MỤC <button onClick={() => setMenuOpen(false)} aria-label="Đóng"><Icon name="close"/></button></div><ul className="dm">{navigation.map((item) => <li key={item.label}><button onClick={() => unavailable(item.label)}>{item.label}</button>{item.categories?.map((category) => <button className="dm-sub" key={category} onClick={() => unavailable(category)}>— {category}</button>)}</li>)}</ul></aside></>}
-      {authOpen && <AuthPage onClose={() => setAuthOpen(false)} onSuccess={() => setAuthOpen(false)}/>}
     </>
   )
 }

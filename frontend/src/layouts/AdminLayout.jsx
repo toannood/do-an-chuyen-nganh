@@ -1,10 +1,58 @@
-import AdminSidebar from '../components/AdminSidebar'
+import './AdminLayout.css'
 
-function AdminLayout({ children }) {
+function AdminLayout({ activeMenu, onNavigate, children }) {
   return (
-    <div>
-      <AdminSidebar />
-      <main>{children}</main>
+    <div className="owen-admin-shell">
+      <aside className="owen-admin-sidebar">
+        <div className="owen-admin-brand">
+          <span className="owen-admin-brand-logo">TORANO</span>
+          <span className="owen-admin-brand-tag">ADMIN PORTAL</span>
+        </div>
+
+        <div className="owen-admin-section-label">QUẢN LÝ CỬA HÀNG</div>
+        <nav className="owen-admin-nav" aria-label="Menu quản trị">
+          <button
+            type="button"
+            className={`owen-admin-nav-btn ${activeMenu === 'admin-san-pham' ? 'active' : ''}`}
+            onClick={() => onNavigate('admin-san-pham')}
+          >
+            <span>Sản phẩm & Biến thể</span>
+            <span className="owen-admin-nav-dot" />
+          </button>
+        </nav>
+
+        <div className="owen-admin-sidebar-footer">
+          <button
+            type="button"
+            className="owen-admin-back-store"
+            onClick={() => onNavigate('auth')}
+          >
+            ← Trang Đăng nhập / Tài khoản
+          </button>
+        </div>
+      </aside>
+
+      <div className="owen-admin-workspace">
+        <header className="owen-admin-topbar">
+          <div className="owen-admin-breadcrumb">
+            <span className="owen-admin-bc-muted">HỆ THỐNG QUẢN TRỊ</span>
+            <span className="owen-admin-bc-sep">/</span>
+            <span className="owen-admin-bc-current">QUẢN LÝ SẢN PHẨM & BIẾN THỂ</span>
+          </div>
+
+          <div className="owen-admin-topbar-right">
+            <button
+              type="button"
+              className="owen-admin-view-store-btn"
+              onClick={() => onNavigate('auth')}
+            >
+              Trang Đăng nhập / Đăng ký
+            </button>
+          </div>
+        </header>
+
+        <main className="owen-admin-content">{children}</main>
+      </div>
     </div>
   )
 }

@@ -1,19 +1,61 @@
 import { useEffect, useState } from 'react'
 import ClientLayout from '../layouts/ClientLayout'
+import AdminLayout from '../layouts/AdminLayout'
 import HomePage from '../features/home/HomePage'
 import AuthPage from '../features/auth/AuthPage'
+import SanPhamPage from '../features/sanpham/SanPhamPage'
+
+function resolveRoute() {
+  const pathname = window.location.pathname
+  const hash = window.location.hash.replace(/^#/, '')
+  if (pathname === '/admin/san-pham' || hash === '/admin/san-pham' || hash === 'admin-san-pham') {
+    return 'admin-san-pham'
+  }
+  if (pathname === '/dang-ky') return 'dang-ky'
+  if (pathname === '/dang-nhap') return 'dang-nhap'
+  if (pathname === '/tai-khoan') return 'tai-khoan'
+  return 'storefront'
+}
 
 function AppRoutes() {
-  const [pathname, setPathname] = useState(window.location.pathname)
+  const [route, setRoute] = useState(resolveRoute)
 
   useEffect(() => {
-    const syncPath = () => setPathname(window.location.pathname)
-    window.addEventListener('popstate', syncPath)
-    return () => window.removeEventListener('popstate', syncPath)
+    const syncRoute = () => setRoute(resolveRoute())
+    window.addEventListener('popstate', syncRoute)
+    window.addEventListener('hashchange', syncRoute)
+    return () => {
+      window.removeEventListener('popstate', syncRoute)
+      window.removeEventListener('hashchange', syncRoute)
+    }
   }, [])
 
-  const isAuthPage = pathname === '/dang-nhap' || pathname === '/dang-ky'
-  return <ClientLayout>{isAuthPage ? <AuthPage initialMode={pathname === '/dang-ky' ? 'dang-ky' : 'dang-nhap'} /> : <HomePage />}</ClientLayout>
+  const handleNavigate = (target) => {
+    const path = target === 'admin-san-pham'
+      ? '/admin/san-pham'
+      : target === 'auth'
+        ? '/tai-khoan'
+        : '/'
+    window.history.pushState({}, '', path)
+    setRoute(resolveRoute())
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  if (route === 'admin-san-pham') {
+    return (
+      <AdminLayout activeMenu="admin-san-pham" onNavigate={handleNavigate}>
+        <SanPhamPage />
+      </AdminLayout>
+    )
+  }
+
+  return (
+    <ClientLayout>
+      {route === 'dang-nhap' || route === 'dang-ky' || route === 'tai-khoan'
+        ? <AuthPage initialMode={route === 'dang-ky' ? 'dang-ky' : 'dang-nhap'} onNavigate={handleNavigate} />
+        : <HomePage />}
+    </ClientLayout>
+  )
 }
 
 export default AppRoutes

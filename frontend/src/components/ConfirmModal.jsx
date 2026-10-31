@@ -40,14 +40,13 @@ function ConfirmModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="owen-modal-top">
-          <span className={`owen-modal-badge badge-${variant}`}>
-            {badgeText ||
-              (variant === 'danger'
-                ? 'CẢNH BÁO XÓA DỮ LIỆU'
-                : variant === 'warning'
-                  ? 'TẠM NGỪNG KINH DOANH'
-                  : 'KHÔI PHỤC KINH DOANH')}
-          </span>
+          {badgeText ? (
+            <span className={`owen-modal-badge badge-${variant}`}>
+              {badgeText}
+            </span>
+          ) : (
+            <span />
+          )}
           <button
             type="button"
             className="owen-modal-close"

@@ -4,6 +4,7 @@ import AdminLayout from '../layouts/AdminLayout'
 import HomePage from '../features/home/HomePage'
 import AuthPage from '../features/auth/AuthPage'
 import SanPhamPage from '../features/sanpham/SanPhamPage'
+import GioHangPage from '../features/giohang/GioHangPage'
 
 function resolveRoute() {
   const pathname = window.location.pathname
@@ -14,6 +15,9 @@ function resolveRoute() {
   if (pathname === '/dang-ky') return 'dang-ky'
   if (pathname === '/dang-nhap') return 'dang-nhap'
   if (pathname === '/tai-khoan') return 'tai-khoan'
+  if (pathname === '/gio-hang' || pathname === '/cart' || hash === '/gio-hang' || hash === 'gio-hang') {
+    return 'gio-hang'
+  }
   return 'storefront'
 }
 
@@ -35,7 +39,9 @@ function AppRoutes() {
       ? '/admin/san-pham'
       : target === 'auth'
         ? '/tai-khoan'
-        : '/'
+        : target === 'gio-hang'
+          ? '/gio-hang'
+          : '/'
     window.history.pushState({}, '', path)
     setRoute(resolveRoute())
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -46,6 +52,14 @@ function AppRoutes() {
       <AdminLayout activeMenu="admin-san-pham" onNavigate={handleNavigate}>
         <SanPhamPage />
       </AdminLayout>
+    )
+  }
+
+  if (route === 'gio-hang') {
+    return (
+      <ClientLayout>
+        <GioHangPage onNavigate={handleNavigate} />
+      </ClientLayout>
     )
   }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useToast } from '../context/ToastContext'
+import { gioHangApi } from '../features/giohang/gioHangApi'
 
 const formatPrice = (value) => value == null || value === '' ? '' : `${Number(value).toLocaleString('vi-VN')}₫`
 
@@ -9,9 +10,23 @@ function ProductCard({ product = {}, compact = false }) {
   const sizes = product.sizes || []
 
   const unavailable = (label = 'Chức năng chưa sẵn sàng') => showToast(label)
+
   const handleSize = (size) => {
     setSelectedSize(size)
-    unavailable(`Thêm nhanh size ${size}: Chức năng chưa sẵn sàng`)
+    if (product.name) {
+      gioHangApi.addSuggestedItem({
+        maSp: product.id ? `TOR-${product.id}` : 'TOR-PROD',
+        tenSp: product.name,
+        hinhAnh: product.img || 'https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=600&auto=format&fit=crop&q=80',
+        donGia: product.price || 350000,
+        giaGoc: product.oldPrice || null,
+        mauSac: 'Tiêu chuẩn',
+        kichThuoc: size,
+      })
+      showToast(`Đã thêm ${product.name} (Size ${size}) vào giỏ hàng`)
+    } else {
+      unavailable(`Thêm nhanh size ${size}: Chức năng chưa sẵn sàng`)
+    }
   }
 
   return (

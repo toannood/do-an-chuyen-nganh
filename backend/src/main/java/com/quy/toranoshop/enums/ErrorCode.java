@@ -20,8 +20,13 @@ public enum ErrorCode {
     SAN_PHAM_EXISTED(1012, "Mã sản phẩm đã tồn tại", HttpStatus.BAD_REQUEST),
     CHI_TIET_SAN_PHAM_NOT_FOUND(1013, "Không tìm thấy biến thể", HttpStatus.NOT_FOUND),
     HINH_ANH_EXISTED(1014, "Mã hình ảnh đã tồn tại", HttpStatus.BAD_REQUEST),
-    INVALID_PRODUCT_DATA(1015, "Dữ liệu sản phẩm không hợp lệ", HttpStatus.BAD_REQUEST),;
-
+    INVALID_PRODUCT_DATA(1015, "Dữ liệu sản phẩm không hợp lệ", HttpStatus.BAD_REQUEST),
+    GIO_HANG_NOT_FOUND(1016, "Không tìm thấy giỏ hàng", HttpStatus.NOT_FOUND),
+    CHI_TIET_GIO_HANG_NOT_FOUND(1017, "Sản phẩm không có trong giỏ hàng", HttpStatus.NOT_FOUND),
+    SO_LUONG_TON_KHONG_DU(1018, "Không đủ số lượng tồn kho", HttpStatus.BAD_REQUEST),
+    VUOT_QUA_SO_LUONG_TON(1019, "Vượt quá số lượng tồn kho khả dụng", HttpStatus.BAD_REQUEST),
+    KHACH_HANG_NOT_FOUND(1020, "Không tìm thấy thông tin khách hàng", HttpStatus.NOT_FOUND),
+    UNAUTHENTICATED(1021, "Vui lòng đăng nhập để sử dụng tính năng này", HttpStatus.UNAUTHORIZED);
 
     private final int code;
     private final String message;

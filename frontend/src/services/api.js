@@ -33,6 +33,8 @@ export const api = {
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     }),
   delete: (endpoint) => request(endpoint, { method: 'DELETE' }),
+  deleteWithBody: (endpoint, body) =>
+    request(endpoint, { method: 'DELETE', body: JSON.stringify(body) }),
   upload: (endpoint, formData) =>
     request(endpoint, { method: 'POST', body: formData }),
 }

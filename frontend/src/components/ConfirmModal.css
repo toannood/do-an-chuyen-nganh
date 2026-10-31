@@ -21,7 +21,7 @@
 }
 
 .owen-modal-card.variant-danger {
-  border-top: 4px solid var(--owen-sale-red);
+  border-top: 4px solid var(--owen-black);
 }
 
 .owen-modal-card.variant-warning {
@@ -37,6 +37,10 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 14px;
+}
+
+.owen-modal-close {
+  margin-left: auto;
 }
 
 .owen-modal-badge {
@@ -136,7 +140,7 @@
 
 .owen-modal-btn-confirm {
   height: 46px;
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--owen-radius-md);
   font-size: 13px;
   font-weight: 700;
@@ -146,12 +150,14 @@
 }
 
 .owen-modal-btn-confirm.btn-danger {
-  background-color: var(--owen-sale-red);
+  background-color: var(--owen-black);
   color: var(--owen-white);
+  border: 1px solid var(--owen-black);
 }
 
 .owen-modal-btn-confirm.btn-danger:hover {
-  background-color: var(--owen-sale-red-alt);
+  background-color: var(--owen-dark);
+  border-color: var(--owen-dark);
 }
 
 .owen-modal-btn-confirm.btn-warning,

@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Icon from './Icon'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import { gioHangApi } from '../features/giohang/gioHangApi'
 
 const navigation = [
   { label: 'SẢN PHẨM MỚI' },
@@ -17,12 +18,32 @@ function Header() {
   const { showToast } = useToast()
   const [menuOpen, setMenuOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const [cartCount, setCartCount] = useState(() => gioHangApi.getCartCount())
+
+  useEffect(() => {
+    const handleCartUpdate = (e) => {
+      if (e.detail && typeof e.detail.count === 'number') {
+        setCartCount(e.detail.count)
+      } else {
+        setCartCount(gioHangApi.getCartCount())
+      }
+    }
+    window.addEventListener('torano:cart-updated', handleCartUpdate)
+    return () => window.removeEventListener('torano:cart-updated', handleCartUpdate)
+  }, [])
 
   const unavailable = (label) => showToast(`${label}: Chức năng chưa sẵn sàng`)
   const accountLabel = 'Tài khoản'
+
   const openAccount = () => {
     window.history.pushState({}, '', isAuthenticated ? '/tai-khoan' : '/dang-nhap')
     window.dispatchEvent(new PopStateEvent('popstate'))
+  }
+
+  const openCart = () => {
+    window.history.pushState({}, '', '/gio-hang')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   return (
@@ -36,7 +57,7 @@ function Header() {
           <div className="actions">
             <button className="hide-m" onClick={() => unavailable('Cửa hàng')}><Icon name="store"/>Cửa hàng</button>
             <button className="hide-m" onClick={openAccount}><Icon name="user"/>{accountLabel}</button>
-            <button onClick={() => window.dispatchEvent(new Event('torano:open-cart'))}><span className="cart-n"><Icon name="bag"/><b>0</b></span>Giỏ hàng</button>
+            <button onClick={openCart}><span className="cart-n"><Icon name="bag"/><b>{cartCount}</b></span>Giỏ hàng</button>
           </div>
         </div></div>
         <nav className="nav-row" aria-label="Danh mục chính"><ul className="nav">

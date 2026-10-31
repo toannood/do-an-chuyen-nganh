@@ -21,6 +21,10 @@ function Header() {
   const [cartCount, setCartCount] = useState(() => gioHangApi.getCartCount())
 
   useEffect(() => {
+    gioHangApi.fetchCartCount().then((count) => {
+      if (typeof count === 'number') setCartCount(count)
+    })
+
     const handleCartUpdate = (e) => {
       if (e.detail && typeof e.detail.count === 'number') {
         setCartCount(e.detail.count)

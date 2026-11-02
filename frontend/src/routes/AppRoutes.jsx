@@ -5,6 +5,8 @@ import HomePage from '../features/home/HomePage'
 import AuthPage from '../features/auth/AuthPage'
 import SanPhamPage from '../features/sanpham/SanPhamPage'
 import GioHangPage from '../features/giohang/GioHangPage'
+import SanPhamKhachHangPage from '../features/sanpham/SanPhamKhachHangPage'
+import ChiTietSanPhamPage from '../features/sanpham/ChiTietSanPhamPage'
 
 function resolveRoute() {
   const pathname = window.location.pathname
@@ -12,6 +14,8 @@ function resolveRoute() {
   if (pathname === '/admin/san-pham' || hash === '/admin/san-pham' || hash === 'admin-san-pham') {
     return 'admin-san-pham'
   }
+  if (/^\/san-pham\/[^/]+\/?$/.test(pathname)) return `product:${pathname.split('/')[2]}`
+  if (pathname === '/san-pham' || pathname === '/san-pham/') return `catalog:${window.location.search}`
   if (pathname === '/dang-ky') return 'dang-ky'
   if (pathname === '/dang-nhap') return 'dang-nhap'
   if (pathname === '/tai-khoan') return 'tai-khoan'
@@ -53,6 +57,12 @@ function AppRoutes() {
         <SanPhamPage />
       </AdminLayout>
     )
+  }
+
+  if (route.startsWith('catalog:') || route.startsWith('product:')) {
+    return <ClientLayout>{route.startsWith('catalog:')
+      ? <SanPhamKhachHangPage key={route} search={route.slice(8)} />
+      : <ChiTietSanPhamPage key={route} id={route.slice(8)} />}</ClientLayout>
   }
 
   if (route === 'gio-hang') {

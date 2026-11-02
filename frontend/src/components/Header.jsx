@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import Icon from './Icon'
+import ClientLink from './ClientLink'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { gioHangApi } from '../features/giohang/gioHangApi'
@@ -53,18 +54,18 @@ function Header() {
         <div className="top"><div className="inner">
           <button className="burger" onClick={() => setMenuOpen(true)} aria-label="Mở danh mục"><Icon name="menu"/></button>
           <a className="logo" href="/" onClick={(event) => { event.preventDefault(); if (window.location.pathname !== '/') { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')) } window.scrollTo({ top: 0, behavior: 'smooth' }) }}>TORANO</a>
-          <form className="search" onSubmit={(event) => { event.preventDefault(); unavailable('Tìm kiếm') }}><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Bạn đang tìm gì..." aria-label="Tìm kiếm sản phẩm"/><button type="submit" aria-label="Tìm kiếm"><Icon name="search"/></button></form>
+          <form className="search" onSubmit={(event) => { event.preventDefault(); window.history.pushState({}, '', `/san-pham?q=${encodeURIComponent(search.trim())}`); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo({ top: 0, behavior: 'smooth' }) }}><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Bạn đang tìm gì..." aria-label="Tìm kiếm sản phẩm"/><button type="submit" aria-label="Tìm kiếm"><Icon name="search"/></button></form>
           <div className="actions">
             <button className="hide-m" onClick={() => unavailable('Cửa hàng')}><Icon name="store"/>Cửa hàng</button>
             <button className="hide-m" onClick={openAccount}><Icon name="user"/>{accountLabel}</button>
             <button onClick={openCart}><span className="cart-n"><Icon name="bag"/><b>{cartCount}</b></span>Giỏ hàng</button>
           </div>
         </div></div>
-        <nav className="nav-row" aria-label="Danh mục chính"><ul className="nav">
+        <nav className="nav-row" aria-label="Danh mục chính"><ul className="nav"><li><ClientLink href="/san-pham">TẤT CẢ SẢN PHẨM</ClientLink></li>
           {navigation.map((item) => <li key={item.label} className={`${item.sale ? 'sale ' : ''}${item.categories ? 'has-mega' : ''}`} onClick={() => !item.categories && unavailable(item.label)}>{item.label}{item.sale && <span className="tag">−50%</span>}{item.categories && <><Icon name="chevron"/><div className="mega"><ul>{item.categories.map((category) => <li key={category} onClick={(event) => { event.stopPropagation(); unavailable(category) }}><div className="ph"/><span>{category}</span></li>)}</ul></div></>}</li>)}
         </ul></nav>
       </header>
-      {menuOpen && <><button className="overlay on" aria-label="Đóng danh mục" onClick={() => setMenuOpen(false)}/><aside className="panel left on"><div className="panel-head">DANH MỤC <button onClick={() => setMenuOpen(false)} aria-label="Đóng"><Icon name="close"/></button></div><ul className="dm">{navigation.map((item) => <li key={item.label}><button onClick={() => unavailable(item.label)}>{item.label}</button>{item.categories?.map((category) => <button className="dm-sub" key={category} onClick={() => unavailable(category)}>— {category}</button>)}</li>)}</ul></aside></>}
+      {menuOpen && <><button className="overlay on" aria-label="Đóng danh mục" onClick={() => setMenuOpen(false)}/><aside className="panel left on"><div className="panel-head">DANH MỤC <button onClick={() => setMenuOpen(false)} aria-label="Đóng"><Icon name="close"/></button></div><ul className="dm"><li><a href="/san-pham" onClick={() => setMenuOpen(false)} style={{ padding: 16 }}>Tất cả sản phẩm</a></li>{navigation.map((item) => <li key={item.label}><button onClick={() => unavailable(item.label)}>{item.label}</button>{item.categories?.map((category) => <button className="dm-sub" key={category} onClick={() => unavailable(category)}>— {category}</button>)}</li>)}</ul></aside></>}
     </>
   )
 }

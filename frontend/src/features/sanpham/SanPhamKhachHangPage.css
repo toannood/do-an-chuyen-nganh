@@ -1,0 +1,45 @@
+.store-products{max-width:1440px;margin:0 auto;padding:28px 32px 72px;color:#242424;font-size:16px;min-height:55vh}
+.store-products .store-breadcrumb{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:32px;font-size:14px;color:#555}
+.store-products a:hover{text-decoration:underline;text-underline-offset:4px}
+.store-products :is(a,button,input,select):focus-visible{outline:2px solid #242424;outline-offset:4px}
+.store-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:30px}
+.store-products h1{font-size:36px;line-height:1.2;margin:0 0 12px;overflow-wrap:anywhere}
+.store-products h2{font-size:22px;line-height:1.35}
+.store-heading p{margin:0}
+.store-filters{display:flex;gap:24px;background:#f5f5f5;padding:24px;margin-bottom:32px}
+.store-filters label{display:grid;gap:8px;flex:1}
+.store-filters input,.store-filters select{width:100%;min-height:46px;background:#fff;border:1px solid #aaa;padding:10px 12px;font-size:16px;border-radius:0}
+.store-product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 24px}
+.store-product-card{min-width:0}
+.store-product-card a{display:block}
+.store-product-card img,.store-product-card .store-image-empty{width:100%;aspect-ratio:3/4;object-fit:cover;background:#f3f3f3}
+.store-product-card img{transition:opacity .2s}
+.store-product-card a:hover img{opacity:.9}
+.store-product-card p{font-size:14px;color:#555;margin:16px 0 6px}
+.store-product-card h2{font-size:18px;margin:0 0 10px;overflow-wrap:anywhere}
+.store-product-card span{font-size:14px}
+.store-image-empty{display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:#f3f3f3;color:#555}
+.store-state{padding:64px 20px;text-align:center;background:#f5f5f5}
+.store-state p{margin:16px 0 24px}
+.store-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;background:#242424;color:#fff;padding:12px 24px;border:0;border-radius:0;font-size:16px;cursor:pointer}
+.store-products .store-button:hover{background:#444;color:#fff}
+.store-product-detail{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:60px;align-items:start}
+.store-main-image{display:block;width:100%;aspect-ratio:3/4;object-fit:contain;background:#f5f5f5}
+.store-thumbnails{display:flex;gap:12px;overflow-x:auto;padding:12px 4px}
+.store-thumbnails button{flex:0 0 76px;background:#f3f3f3;cursor:pointer;padding:4px;border:2px solid transparent}
+.store-thumbnails button[aria-pressed=true]{border-color:#242424}
+.store-thumbnails img,.store-thumbnails .store-image-empty{width:64px;height:84px;object-fit:cover;font-size:12px;padding:0}
+.store-product-copy>p:first-child{margin-bottom:12px}
+.store-availability{margin:24px 0;background:#f3f3f3;padding:12px 16px;display:inline-block}
+.store-product-copy dl{margin:12px 0 36px}
+.store-product-copy dl>div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px;padding:8px 0}
+.store-product-copy dt{color:#555}
+.store-product-copy dd{margin:0;overflow-wrap:anywhere}
+.store-products .store-description{margin:0 0 32px;padding:0}
+.store-description p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:16px;line-height:1.75}
+.home-catalog-link{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:32px 0;padding:24px;background:#f3f3f3;font-size:18px}
+.home-catalog-link a{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:900px){.store-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.store-product-detail{gap:28px}.store-products h1{font-size:28px}}
+@media(max-width:600px){.store-products{padding:20px 16px 48px}.store-heading{align-items:start;flex-direction:column;gap:12px}.store-products h1{font-size:26px}.store-filters{flex-direction:column;gap:16px;padding:16px}.store-product-grid{gap:28px 16px}.store-product-detail{grid-template-columns:minmax(0,1fr)}.store-state{padding:40px 16px}.home-catalog-link{flex-direction:column;align-items:start}.store-product-copy dl>div{grid-template-columns:110px minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.store-product-card img{transition:none}}
+.store-main-image.store-image-empty{display:flex}

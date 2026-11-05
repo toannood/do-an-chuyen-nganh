@@ -1,10 +1,13 @@
 package com.quy.toranoshop.chitietsanpham.dto;
 
 import com.quy.toranoshop.enums.TinhTrang;
-import com.quy.toranoshop.sanpham.entity.SanPham;
-import lombok.*;
-
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @Setter
@@ -21,5 +24,10 @@ public class ChiTietSanPhamResponse {
     private String tenKichThuoc;
     private Integer soLuongTon;
     private BigDecimal donGia;
+    private BigDecimal giaGoc;
+    private BigDecimal phanTramGiam;
+    private String tenKhuyenMai;
+    private Boolean coKhuyenMai;
+    private LocalDateTime ngayKetThucKhuyenMai;
     private TinhTrang tinhTrang;
 }

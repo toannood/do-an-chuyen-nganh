@@ -23,6 +23,7 @@ public class ChiTietGioHangResponse {
     private String mauSacHex;
     private String kichThuoc;
     private BigDecimal donGia;
+    private BigDecimal giaGoc;
     private Integer soLuong;
     private Integer tonKho;
     private BigDecimal thanhTien;

@@ -3,17 +3,26 @@ import { gioHangApi } from './gioHangApi'
 import CartItem from './components/CartItem'
 import OrderSummary from './components/OrderSummary'
 import CartEmpty from './components/CartEmpty'
-import CheckoutModal from './components/CheckoutModal'
 import ConfirmModal from '../../components/ConfirmModal'
 import { useToast } from '../../context/ToastContext'
 import './GioHangPage.css'
+
+function getAuthUser() {
+  try {
+    const raw = localStorage.getItem('torano_user') || localStorage.getItem('torano-auth')
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    return parsed.user || parsed
+  } catch {
+    return null
+  }
+}
 
 function GioHangPage({ onNavigate }) {
   const { showToast } = useToast()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
-  const [isCheckoutOpen, setIsCheckoutOpen] = useState(false)
   const [confirmConfig, setConfirmConfig] = useState({
     isOpen: false,
     variant: 'danger',
@@ -26,8 +35,17 @@ function GioHangPage({ onNavigate }) {
     if (withSpinner) setLoading(true)
     setError('')
     try {
-      const res = await gioHangApi.getCart(items)
-      setItems(res.data || [])
+      const user = getAuthUser()
+      const maTaiKhoan = user?.maTaiKhoan || user?.id || null
+
+      if (maTaiKhoan) {
+        const res = await gioHangApi.getCart(items)
+        setItems(res.data || [])
+      } else {
+        const localCartRaw = localStorage.getItem('torano_guest_cart')
+        const localCart = localCartRaw ? JSON.parse(localCartRaw) : []
+        setItems(localCart)
+      }
     } catch (err) {
       setError(err.message || 'Không thể tải giỏ hàng')
     } finally {
@@ -46,30 +64,46 @@ function GioHangPage({ onNavigate }) {
   const subtotal = selectedItems.reduce((acc, curr) => acc + (curr.donGia || 0) * (curr.soLuong || 1), 0)
 
   const handleToggleSelect = async (id) => {
-    try {
-      const res = await gioHangApi.toggleSelectItem(id, items)
-      setItems(res.data)
-    } catch {
-      showToast('Không thể cập nhật lựa chọn')
+    const updated = items.map((item) =>
+      item.id === id ? { ...item, selected: !item.selected } : item
+    )
+    setItems(updated)
+    const user = getAuthUser()
+    if (!user) {
+      localStorage.setItem('torano_guest_cart', JSON.stringify(updated))
     }
   }
 
   const handleSelectAll = async () => {
-    try {
-      const nextSelectState = !allSelected
-      const res = await gioHangApi.toggleSelectAll(nextSelectState, items)
-      setItems(res.data)
-    } catch {
-      showToast('Không thể cập nhật lựa chọn')
+    const nextSelectState = !allSelected
+    const updated = items.map((item) => ({ ...item, selected: nextSelectState }))
+    setItems(updated)
+    const user = getAuthUser()
+    if (!user) {
+      localStorage.setItem('torano_guest_cart', JSON.stringify(updated))
     }
   }
 
   const handleUpdateQuantity = async (id, newQuantity) => {
-    try {
-      const res = await gioHangApi.updateQuantity(id, newQuantity, items)
-      setItems(res.data)
-    } catch (err) {
-      showToast(err.message || 'Không thể cập nhật số lượng')
+    const user = getAuthUser()
+    const maTaiKhoan = user?.maTaiKhoan || user?.id || null
+
+    if (maTaiKhoan) {
+      try {
+        const res = await gioHangApi.updateQuantity(id, newQuantity, items)
+        setItems(res.data)
+      } catch (err) {
+        showToast(err.message || 'Không thể cập nhật số lượng')
+      }
+    } else {
+      const updated = items.map((item) =>
+        item.id === id ? { ...item, soLuong: newQuantity } : item
+      )
+      setItems(updated)
+      localStorage.setItem('torano_guest_cart', JSON.stringify(updated))
+      window.dispatchEvent(new CustomEvent('torano:cart-updated', {
+        detail: { count: updated.reduce((acc, curr) => acc + curr.soLuong, 0), items: updated }
+      }))
     }
   }
 
@@ -80,14 +114,28 @@ function GioHangPage({ onNavigate }) {
       title: 'XÓA CÁC MỤC ĐÃ CHỌN',
       message: `Quý khách có chắc chắn muốn xóa ${selectedItems.length} sản phẩm đang được chọn ra khỏi giỏ hàng?`,
       onConfirm: async () => {
-        try {
-          const selectedIds = selectedItems.map((i) => i.id)
-          const res = await gioHangApi.removeSelected(selectedIds, items)
-          setItems(res.data)
+        const user = getAuthUser()
+        const maTaiKhoan = user?.maTaiKhoan || user?.id || null
+
+        if (maTaiKhoan) {
+          try {
+            const selectedIds = selectedItems.map((i) => i.id)
+            const res = await gioHangApi.removeSelected(selectedIds, items)
+            setItems(res.data)
+            setConfirmConfig((prev) => ({ ...prev, isOpen: false }))
+            showToast('Đã xóa các sản phẩm đã chọn')
+          } catch {
+            showToast('Không thể xóa sản phẩm')
+          }
+        } else {
+          const remaining = items.filter((item) => !item.selected)
+          setItems(remaining)
+          localStorage.setItem('torano_guest_cart', JSON.stringify(remaining))
           setConfirmConfig((prev) => ({ ...prev, isOpen: false }))
           showToast('Đã xóa các sản phẩm đã chọn')
-        } catch {
-          showToast('Không thể xóa sản phẩm')
+          window.dispatchEvent(new CustomEvent('torano:cart-updated', {
+            detail: { count: remaining.reduce((acc, curr) => acc + curr.soLuong, 0), items: remaining }
+          }))
         }
       },
     })
@@ -101,13 +149,27 @@ function GioHangPage({ onNavigate }) {
       title: 'XÓA SẢN PHẨM KHỎI GIỎ HÀNG',
       message: `Quý khách có chắc chắn muốn xóa "${target?.tenSp || 'sản phẩm này'}" ra khỏi giỏ hàng không?`,
       onConfirm: async () => {
-        try {
-          const res = await gioHangApi.removeItem(id, items)
-          setItems(res.data)
+        const user = getAuthUser()
+        const maTaiKhoan = user?.maTaiKhoan || user?.id || null
+
+        if (maTaiKhoan) {
+          try {
+            const res = await gioHangApi.removeItem(id, items)
+            setItems(res.data)
+            setConfirmConfig((prev) => ({ ...prev, isOpen: false }))
+            showToast('Đã xóa sản phẩm khỏi giỏ hàng')
+          } catch {
+            showToast('Không thể xóa sản phẩm')
+          }
+        } else {
+          const remaining = items.filter((item) => item.id !== id)
+          setItems(remaining)
+          localStorage.setItem('torano_guest_cart', JSON.stringify(remaining))
           setConfirmConfig((prev) => ({ ...prev, isOpen: false }))
           showToast('Đã xóa sản phẩm khỏi giỏ hàng')
-        } catch {
-          showToast('Không thể xóa sản phẩm')
+          window.dispatchEvent(new CustomEvent('torano:cart-updated', {
+            detail: { count: remaining.reduce((acc, curr) => acc + curr.soLuong, 0), items: remaining }
+          }))
         }
       },
     })
@@ -123,8 +185,20 @@ function GioHangPage({ onNavigate }) {
     }
   }
 
-  const handleOrderSuccess = () => {
-    loadCartData(false)
+  const handleProceedCheckout = () => {
+    if (selectedItems.length === 0) {
+      showToast('Vui lòng chọn ít nhất một sản phẩm để thanh toán')
+      return
+    }
+
+    sessionStorage.setItem('torano_checkout_order', JSON.stringify({
+      fromCart: true,
+      items: selectedItems
+    }))
+
+    window.history.pushState({}, '', '/thanh-toan')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   if (loading) {
@@ -177,13 +251,6 @@ function GioHangPage({ onNavigate }) {
     )
   }
 
-  // TODO: Xóa hàm handleRestoreMock và prop onRestoreMock khi lên production
-  const handleRestoreMock = () => {
-    const freshItems = gioHangApi.resetMockCart()
-    setItems(freshItems)
-    showToast('Đã nạp lại dữ liệu giỏ hàng mẫu để test!')
-  }
-
   if (items.length === 0) {
     return (
       <div className="owen-cart-page">
@@ -197,10 +264,7 @@ function GioHangPage({ onNavigate }) {
           </div>
         </div>
         <div className="owen-cart-container">
-          <CartEmpty
-            onContinueShopping={handleContinueShopping}
-            onRestoreMock={handleRestoreMock}
-          />
+          <CartEmpty onContinueShopping={handleContinueShopping} />
         </div>
       </div>
     )
@@ -286,7 +350,7 @@ function GioHangPage({ onNavigate }) {
             <OrderSummary
               subtotal={subtotal}
               selectedCount={selectedCount}
-              onCheckout={() => setIsCheckoutOpen(true)}
+              onCheckout={handleProceedCheckout}
             />
           </section>
         </div>
@@ -299,18 +363,6 @@ function GioHangPage({ onNavigate }) {
         message={confirmConfig.message}
         onConfirm={confirmConfig.onConfirm}
         onCancel={() => setConfirmConfig((prev) => ({ ...prev, isOpen: false }))}
-      />
-
-      <CheckoutModal
-        isOpen={isCheckoutOpen}
-        selectedItems={selectedItems}
-        subtotal={subtotal}
-        discountAmount={0}
-        shippingFee={0}
-        finalTotal={subtotal}
-        orderNote=""
-        onClose={() => setIsCheckoutOpen(false)}
-        onSuccess={handleOrderSuccess}
       />
     </div>
   )

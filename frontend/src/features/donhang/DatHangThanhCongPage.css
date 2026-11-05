@@ -1,0 +1,223 @@
+.owen-success-page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+  color: #323232;
+  font-family: var(--owen-font, 'Plus Jakarta Sans', sans-serif);
+}
+
+.owen-success-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.owen-success-icon-wrap {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 3px solid #28A745;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #28A745;
+  font-size: 36px;
+  margin-bottom: 20px;
+}
+
+.owen-success-title {
+  font-size: 26px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #000000;
+  margin: 0 0 10px;
+}
+
+.owen-success-order-code {
+  font-size: 15px;
+  color: #323232;
+  margin-bottom: 6px;
+}
+
+.owen-success-order-code strong {
+  color: #000000;
+  font-weight: 700;
+}
+
+.owen-success-email-notice {
+  font-size: 13px;
+  color: #656565;
+  margin: 0;
+}
+
+.owen-success-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E5E5;
+  border-radius: 6px;
+  padding: 28px 32px;
+  margin-bottom: 32px;
+}
+
+.owen-success-card-title {
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #656565;
+  margin: 0 0 20px;
+  letter-spacing: 0.5px;
+}
+
+.owen-success-info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.owen-success-info-row {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 16px;
+  font-size: 14px;
+}
+
+.owen-success-info-label {
+  color: #656565;
+}
+
+.owen-success-info-val {
+  color: #000000;
+  font-weight: 500;
+}
+
+.owen-success-info-val.bold {
+  font-weight: 700;
+}
+
+.owen-success-info-val.highlight {
+  font-weight: 800;
+  font-size: 16px;
+  color: #000000;
+}
+
+.owen-success-products-wrap {
+  margin-top: 36px;
+}
+
+.owen-success-prods-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: #000000;
+  margin: 0 0 18px;
+}
+
+.owen-success-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.owen-success-table th {
+  text-align: left;
+  font-size: 13px;
+  font-weight: 600;
+  color: #656565;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #E5E5E5;
+}
+
+.owen-success-table th:last-child {
+  text-align: right;
+}
+
+.owen-success-table td {
+  padding: 16px 0;
+  border-bottom: 1px solid #F0F0F0;
+  vertical-align: middle;
+  font-size: 14px;
+}
+
+.owen-success-prod-col {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.owen-success-thumb {
+  width: 60px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 4px;
+  background: #F5F5F5;
+  flex-shrink: 0;
+}
+
+.owen-success-prod-name {
+  font-weight: 600;
+  color: #000000;
+  margin-bottom: 4px;
+}
+
+.owen-success-prod-sub {
+  font-size: 12px;
+  color: #656565;
+}
+
+.owen-success-actions-bar {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.owen-btn-continue-shopping {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 28px;
+  background: #000000;
+  color: #FFFFFF;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.owen-btn-continue-shopping:hover {
+  background: #242424;
+}
+
+.owen-btn-view-history {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 28px;
+  background: #FFFFFF;
+  color: #000000;
+  border: 1px solid #000000;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.owen-btn-view-history:hover {
+  background: #F5F5F5;
+}
+
+@media (max-width: 600px) {
+  .owen-success-info-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .owen-success-actions-bar {
+    flex-direction: column;
+  }
+}
+

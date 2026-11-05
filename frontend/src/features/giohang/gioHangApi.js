@@ -1,6 +1,5 @@
-﻿import { api } from '../../services/api'
+import { api } from '../../services/api'
 
-// TODO: Xoa INITIAL_MOCK_ITEMS, AVAILABLE_VOUCHERS, SUGGESTED_PRODUCTS, resetMockCart khi len production
 const VOUCHER_STORAGE_KEY = 'torano_cart_voucher'
 
 const INITIAL_MOCK_ITEMS = [
@@ -73,8 +72,10 @@ const SUGGESTED_PRODUCTS = []
 
 function getStoredUser() {
   try {
-    const raw = localStorage.getItem('torano_user')
-    return raw ? JSON.parse(raw) : null
+    const raw = localStorage.getItem('torano_user') || localStorage.getItem('torano-auth')
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    return parsed.user || parsed
   } catch {
     return null
   }
@@ -82,7 +83,7 @@ function getStoredUser() {
 
 function getMaTaiKhoan() {
   const user = getStoredUser()
-  return user?.maTaiKhoan || null
+  return user?.maTaiKhoan || user?.id || null
 }
 
 function buildParam(maTaiKhoan) {
@@ -105,7 +106,6 @@ function normalizeItems(rawItems, existingItems = []) {
 }
 
 export const gioHangApi = {
-  // TODO: Xoa ham resetMockCart va prop onRestoreMock khi len production
   resetMockCart: () => {
     return INITIAL_MOCK_ITEMS
   },
@@ -125,8 +125,45 @@ export const gioHangApi = {
     }
   },
 
-  getCartCount: () => { return 0 },
-  fetchCartCount: async () => { const maTaiKhoan = getMaTaiKhoan(); if (!maTaiKhoan) return 0; try { const res = await api.get('/gio-hang/count' + buildParam(maTaiKhoan)); return res?.data || 0; } catch { return 0; } },
+  getCartCount: () => {
+    try {
+      const user = getStoredUser()
+      if (!user) {
+        const guestCart = JSON.parse(localStorage.getItem('torano_guest_cart') || '[]')
+        return guestCart.reduce((acc, curr) => acc + (curr.soLuong || 0), 0)
+      }
+    } catch {}
+    return 0
+  },
+  fetchCartCount: async () => {
+    const maTaiKhoan = getMaTaiKhoan()
+    if (!maTaiKhoan) {
+      try {
+        const guestCart = JSON.parse(localStorage.getItem('torano_guest_cart') || '[]')
+        return guestCart.reduce((acc, curr) => acc + (curr.soLuong || 0), 0)
+      } catch {
+        return 0
+      }
+    }
+    try {
+      const res = await api.get('/gio-hang/count' + buildParam(maTaiKhoan))
+      return res?.data ?? 0
+    } catch {
+      return 0
+    }
+  },
+
+  themSanPham: async (maTaiKhoan, payload) => {
+    const res = await api.post(`/gio-hang/items${buildParam(maTaiKhoan)}`, payload)
+    if (res?.data) {
+      const items = res.data.items || []
+      const totalCount = res.data.tongSoLuong ?? items.reduce((acc, curr) => acc + (curr.soLuong || 0), 0)
+      window.dispatchEvent(new CustomEvent('torano:cart-updated', {
+        detail: { count: totalCount, items }
+      }))
+    }
+    return res
+  },
 
   updateQuantity: async (itemId, newQuantity, currentItems = []) => {
     const maTaiKhoan = getMaTaiKhoan()
@@ -219,7 +256,6 @@ export const gioHangApi = {
     localStorage.removeItem(VOUCHER_STORAGE_KEY)
   },
 
-  // TODO: Ket noi API dat hang that khi hoan thien module don hang
   checkout: async (checkoutPayload) => {
     await new Promise((resolve) => setTimeout(resolve, 800))
     return {

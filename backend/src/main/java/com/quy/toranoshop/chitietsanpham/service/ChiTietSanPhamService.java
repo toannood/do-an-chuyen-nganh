@@ -16,7 +16,9 @@ import com.quy.toranoshop.sanpham.entity.SanPham;
 import com.quy.toranoshop.sanpham.repository.SanPhamRepository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -41,19 +43,37 @@ public class ChiTietSanPhamService {
     private final MauRepository mauRepository;
     private final ChiTietKhuyenMaiRepository chiTietKhuyenMaiRepository;
 
+    @Transactional(readOnly = true)
     public ChiTietSanPhamResponse getChiTietSanPhambyId(Long id) {
         ChiTietSanPham chiTietSanPham = chiTietSanPhamRepository.findById(id).orElseThrow(
                 () -> new AppException(CHI_TIET_SAN_PHAM_NOT_FOUND));
         return toResponse(chiTietSanPham);
     }
 
+    @Transactional(readOnly = true)
     public List<ChiTietSanPhamResponse> getAllChiTietSanPham() {
-        return chiTietSanPhamRepository.findAll().stream().map(this::toResponse).toList();
+        List<ChiTietSanPham> list = chiTietSanPhamRepository.findAllWithDetails();
+        LocalDateTime now = LocalDateTime.now();
+        List<ChiTietKhuyenMai> activePromos = chiTietKhuyenMaiRepository.findAllActivePromotions(now);
+        Map<Long, ChiTietKhuyenMai> promoMap = new HashMap<>();
+        for (ChiTietKhuyenMai p : activePromos) {
+            if (p.getSanPham() != null) {
+                promoMap.put(p.getSanPham().getMaSanPham(), p);
+            }
+        }
+        return list.stream()
+                .map(ct -> toResponseOptimized(ct, promoMap.get(ct.getSanPham().getMaSanPham())))
+                .toList();
     }
 
+    @Transactional(readOnly = true)
     public List<ChiTietSanPhamResponse> getChiTietSanPhamByMaSanPham(Long maSanPham) {
-        return chiTietSanPhamRepository.findBySanPham_MaSanPham(maSanPham).stream()
-                .map(this::toResponse)
+        List<ChiTietSanPham> list = chiTietSanPhamRepository.findBySanPham_MaSanPhamWithDetails(maSanPham);
+        LocalDateTime now = LocalDateTime.now();
+        Optional<ChiTietKhuyenMai> activePromoOpt = chiTietKhuyenMaiRepository.findActivePromotionForProduct(maSanPham, now);
+        ChiTietKhuyenMai promo = activePromoOpt.orElse(null);
+        return list.stream()
+                .map(ct -> toResponseOptimized(ct, promo))
                 .toList();
     }
 
@@ -121,7 +141,11 @@ public class ChiTietSanPhamService {
         LocalDateTime now = LocalDateTime.now();
         Long maSanPham = chiTietSanPham.getSanPham().getMaSanPham();
         Optional<ChiTietKhuyenMai> activePromoOpt = chiTietKhuyenMaiRepository.findActivePromotionForProduct(maSanPham, now);
+        return toResponseOptimized(chiTietSanPham, activePromoOpt.orElse(null));
+    }
 
+    private ChiTietSanPhamResponse toResponseOptimized(ChiTietSanPham chiTietSanPham, ChiTietKhuyenMai promo) {
+        Long maSanPham = chiTietSanPham.getSanPham().getMaSanPham();
         BigDecimal giaGoc = chiTietSanPham.getDonGia();
         BigDecimal donGiaHienTai = giaGoc;
         BigDecimal phanTramGiam = BigDecimal.ZERO;
@@ -129,16 +153,13 @@ public class ChiTietSanPhamService {
         Boolean coKhuyenMai = false;
         LocalDateTime ngayKetThuc = null;
 
-        if (activePromoOpt.isPresent()) {
-            ChiTietKhuyenMai promo = activePromoOpt.get();
-            if (promo.getSale() != null && promo.getSale().compareTo(BigDecimal.ZERO) > 0) {
-                phanTramGiam = promo.getSale();
-                BigDecimal discount = giaGoc.multiply(phanTramGiam).divide(BigDecimal.valueOf(100));
-                donGiaHienTai = giaGoc.subtract(discount);
-                coKhuyenMai = true;
-                tenKhuyenMai = promo.getKhuyenMai() != null ? promo.getKhuyenMai().getTenKhuyenMai() : "";
-                ngayKetThuc = promo.getKhuyenMai() != null ? promo.getKhuyenMai().getNgayKetThuc() : null;
-            }
+        if (promo != null && promo.getSale() != null && promo.getSale().compareTo(BigDecimal.ZERO) > 0) {
+            phanTramGiam = promo.getSale();
+            BigDecimal discount = giaGoc.multiply(phanTramGiam).divide(BigDecimal.valueOf(100));
+            donGiaHienTai = giaGoc.subtract(discount);
+            coKhuyenMai = true;
+            tenKhuyenMai = promo.getKhuyenMai() != null ? promo.getKhuyenMai().getTenKhuyenMai() : "";
+            ngayKetThuc = promo.getKhuyenMai() != null ? promo.getKhuyenMai().getNgayKetThuc() : null;
         }
 
         return ChiTietSanPhamResponse.builder()

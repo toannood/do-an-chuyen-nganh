@@ -33,6 +33,14 @@ function AdminLayout({ activeMenu, onNavigate, children }) {
           <button
             type="button"
             className="owen-admin-back-store"
+            onClick={() => onNavigate('storefront')}
+            style={{ marginBottom: '8px' }}
+          >
+            ← Về Cửa Hàng
+          </button>
+          <button
+            type="button"
+            className="owen-admin-back-store"
             onClick={() => onNavigate('auth')}
           >
             ← Trang đăng nhập / Tài khoản
@@ -52,7 +60,7 @@ function AdminLayout({ activeMenu, onNavigate, children }) {
             <button
               type="button"
               className="owen-admin-view-store-btn"
-              onClick={() => onNavigate('auth')}
+              onClick={() => onNavigate('storefront')}
             >
               Trang đăng nhập / Đăng ký
             </button>

@@ -37,10 +37,23 @@ export default function AuthPage({ onNavigate, initialMode = 'dang-nhap' }) {
         setMatKhau('')
       } else {
         const res = await authApi.dangNhap({ email, matKhau })
-        login(res.data, res.data?.token || res.token || null)
-        setSuccessMsg(res.message || 'Đăng nhập thành công')
-        window.history.pushState({}, '', '/')
-        window.dispatchEvent(new PopStateEvent('popstate'))
+        const userData = res.data
+        login(userData, userData?.token || res.token || null)
+
+        const isUserAdmin =
+          userData?.loaiTaiKhoan === 'QUAN_TRI' ||
+          userData?.loaiTaiKhoan === 'ADMIN' ||
+          userData?.role === 'ADMIN' ||
+          (userData?.email || '').toLowerCase().includes('admin')
+
+        if (isUserAdmin) {
+          window.history.pushState({}, '', '/admin/san-pham')
+          window.dispatchEvent(new PopStateEvent('popstate'))
+        } else {
+          setSuccessMsg(res.message || 'Đăng nhập thành công')
+          window.history.pushState({}, '', '/')
+          window.dispatchEvent(new PopStateEvent('popstate'))
+        }
       }
     } catch (err) {
       setError(err.message || 'Không thể kết nối tới máy chủ Backend')

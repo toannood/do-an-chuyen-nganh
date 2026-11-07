@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useMemo } from 'react'
 import { danhMucApi } from '../danhmuc/danhMucApi'
 import { mauApi } from '../mau/mauApi'
 import { kichThuocApi } from '../kichthuoc/kichThuocApi'
@@ -8,6 +8,10 @@ import ToastNotification from '../../components/ToastNotification'
 import QuickMasterSection from './components/QuickMasterSection'
 import VariantMatrixSection from './components/VariantMatrixSection'
 import SavedProductList from './components/SavedProductList'
+import EditProductModal from './components/EditProductModal'
+import EditVariantModal from './components/EditVariantModal'
+import AddVariantModal from './components/AddVariantModal'
+import ProductDetailModal from './components/ProductDetailModal'
 import './SanPhamPage.css'
 
 function SanPhamPage() {
@@ -21,6 +25,7 @@ function SanPhamPage() {
   const [newMau, setNewMau] = useState('')
   const [newKichThuoc, setNewKichThuoc] = useState('')
 
+  const [showCreateForm, setShowCreateForm] = useState(false)
   const [tenSanPham, setTenSanPham] = useState('')
   const [thuongHieu, setThuongHieu] = useState('TORANO')
   const [maDanhMuc, setMaDanhMuc] = useState('')
@@ -36,9 +41,21 @@ function SanPhamPage() {
   const [bulkSoLuong, setBulkSoLuong] = useState('50')
   const [bulkDonGia, setBulkDonGia] = useState('350000')
 
+  const [editingProduct, setEditingProduct] = useState(null)
+  const [editingVariant, setEditingVariant] = useState(null)
+  const [editingVariantProduct, setEditingVariantProduct] = useState(null)
+  const [addingVariantProduct, setAddingVariantProduct] = useState(null)
+  const [viewingProduct, setViewingProduct] = useState(null)
+
+  const viewingVariants = useMemo(() => {
+    if (!viewingProduct) return []
+    return chiTietSanPhams.filter((ct) => ct.maSanPham === viewingProduct.maSanPham)
+  }, [viewingProduct, chiTietSanPhams])
+
   const [loading, setLoading] = useState(false)
   const [importingExcel, setImportingExcel] = useState(false)
   const [modalLoading, setModalLoading] = useState(false)
+  const [modalActionLoading, setModalActionLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
   const [toast, setToast] = useState(null)
@@ -71,12 +88,11 @@ function SanPhamPage() {
 
   const fetchAllData = async () => {
     try {
-      const [dmRes, mauRes, ktRes, spRes, ctRes] = await Promise.all([
+      const [dmRes, mauRes, ktRes, spRes] = await Promise.all([
         danhMucApi.getAll(),
         mauApi.getAll(),
         kichThuocApi.getAll(),
         sanPhamApi.getAll(),
-        sanPhamApi.getAllChiTiet(),
       ])
       const dmList = dmRes.data || []
       setDanhMucs(dmList)
@@ -86,12 +102,22 @@ function SanPhamPage() {
       setMaus(mauRes.data || [])
       setKichThuocs(ktRes.data || [])
       setSanPhams(spRes.data || [])
-      setChiTietSanPhams(ctRes.data || [])
     } catch (err) {
       notify(
         'error',
         'LỖI KẾT NỐI DỮ LIỆU',
-        err.message || 'Không thể tải dữ liệu từ máy chủ Backend'
+        err.message || 'Không thể tải danh mục và sản phẩm từ máy chủ Backend'
+      )
+    }
+
+    try {
+      const ctRes = await sanPhamApi.getAllChiTiet()
+      setChiTietSanPhams(ctRes.data || [])
+    } catch (err) {
+      notify(
+        'warning',
+        'CẢNH BÁO',
+        'Đang nạp biến thể sản phẩm...'
       )
     }
   }
@@ -165,40 +191,51 @@ function SanPhamPage() {
     }
   }
 
-  const toggleMau = (maMau) => {
+  const toggleMau = (id) => {
     setSelectedMauIds((prev) =>
-      prev.includes(maMau) ? prev.filter((id) => id !== maMau) : [...prev, maMau]
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     )
   }
 
-  const toggleKichThuoc = (maKichThuoc) => {
+  const toggleKichThuoc = (id) => {
     setSelectedKichThuocIds((prev) =>
-      prev.includes(maKichThuoc)
-        ? prev.filter((id) => id !== maKichThuoc)
-        : [...prev, maKichThuoc]
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
     )
   }
 
-  const updateVariantField = (key, field, value) => {
+  const updateVariantField = (key, field, val) => {
     setVariantMap((prev) => ({
       ...prev,
       [key]: {
         ...prev[key],
-        [field]: value,
+        [field]: val,
       },
     }))
   }
 
   const handleApplyBulk = () => {
+    if (!bulkSoLuong && !bulkDonGia) return
     setVariantMap((prev) => {
       const updated = { ...prev }
-      Object.keys(updated).forEach((key) => {
-        if (updated[key].enabled) {
-          updated[key] = {
-            ...updated[key],
+      Object.keys(updated).forEach((k) => {
+        if (updated[k].enabled) {
+          updated[k] = {
+            ...updated[k],
             soLuongTon: bulkSoLuong,
             donGia: bulkDonGia,
           }
+        }
+      })
+      return updated
+    })
+  }
+
+  const handleSetAllVariantsEnabled = (enabled) => {
+    setVariantMap((prev) => {
+      const updated = { ...prev }
+      Object.keys(updated).forEach((k) => {
+        if (updated[k]) {
+          updated[k] = { ...updated[k], enabled }
         }
       })
       return updated
@@ -215,14 +252,14 @@ function SanPhamPage() {
       setHinhAnhUrls((prev) => [...prev, ...uploaded])
       notify(
         'success',
-        'UPLOAD CLOUDINARY',
+        'TẢI ẢNH THÀNH CÔNG',
         `Đã tải lên thành công ${uploaded.length} hình ảnh sản phẩm`
       )
     } catch (err) {
       notify(
         'error',
         'LỖI TẢI ẢNH',
-        err.message || 'Không thể tải ảnh lên Cloudinary'
+        err.message || 'Không thể tải ảnh lên máy chủ'
       )
     } finally {
       setUploadingImage(false)
@@ -298,39 +335,124 @@ function SanPhamPage() {
       })
 
       const createdSanPham = spRes.data
-      const createdMaSanPham = createdSanPham.maSanPham
+      const createdSpId = createdSanPham.maSanPham
 
-      for (const variant of enabledVariants) {
-        await sanPhamApi.createChiTiet({
-          maSanPham: createdMaSanPham,
-          maMau: Number(variant.maMau),
-          maKichThuoc: Number(variant.maKichThuoc),
-          soLuongTon: Number(variant.soLuongTon),
-          donGia: Number(variant.donGia),
-          tinhTrang: 'DANG_BAN',
+      const variantPromises = enabledVariants.map((v) =>
+        sanPhamApi.createChiTiet({
+          maSanPham: createdSpId,
+          maMau: Number(v.maMau),
+          maKichThuoc: Number(v.maKichThuoc),
+          soLuongTon: Number(v.soLuongTon),
+          donGia: Number(v.donGia),
         })
-      }
+      )
+
+      await Promise.all(variantPromises)
 
       notify(
         'success',
         'TẠO SẢN PHẨM THÀNH CÔNG',
-        `Đã lưu "${createdSanPham.tenSanPham}" (#${createdMaSanPham}) cùng ${enabledVariants.length}/${generatedKeys.length} biến thể được chọn!`
+        `Đã tạo xong sản phẩm "${tenSanPham}" với ${enabledVariants.length} biến thể.`
       )
+
       setTenSanPham('')
       setMoTa('')
       setHinhAnhUrls([])
+      setManualImageUrl('')
       setSelectedMauIds([])
       setSelectedKichThuocIds([])
       setVariantMap({})
+      setShowCreateForm(false)
+
       await fetchAllData()
     } catch (err) {
-      notify(
-        'error',
-        'LỖI LƯU SẢN PHẨM',
-        err.message || 'Có lỗi xảy ra khi lưu sản phẩm và biến thể'
-      )
+      notify('error', 'LỖI TẠO SẢN PHẨM', err.message || 'Không thể tạo sản phẩm và biến thể')
     } finally {
       setLoading(false)
+    }
+  }
+
+  const handleOpenEditProduct = (sp) => {
+    setEditingProduct(sp)
+  }
+
+  const handleCloseEditProduct = () => {
+    if (modalActionLoading) return
+    setEditingProduct(null)
+  }
+
+  const handleSaveEditProduct = async (maSanPham, payload) => {
+    setModalActionLoading(true)
+    try {
+      await sanPhamApi.update(maSanPham, payload)
+      notify(
+        'success',
+        'CẬP NHẬT THÀNH CÔNG',
+        `Đã lưu thay đổi cho sản phẩm "${payload.tenSanPham}" (#${maSanPham}).`
+      )
+      setEditingProduct(null)
+      await fetchAllData()
+    } catch (err) {
+      notify('error', 'LỖI CẬP NHẬT SẢN PHẨM', err.message || 'Không thể cập nhật sản phẩm')
+    } finally {
+      setModalActionLoading(false)
+    }
+  }
+
+  const handleOpenEditVariant = (variant, parentProduct) => {
+    setEditingVariant(variant)
+    setEditingVariantProduct(parentProduct)
+  }
+
+  const handleCloseEditVariant = () => {
+    if (modalActionLoading) return
+    setEditingVariant(null)
+    setEditingVariantProduct(null)
+  }
+
+  const handleSaveEditVariant = async (variantId, payload) => {
+    setModalActionLoading(true)
+    try {
+      await sanPhamApi.updateChiTiet(variantId, payload)
+      notify(
+        'success',
+        'CẬP NHẬT THÀNH CÔNG',
+        `Đã lưu thay đổi cho biến thể #${variantId}.`
+      )
+      setEditingVariant(null)
+      setEditingVariantProduct(null)
+      await fetchAllData()
+    } catch (err) {
+      notify('error', 'LỖI CẬP NHẬT BIẾN THỂ', err.message || 'Không thể cập nhật biến thể')
+    } finally {
+      setModalActionLoading(false)
+    }
+  }
+
+  const handleOpenAddVariant = (product) => {
+    setAddingVariantProduct(product)
+  }
+
+  const handleCloseAddVariant = () => {
+    if (modalActionLoading) return
+    setAddingVariantProduct(null)
+  }
+
+  const handleSaveAddVariant = async (payload) => {
+    setModalActionLoading(true)
+    try {
+      await sanPhamApi.createChiTiet(payload)
+      notify(
+        'success',
+        'THÊM BIẾN THỂ THÀNH CÔNG',
+        `Đã bổ sung biến thể mới cho sản phẩm "${addingVariantProduct?.tenSanPham}".`
+      )
+      setAddingVariantProduct(null)
+      await fetchAllData()
+    } catch (err) {
+      notify('error', 'LỖI THÊM BIẾN THỂ', err.message || 'Không thể tạo biến thể mới')
+    } finally {
+      setModalActionLoading(false)
     }
   }
 
@@ -338,12 +460,12 @@ function SanPhamPage() {
     setConfirmState({
       isOpen: true,
       variant: 'danger',
-      badgeText: 'TẠM NGỪNG KINH DOANH',
+      badgeText: 'NGỪNG KINH DOANH',
       title: 'XÁC NHẬN NGỪNG KINH DOANH SẢN PHẨM',
-      message: `Bạn có chắc chắn muốn chuyển sản phẩm "${sp.tenSanPham}" (#${sp.maSanPham}) sang trạng thái Ngừng kinh doanh?`,
+      message: `Bạn có chắc chắn muốn ngừng kinh doanh sản phẩm "${sp.tenSanPham}" (#${sp.maSanPham}) không?`,
       subMessage:
-        'Dữ liệu sản phẩm và các biến thể vẫn được lưu trữ an toàn. Bạn có thể bấm "Mở bán lại" bất cứ lúc nào.',
-      confirmLabel: 'NGỪNG KINH DOANH',
+        'Sản phẩm sẽ được ẩn khỏi cửa hàng trực tuyến nhưng dữ liệu vẫn được lưu trữ nguyên vẹn.',
+      confirmLabel: 'XÁC NHẬN NGỪNG BÁN',
       onConfirm: async () => {
         setModalLoading(true)
         try {
@@ -505,16 +627,72 @@ function SanPhamPage() {
         onCancel={closeConfirmModal}
       />
 
+      <EditProductModal
+        isOpen={Boolean(editingProduct)}
+        product={editingProduct}
+        danhMucs={danhMucs}
+        onClose={handleCloseEditProduct}
+        onSave={handleSaveEditProduct}
+        loading={modalActionLoading}
+      />
+
+      <EditVariantModal
+        isOpen={Boolean(editingVariant)}
+        variant={editingVariant}
+        productName={editingVariantProduct?.tenSanPham}
+        maus={maus}
+        kichThuocs={kichThuocs}
+        onClose={handleCloseEditVariant}
+        onSave={handleSaveEditVariant}
+        loading={modalActionLoading}
+      />
+
+      <AddVariantModal
+        isOpen={Boolean(addingVariantProduct)}
+        product={addingVariantProduct}
+        maus={maus}
+        kichThuocs={kichThuocs}
+        onClose={handleCloseAddVariant}
+        onSave={handleSaveAddVariant}
+        loading={modalActionLoading}
+      />
+
+      <ProductDetailModal
+        isOpen={Boolean(viewingProduct)}
+        product={viewingProduct}
+        variants={viewingVariants}
+        onClose={() => setViewingProduct(null)}
+        onEditProduct={(p) => {
+          setViewingProduct(null)
+          handleOpenEditProduct(p)
+        }}
+        onAddVariant={(p) => {
+          setViewingProduct(null)
+          handleOpenAddVariant(p)
+        }}
+        onEditVariant={(v, p) => {
+          setViewingProduct(null)
+          handleOpenEditVariant(v, p)
+        }}
+      />
+
       <div className="sp-header">
         <div>
           <h1>QUẢN LÝ SẢN PHẨM & BIẾN THỂ</h1>
           <p>
-            Chọn nhiều Màu sắc & Kích thước để sinh ma trận tổ hợp, tích chọn những biến thể thực tế có bán
+            Hệ thống quản trị danh mục sản phẩm, biến thể tồn kho và giá bán đa kênh
           </p>
         </div>
         <div className="sp-header-actions">
+          <button
+            type="button"
+            className={`btn-toggle-create-form ${showCreateForm ? 'active' : ''}`}
+            onClick={() => setShowCreateForm((prev) => !prev)}
+          >
+            {showCreateForm ? 'THU GỌN FORM TẠO MỚI' : '+ TẠO SẢN PHẨM MỚI'}
+          </button>
           <label className="btn-excel-label">
-            {importingExcel ? 'ĐANG IMPORT EXCEL...' : 'NHẬP TỪ EXCEL (.XLSX)'}
+            {importingExcel ? 'ĐANG NHẬP TỪ EXCEL...' : 'NHẬP TỪ EXCEL'}
             <input
               type="file"
               accept=".xlsx,.xls"
@@ -524,7 +702,7 @@ function SanPhamPage() {
             />
           </label>
           <button type="button" className="btn-refresh" onClick={fetchAllData}>
-            LÀM MỚI DỮ LIỆU
+            LÀM MỚI
           </button>
         </div>
       </div>
@@ -532,158 +710,170 @@ function SanPhamPage() {
       {errorMsg && <div className="sp-alert sp-alert-error">{errorMsg}</div>}
       {successMsg && <div className="sp-alert sp-alert-success">{successMsg}</div>}
 
-      <QuickMasterSection
-        danhMucs={danhMucs}
-        maus={maus}
-        kichThuocs={kichThuocs}
-        newDanhMuc={newDanhMuc}
-        setNewDanhMuc={setNewDanhMuc}
-        newMau={newMau}
-        setNewMau={setNewMau}
-        newKichThuoc={newKichThuoc}
-        setNewKichThuoc={setNewKichThuoc}
-        onCreateDanhMuc={handleQuickCreateDanhMuc}
-        onCreateMau={handleQuickCreateMau}
-        onCreateKichThuoc={handleQuickCreateKichThuoc}
-      />
-
-      <form className="sp-main-form" onSubmit={handleCreateProductAndVariants}>
-        <div className="sp-form-grid">
-          <div className="sp-panel">
-            <div className="sp-panel-head">
-              <h2>THÔNG TIN SẢN PHẨM CHUNG</h2>
-            </div>
-
-            <div className="sp-field">
-              <label>TÊN SẢN PHẨM *</label>
-              <input
-                type="text"
-                placeholder="VD: ÁO SƠ MI BAMBOO DÀI TAY TORANO"
-                value={tenSanPham}
-                onChange={(e) => setTenSanPham(e.target.value)}
-                required
-              />
-            </div>
-
-            <div className="sp-row-2">
-              <div className="sp-field">
-                <label>DANH MỤC *</label>
-                <select
-                  value={maDanhMuc}
-                  onChange={(e) => setMaDanhMuc(e.target.value)}
-                  required
-                >
-                  <option value="">-- Chọn danh mục --</option>
-                  {danhMucs.map((dm) => (
-                    <option key={dm.maDanhMuc} value={dm.maDanhMuc}>
-                      {dm.tenDanhMuc} (#{dm.maDanhMuc})
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              <div className="sp-field">
-                <label>THƯƠNG HIỆU</label>
-                <input
-                  type="text"
-                  value={thuongHieu}
-                  onChange={(e) => setThuongHieu(e.target.value)}
-                />
-              </div>
-            </div>
-
-            <div className="sp-field">
-              <label>TÌNH TRẠNG KINH DOANH</label>
-              <select value={tinhTrang} onChange={(e) => setTinhTrang(e.target.value)}>
-                <option value="DANG_BAN">Đang bán</option>
-                <option value="NGUNG_KINH_DOANH">Ngừng kinh doanh</option>
-              </select>
-            </div>
-
-            <div className="sp-field">
-              <label>MÔ TẢ SẢN PHẨM</label>
-              <textarea
-                rows={3}
-                placeholder="Chất liệu, phom dáng, hướng dẫn bảo quản..."
-                value={moTa}
-                onChange={(e) => setMoTa(e.target.value)}
-              />
-            </div>
-
-            <div className="sp-field">
-              <label>HÌNH ẢNH SẢN PHẨM (CLOUDINARY / URL)</label>
-              <div className="upload-box">
-                <input
-                  type="file"
-                  multiple
-                  accept="image/*"
-                  onChange={handleUploadFiles}
-                  disabled={uploadingImage}
-                />
-                {uploadingImage && (
-                  <span className="uploading-badge">Đang tải ảnh lên Cloudinary...</span>
-                )}
-              </div>
-
-              <div className="manual-url-row">
-                <input
-                  type="url"
-                  placeholder="Hoặc dán trực tiếp URL hình ảnh..."
-                  value={manualImageUrl}
-                  onChange={(e) => setManualImageUrl(e.target.value)}
-                />
-                <button type="button" onClick={handleAddManualUrl}>
-                  THÊM LINK
-                </button>
-              </div>
-
-              {hinhAnhUrls.length > 0 && (
-                <div className="image-preview-list">
-                  {hinhAnhUrls.map((url, idx) => (
-                    <div key={idx} className="image-preview-item">
-                      <img src={url} alt={`preview-${idx}`} />
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveImage(idx)}
-                        title="Xóa ảnh"
-                      >
-                        ×
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          <VariantMatrixSection
+      {showCreateForm && (
+        <div className="sp-create-accordion-wrapper">
+          <QuickMasterSection
+            danhMucs={danhMucs}
             maus={maus}
             kichThuocs={kichThuocs}
-            selectedMauIds={selectedMauIds}
-            selectedKichThuocIds={selectedKichThuocIds}
-            onToggleMau={toggleMau}
-            onToggleKichThuoc={toggleKichThuoc}
-            generatedKeys={generatedKeys}
-            enabledVariants={enabledVariants}
-            variantMap={variantMap}
-            onUpdateVariantField={updateVariantField}
-            bulkSoLuong={bulkSoLuong}
-            setBulkSoLuong={setBulkSoLuong}
-            bulkDonGia={bulkDonGia}
-            setBulkDonGia={setBulkDonGia}
-            onApplyBulk={handleApplyBulk}
-            getMauName={getMauName}
-            getKichThuocName={getKichThuocName}
-            loading={loading}
+            newDanhMuc={newDanhMuc}
+            setNewDanhMuc={setNewDanhMuc}
+            newMau={newMau}
+            setNewMau={setNewMau}
+            newKichThuoc={newKichThuoc}
+            setNewKichThuoc={setNewKichThuoc}
+            onCreateDanhMuc={handleQuickCreateDanhMuc}
+            onCreateMau={handleQuickCreateMau}
+            onCreateKichThuoc={handleQuickCreateKichThuoc}
           />
+
+          <form className="sp-main-form" onSubmit={handleCreateProductAndVariants}>
+            <div className="sp-form-grid">
+              <div className="sp-panel">
+                <div className="sp-panel-head">
+                  <h2>THÔNG TIN SẢN PHẨM CHUNG</h2>
+                </div>
+
+                <div className="sp-field">
+                  <label>TÊN SẢN PHẨM *</label>
+                  <input
+                    type="text"
+                    placeholder="VD: ÁO SƠ MI BAMBOO DÀI TAY TORANO"
+                    value={tenSanPham}
+                    onChange={(e) => setTenSanPham(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="sp-row-2">
+                  <div className="sp-field">
+                    <label>DANH MỤC *</label>
+                    <select
+                      value={maDanhMuc}
+                      onChange={(e) => setMaDanhMuc(e.target.value)}
+                      required
+                    >
+                      <option value="">-- Chọn danh mục --</option>
+                      {danhMucs.map((dm) => (
+                        <option key={dm.maDanhMuc} value={dm.maDanhMuc}>
+                          {dm.tenDanhMuc} (#{dm.maDanhMuc})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="sp-field">
+                    <label>THƯƠNG HIỆU</label>
+                    <input
+                      type="text"
+                      value={thuongHieu}
+                      onChange={(e) => setThuongHieu(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                <div className="sp-field">
+                  <label>TÌNH TRẠNG KINH DOANH</label>
+                  <select value={tinhTrang} onChange={(e) => setTinhTrang(e.target.value)}>
+                    <option value="DANG_BAN">Đang bán</option>
+                    <option value="NGUNG_KINH_DOANH">Ngừng kinh doanh</option>
+                  </select>
+                </div>
+
+                <div className="sp-field">
+                  <label>MÔ TẢ SẢN PHẨM</label>
+                  <textarea
+                    rows={3}
+                    placeholder="Chất liệu, phom dáng, hướng dẫn bảo quản..."
+                    value={moTa}
+                    onChange={(e) => setMoTa(e.target.value)}
+                  />
+                </div>
+
+                <div className="sp-field">
+                  <label>HÌNH ẢNH SẢN PHẨM</label>
+                  <div className="upload-box">
+                    <input
+                      type="file"
+                      multiple
+                      accept="image/*"
+                      onChange={handleUploadFiles}
+                      disabled={uploadingImage}
+                    />
+                    {uploadingImage && (
+                      <span className="uploading-badge">Đang tải ảnh lên...</span>
+                    )}
+                  </div>
+
+                  <div className="manual-url-row">
+                    <input
+                      type="url"
+                      placeholder="Hoặc dán trực tiếp URL hình ảnh..."
+                      value={manualImageUrl}
+                      onChange={(e) => setManualImageUrl(e.target.value)}
+                    />
+                    <button type="button" onClick={handleAddManualUrl}>
+                      THÊM LINK
+                    </button>
+                  </div>
+
+                  {hinhAnhUrls.length > 0 && (
+                    <div className="image-preview-list">
+                      {hinhAnhUrls.map((url, idx) => (
+                        <div key={idx} className="image-preview-item">
+                          <img src={url} alt={`preview-${idx}`} />
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveImage(idx)}
+                            title="Xóa ảnh"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <VariantMatrixSection
+                maus={maus}
+                kichThuocs={kichThuocs}
+                selectedMauIds={selectedMauIds}
+                selectedKichThuocIds={selectedKichThuocIds}
+                onToggleMau={toggleMau}
+                onToggleKichThuoc={toggleKichThuoc}
+                onSelectMaus={setSelectedMauIds}
+                onSelectKichThuocs={setSelectedKichThuocIds}
+                generatedKeys={generatedKeys}
+                enabledVariants={enabledVariants}
+                variantMap={variantMap}
+                onUpdateVariantField={updateVariantField}
+                onSetAllVariantsEnabled={handleSetAllVariantsEnabled}
+                bulkSoLuong={bulkSoLuong}
+                setBulkSoLuong={setBulkSoLuong}
+                bulkDonGia={bulkDonGia}
+                setBulkDonGia={setBulkDonGia}
+                onApplyBulk={handleApplyBulk}
+                getMauName={getMauName}
+                getKichThuocName={getKichThuocName}
+                loading={loading}
+              />
+            </div>
+          </form>
         </div>
-      </form>
+      )}
 
       <SavedProductList
         sanPhams={sanPhams}
         chiTietSanPhams={chiTietSanPhams}
+        danhMucs={danhMucs}
+        onViewProduct={setViewingProduct}
+        onEditProduct={handleOpenEditProduct}
         onRequestStopSanPham={requestStopSanPham}
         onRequestRestoreSanPham={requestRestoreSanPham}
+        onEditVariant={handleOpenEditVariant}
+        onAddVariant={handleOpenAddVariant}
         onRequestSoftDeleteVariant={requestSoftDeleteVariant}
         onRequestRestoreVariant={requestRestoreVariant}
       />

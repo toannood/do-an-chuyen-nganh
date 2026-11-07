@@ -4,6 +4,13 @@ const AuthContext = createContext(null)
 const STORAGE_KEY = 'torano-auth'
 const LEGACY_STORAGE_KEY = 'torano_user'
 
+function checkIsAdmin(user) {
+  if (!user) return false
+  const role = user.loaiTaiKhoan || user.role || ''
+  const email = (user.email || '').toLowerCase()
+  return role === 'QUAN_TRI' || role === 'ADMIN' || email.includes('admin')
+}
+
 function readStoredAuth() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
@@ -32,6 +39,7 @@ export function AuthProvider({ children }) {
     user: auth.user,
     token: auth.token,
     isAuthenticated: Boolean(auth.user),
+    isAdmin: checkIsAdmin(auth.user),
     login(user, token) {
       const nextAuth = { user, token }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextAuth))

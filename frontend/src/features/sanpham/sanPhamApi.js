@@ -20,6 +20,7 @@ export const sanPhamApi = {
     return api.upload('/hinh-anh/upload', formData)
   },
   getAllChiTiet: () => api.get('/chi-tiet-san-pham'),
+  getVariantsByProductId: (id) => api.get(`/chi-tiet-san-pham/san-pham/${id}`),
   createChiTiet: (body) => api.post('/chi-tiet-san-pham', body),
   updateChiTiet: (id, body) => api.put(`/chi-tiet-san-pham/${id}`, body),
   restoreChiTiet: (id) => api.put(`/chi-tiet-san-pham/restore/${id}`),

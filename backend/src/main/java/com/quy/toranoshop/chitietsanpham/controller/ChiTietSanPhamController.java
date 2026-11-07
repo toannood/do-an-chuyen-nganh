@@ -1,14 +1,21 @@
 package com.quy.toranoshop.chitietsanpham.controller;
+
 import com.quy.toranoshop.chitietsanpham.dto.ChiTietSPUpdateRq;
 import com.quy.toranoshop.chitietsanpham.dto.ChiTietSanPhamRequest;
 import com.quy.toranoshop.chitietsanpham.dto.ChiTietSanPhamResponse;
 import com.quy.toranoshop.chitietsanpham.service.ChiTietSanPhamService;
 import com.quy.toranoshop.common.dto.ApiResponse;
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.*;
-
 import java.util.List;
+import lombok.RequiredArgsConstructor;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequiredArgsConstructor
@@ -17,7 +24,7 @@ public class ChiTietSanPhamController {
 
     private final ChiTietSanPhamService chiTietSanPhamService;
 
-    @GetMapping()
+    @GetMapping
     public ApiResponse<List<ChiTietSanPhamResponse>> getAll() {
         return ApiResponse.success("Lấy danh sách biến thể thành công", chiTietSanPhamService.getAllChiTietSanPham());
     }
@@ -27,7 +34,12 @@ public class ChiTietSanPhamController {
         return ApiResponse.success(chiTietSanPhamService.getChiTietSanPhambyId(id));
     }
 
-    @PostMapping()
+    @GetMapping("/san-pham/{maSanPham}")
+    public ApiResponse<List<ChiTietSanPhamResponse>> getByMaSanPham(@PathVariable Long maSanPham) {
+        return ApiResponse.success("Lấy danh sách biến thể theo sản phẩm thành công", chiTietSanPhamService.getChiTietSanPhamByMaSanPham(maSanPham));
+    }
+
+    @PostMapping
     public ApiResponse<ChiTietSanPhamResponse> create(@Valid @RequestBody ChiTietSanPhamRequest request) {
         return ApiResponse.success("Thêm biến thể thành công", chiTietSanPhamService.createChiTietSanPham(request));
     }
@@ -47,6 +59,5 @@ public class ChiTietSanPhamController {
     public ApiResponse<?> delete(@PathVariable Long id) {
         chiTietSanPhamService.deleteChiTietSanPham(id);
         return ApiResponse.success("Xoá biến thể thành công");
-
     }
 }

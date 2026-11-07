@@ -2,11 +2,31 @@ import { createContext, useContext, useMemo, useState } from 'react'
 
 const AuthContext = createContext(null)
 const STORAGE_KEY = 'torano-auth'
+const LEGACY_STORAGE_KEY = 'torano_user'
+
+function checkIsAdmin(user) {
+  if (!user) return false
+  const role = user.loaiTaiKhoan || user.role || ''
+  const email = (user.email || '').toLowerCase()
+  return role === 'QUAN_TRI' || role === 'ADMIN' || email.includes('admin')
+}
 
 function readStoredAuth() {
   try {
     const stored = localStorage.getItem(STORAGE_KEY)
-    return stored ? JSON.parse(stored) : { user: null, token: null }
+    if (stored) {
+      const parsed = JSON.parse(stored)
+      if (parsed.user && !localStorage.getItem(LEGACY_STORAGE_KEY)) {
+        localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(parsed.user))
+      }
+      return parsed
+    }
+    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY)
+    if (legacy) {
+      const legacyUser = JSON.parse(legacy)
+      return { user: legacyUser, token: null }
+    }
+    return { user: null, token: null }
   } catch {
     return { user: null, token: null }
   }
@@ -18,15 +38,19 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     user: auth.user,
     token: auth.token,
-    // Backend auth response hiện trả user nhưng chưa phát hành token.
     isAuthenticated: Boolean(auth.user),
+    isAdmin: checkIsAdmin(auth.user),
     login(user, token) {
       const nextAuth = { user, token }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(nextAuth))
+      if (user) {
+        localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(user))
+      }
       setAuth(nextAuth)
     },
     logout() {
       localStorage.removeItem(STORAGE_KEY)
+      localStorage.removeItem(LEGACY_STORAGE_KEY)
       setAuth({ user: null, token: null })
     },
   }), [auth])
@@ -36,6 +60,6 @@ export function AuthProvider({ children }) {
 
 export function useAuth() {
   const context = useContext(AuthContext)
-  if (!context) throw new Error('useAuth phải được dùng bên trong AuthProvider')
+  if (!context) throw new Error('useAuth phai duoc dung ben trong AuthProvider')
   return context
 }

@@ -26,7 +26,11 @@ public enum ErrorCode {
     SO_LUONG_TON_KHONG_DU(1018, "Không đủ số lượng tồn kho", HttpStatus.BAD_REQUEST),
     VUOT_QUA_SO_LUONG_TON(1019, "Vượt quá số lượng tồn kho khả dụng", HttpStatus.BAD_REQUEST),
     KHACH_HANG_NOT_FOUND(1020, "Không tìm thấy thông tin khách hàng", HttpStatus.NOT_FOUND),
-    UNAUTHENTICATED(1021, "Vui lòng đăng nhập để sử dụng tính năng này", HttpStatus.UNAUTHORIZED);
+    UNAUTHENTICATED(1021, "Vui lòng đăng nhập để sử dụng tính năng này", HttpStatus.UNAUTHORIZED),
+    DON_HANG_NOT_FOUND(1022, "Không tìm thấy đơn hàng", HttpStatus.NOT_FOUND),
+    PHUONG_THUC_THANH_TOAN_NOT_FOUND(1023, "Không tìm thấy phương thức thanh toán", HttpStatus.NOT_FOUND),
+    PHUONG_THUC_VAN_CHUYEN_NOT_FOUND(1024, "Không tìm thấy phương thức vận chuyển", HttpStatus.NOT_FOUND),
+    GIAM_GIA_NOT_FOUND(1025, "Mã giảm giá không hợp lệ hoặc đã hết hạn", HttpStatus.NOT_FOUND);
 
     private final int code;
     private final String message;

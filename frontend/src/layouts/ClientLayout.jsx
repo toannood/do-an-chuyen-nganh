@@ -2,10 +2,9 @@ import Footer from '../components/Footer'
 import Header from '../components/Header'
 import Icon from '../components/Icon'
 import ShopInteractions from '../components/ShopInteractions'
-import { useToast } from '../context/ToastContext'
+import ClientLink from '../components/ClientLink'
 
 function MobileBottomNav() {
-  const { showToast } = useToast()
 
   const openCart = () => {
     window.history.pushState({}, '', '/gio-hang')
@@ -24,8 +23,8 @@ function MobileBottomNav() {
   return (
     <nav className="mobile-bottom-nav" aria-label="Điều hướng nhanh">
       <button onClick={goHome}><Icon name="home"/><span>Trang chủ</span></button>
-      <button onClick={() => showToast('Danh mục: Chức năng chưa sẵn sàng')}><Icon name="grid"/><span>Danh mục</span></button>
-      <button onClick={() => showToast('Tìm kiếm: Chức năng chưa sẵn sàng')}><Icon name="search"/><span>Tìm kiếm</span></button>
+      <ClientLink href="/san-pham"><Icon name="grid"/><span>Sản phẩm</span></ClientLink>
+      <ClientLink href="/san-pham"><Icon name="search"/><span>Tìm kiếm</span></ClientLink>
       <button onClick={openCart}><Icon name="bag"/><span>Giỏ hàng</span></button>
     </nav>
   )

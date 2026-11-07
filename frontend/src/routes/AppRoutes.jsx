@@ -5,6 +5,10 @@ import HomePage from '../features/home/HomePage'
 import AuthPage from '../features/auth/AuthPage'
 import SanPhamPage from '../features/sanpham/SanPhamPage'
 import GioHangPage from '../features/giohang/GioHangPage'
+import SanPhamKhachHangPage from '../features/sanpham/SanPhamKhachHangPage'
+import ChiTietSanPhamPage from '../features/sanpham/ChiTietSanPhamPage'
+import ThongTinGiaoHangPage from '../features/donhang/ThongTinGiaoHangPage'
+import DatHangThanhCongPage from '../features/donhang/DatHangThanhCongPage'
 
 function resolveRoute() {
   const pathname = window.location.pathname
@@ -12,11 +16,19 @@ function resolveRoute() {
   if (pathname === '/admin/san-pham' || hash === '/admin/san-pham' || hash === 'admin-san-pham') {
     return 'admin-san-pham'
   }
+  if (/^\/san-pham\/[^/]+\/?$/.test(pathname)) return `product:${pathname.split('/')[2]}`
+  if (pathname === '/san-pham' || pathname === '/san-pham/') return `catalog:${window.location.search}`
   if (pathname === '/dang-ky') return 'dang-ky'
   if (pathname === '/dang-nhap') return 'dang-nhap'
   if (pathname === '/tai-khoan') return 'tai-khoan'
   if (pathname === '/gio-hang' || pathname === '/cart' || hash === '/gio-hang' || hash === 'gio-hang') {
     return 'gio-hang'
+  }
+  if (pathname === '/thanh-toan' || pathname === '/checkout' || hash === '/thanh-toan' || hash === 'thanh-toan') {
+    return 'thanh-toan'
+  }
+  if (pathname === '/dat-hang-thanh-cong' || pathname.startsWith('/dat-hang-thanh-cong') || hash.startsWith('/dat-hang-thanh-cong')) {
+    return 'dat-hang-thanh-cong'
   }
   return 'storefront'
 }
@@ -41,7 +53,11 @@ function AppRoutes() {
         ? '/tai-khoan'
         : target === 'gio-hang'
           ? '/gio-hang'
-          : '/'
+          : target === 'thanh-toan'
+            ? '/thanh-toan'
+            : target === 'dat-hang-thanh-cong'
+              ? '/dat-hang-thanh-cong'
+              : '/'
     window.history.pushState({}, '', path)
     setRoute(resolveRoute())
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -55,10 +71,36 @@ function AppRoutes() {
     )
   }
 
+  if (route.startsWith('catalog:') || route.startsWith('product:')) {
+    return (
+      <ClientLayout>
+        {route.startsWith('catalog:')
+          ? <SanPhamKhachHangPage key={route} search={route.slice(8)} />
+          : <ChiTietSanPhamPage key={route} id={route.slice(8)} />}
+      </ClientLayout>
+    )
+  }
+
   if (route === 'gio-hang') {
     return (
       <ClientLayout>
         <GioHangPage onNavigate={handleNavigate} />
+      </ClientLayout>
+    )
+  }
+
+  if (route === 'thanh-toan') {
+    return (
+      <ClientLayout>
+        <ThongTinGiaoHangPage />
+      </ClientLayout>
+    )
+  }
+
+  if (route === 'dat-hang-thanh-cong') {
+    return (
+      <ClientLayout>
+        <DatHangThanhCongPage />
       </ClientLayout>
     )
   }

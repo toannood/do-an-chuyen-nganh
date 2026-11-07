@@ -1,4 +1,26 @@
 package com.quy.toranoshop.donhang.repository;
 
-public interface DonHangRepository {
+import com.quy.toranoshop.donhang.entity.DonHang;
+import java.util.List;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public interface DonHangRepository extends JpaRepository<DonHang, Long> {
+    List<DonHang> findByKhachHang_MaKhachHangOrderByNgayLapDesc(Long maKhachHang);
+    List<DonHang> findByKhachHang_TaiKhoan_MaTaiKhoanOrderByNgayLapDesc(Long maTaiKhoan);
+    List<DonHang> findByKhachHang_EmailOrderByNgayLapDesc(String email);
+    List<DonHang> findByKhachHang_SoDienThoaiOrderByNgayLapDesc(String soDienThoai);
+
+    @Query("SELECT d FROM DonHang d WHERE " +
+            "(:maTaiKhoan IS NOT NULL AND d.khachHang.taiKhoan.maTaiKhoan = :maTaiKhoan) " +
+            "OR (:email IS NOT NULL AND d.khachHang.email = :email) " +
+            "OR (:soDienThoai IS NOT NULL AND d.khachHang.soDienThoai = :soDienThoai) " +
+            "ORDER BY d.ngayLap DESC")
+    List<DonHang> findUserOrders(
+            @Param("maTaiKhoan") Long maTaiKhoan,
+            @Param("email") String email,
+            @Param("soDienThoai") String soDienThoai);
 }

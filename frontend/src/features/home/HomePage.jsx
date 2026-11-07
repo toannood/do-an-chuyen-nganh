@@ -1,4 +1,5 @@
 import Icon from '../../components/Icon'
+import ClientLink from '../../components/ClientLink'
 import ProductCard from '../../components/ProductCard'
 import { useEffect, useRef, useState } from 'react'
 import { useToast } from '../../context/ToastContext'
@@ -130,6 +131,7 @@ function HomePage() {
     <main>
       <Banner item={banners[0]} className="hero"/>
       <div className="container">
+        <div className="home-catalog-link"><strong>Khám phá sản phẩm TORANO</strong><ClientLink href="/san-pham">Xem tất cả sản phẩm →</ClientLink></div>
         <VoucherSection/>
         {homeProductSections.map((section) => <ProductSection section={section} key={section.key}/>)}
         <div className="cat-grid">{categories.map((category) => <CategorySection category={category} key={category.key}/>)}</div>

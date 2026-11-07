@@ -1,4 +1,4 @@
-import './AdminLayout.css'
+﻿import './AdminLayout.css'
 
 function AdminLayout({ activeMenu, onNavigate, children }) {
   return (
@@ -16,7 +16,15 @@ function AdminLayout({ activeMenu, onNavigate, children }) {
             className={`owen-admin-nav-btn ${activeMenu === 'admin-san-pham' ? 'active' : ''}`}
             onClick={() => onNavigate('admin-san-pham')}
           >
-            <span>Sản phẩm & Biến thể</span>
+            <span>Sản phẩm &amp; Biến thể</span>
+            <span className="owen-admin-nav-dot" />
+          </button>
+          <button
+            type="button"
+            className={`owen-admin-nav-btn ${activeMenu === 'admin-don-hang' ? 'active' : ''}`}
+            onClick={() => onNavigate('admin-don-hang')}
+          >
+            <span>Quản lý đơn hàng</span>
             <span className="owen-admin-nav-dot" />
           </button>
         </nav>
@@ -35,7 +43,7 @@ function AdminLayout({ activeMenu, onNavigate, children }) {
             className="owen-admin-back-store"
             onClick={() => onNavigate('auth')}
           >
-            Tài Khoản / Đơn Hàng
+            ← Trang đăng nhập / Tài khoản
           </button>
         </div>
       </aside>
@@ -45,7 +53,7 @@ function AdminLayout({ activeMenu, onNavigate, children }) {
           <div className="owen-admin-breadcrumb">
             <span className="owen-admin-bc-muted">HỆ THỐNG QUẢN TRỊ</span>
             <span className="owen-admin-bc-sep">/</span>
-            <span className="owen-admin-bc-current">QUẢN LÝ SẢN PHẨM & BIẾN THỂ</span>
+            <span className="owen-admin-bc-current">{activeMenu === 'admin-don-hang' ? 'QUẢN LÝ ĐƠN HÀNG' : 'QUẢN LÝ SẢN PHẨM & BIẾN THỂ'}</span>
           </div>
 
           <div className="owen-admin-topbar-right">
@@ -54,7 +62,7 @@ function AdminLayout({ activeMenu, onNavigate, children }) {
               className="owen-admin-view-store-btn"
               onClick={() => onNavigate('storefront')}
             >
-              Xem Cửa Hàng
+              Trang đăng nhập / Đăng ký
             </button>
           </div>
         </header>

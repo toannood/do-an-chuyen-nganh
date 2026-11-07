@@ -3,12 +3,15 @@ package com.quy.toranoshop.donhang.repository;
 import com.quy.toranoshop.donhang.entity.DonHang;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
-public interface DonHangRepository extends JpaRepository<DonHang, Long> {
+public interface DonHangRepository extends JpaRepository<DonHang, Long>, JpaSpecificationExecutor<DonHang> {
+    boolean existsByGhiChuStartingWith(String prefix);
+
     List<DonHang> findByKhachHang_MaKhachHangOrderByNgayLapDesc(Long maKhachHang);
     List<DonHang> findByKhachHang_TaiKhoan_MaTaiKhoanOrderByNgayLapDesc(Long maTaiKhoan);
     List<DonHang> findByKhachHang_EmailOrderByNgayLapDesc(String email);

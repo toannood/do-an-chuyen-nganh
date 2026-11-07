@@ -13,6 +13,7 @@ import com.quy.toranoshop.common.exception.AppException;
 import com.quy.toranoshop.diachi.entity.DiaChi;
 import com.quy.toranoshop.diachi.repository.DiaChiRepository;
 import com.quy.toranoshop.donhang.dto.DonHangItemRequest;
+import com.quy.toranoshop.donhang.dto.DonHangAdminFilterRequest;
 import com.quy.toranoshop.donhang.dto.DonHangRequest;
 import com.quy.toranoshop.donhang.dto.DonHangResponse;
 import com.quy.toranoshop.donhang.entity.DonHang;
@@ -38,11 +39,13 @@ import com.quy.toranoshop.taikhoan.repository.TaiKhoanRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDateTime;
+import java.util.Locale;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -218,6 +221,117 @@ public class DonHangService {
         }
 
         return buildDonHangResponse(donHang, tongTienHang, phiVanChuyen, tienGiamGia, danhSachChiTietResponse);
+    }
+
+    @Transactional(readOnly = true)
+    public List<DonHangResponse> layTatCaDonHangAdmin() {
+        return layTatCaDonHangAdmin(new DonHangAdminFilterRequest());
+    }
+
+    @Transactional(readOnly = true)
+    public List<DonHangResponse> layTatCaDonHangAdmin(DonHangAdminFilterRequest filters) {
+        Specification<DonHang> specification = (root, query, criteriaBuilder) -> {
+            List<jakarta.persistence.criteria.Predicate> predicates = new ArrayList<>();
+
+            if (Boolean.TRUE.equals(filters.getFilterStatuses())) {
+                List<TrangThaiDonHang> statuses = filters.getStatuses() == null ? List.of() : filters.getStatuses().stream()
+                        .map(TrangThaiDonHang::valueOf)
+                        .toList();
+                predicates.add(statuses.isEmpty()
+                        ? criteriaBuilder.disjunction()
+                        : root.get("trangThai").in(statuses));
+            }
+
+            if (Boolean.TRUE.equals(filters.getFilterPayments())) {
+                List<Boolean> paidValues = filters.getPaid() == null ? List.of() : filters.getPaid();
+                if (paidValues.isEmpty()) {
+                    predicates.add(criteriaBuilder.disjunction());
+                } else {
+                    List<jakarta.persistence.criteria.Predicate> paymentPredicates = new ArrayList<>();
+                    for (Boolean paid : paidValues) {
+                        if (Boolean.TRUE.equals(paid)) {
+                            paymentPredicates.add(criteriaBuilder.equal(root.get("trangThaiThanhToan"), TrangThaiThanhToan.DA_THANH_TOAN));
+                        } else {
+                            paymentPredicates.add(criteriaBuilder.or(
+                                    criteriaBuilder.isNull(root.get("trangThaiThanhToan")),
+                                    criteriaBuilder.notEqual(root.get("trangThaiThanhToan"), TrangThaiThanhToan.DA_THANH_TOAN)));
+                        }
+                    }
+                    predicates.add(criteriaBuilder.or(paymentPredicates.toArray(new jakarta.persistence.criteria.Predicate[0])));
+                }
+            }
+
+            if (filters.getDateFrom() != null) {
+                predicates.add(criteriaBuilder.greaterThanOrEqualTo(
+                        root.get("ngayLap"), filters.getDateFrom().atStartOfDay()));
+            }
+            if (filters.getDateTo() != null) {
+                predicates.add(criteriaBuilder.lessThan(
+                        root.get("ngayLap"), filters.getDateTo().plusDays(1).atStartOfDay()));
+            }
+
+            String keyword = filters.getKeyword() == null ? "" : filters.getKeyword().trim().toLowerCase(Locale.ROOT);
+            if (!keyword.isEmpty()) {
+                String pattern = "%" + keyword + "%";
+                predicates.add(criteriaBuilder.or(
+                        criteriaBuilder.like(root.get("maDonHang").as(String.class), pattern),
+                        criteriaBuilder.like(criteriaBuilder.lower(root.join("khachHang").get("tenKhachHang")), pattern)));
+            }
+
+            if (Boolean.TRUE.equals(filters.getFilterProvinces())) {
+                List<String> aliases = filters.getProvinceAliases() == null ? List.of() : filters.getProvinceAliases().stream()
+                        .filter(alias -> alias != null && !alias.isBlank())
+                        .map(alias -> "%" + alias.trim().toLowerCase(Locale.ROOT) + "%")
+                        .toList();
+                if (aliases.isEmpty()) {
+                    predicates.add(criteriaBuilder.disjunction());
+                } else {
+                    var address = criteriaBuilder.lower(root.join("diaChi").get("diaChiCuThe"));
+                    predicates.add(criteriaBuilder.or(aliases.stream()
+                            .map(alias -> criteriaBuilder.like(address, alias))
+                            .toArray(jakarta.persistence.criteria.Predicate[]::new)));
+                }
+            }
+
+            return criteriaBuilder.and(predicates.toArray(new jakarta.persistence.criteria.Predicate[0]));
+        };
+
+        return donHangRepository.findAll(specification, Sort.by(Sort.Direction.DESC, "ngayLap"))
+                .stream()
+                .map(donHang -> layChiTietDonHang(donHang.getMaDonHang()))
+                .toList();
+    }
+
+    @Transactional
+    public DonHangResponse duyetDonHangAdmin(Long maDonHang) {
+        DonHang donHang = donHangRepository.findById(maDonHang)
+                .orElseThrow(() -> new AppException(ErrorCode.DON_HANG_NOT_FOUND));
+        if (donHang.getTrangThai() != TrangThaiDonHang.CHO_XAC_NHAN) {
+            throw new IllegalStateException("Chỉ đơn hàng chờ xác nhận mới được duyệt.");
+        }
+        donHang.setTrangThai(TrangThaiDonHang.DANG_XU_LY);
+        donHangRepository.save(donHang);
+        return layChiTietDonHang(maDonHang);
+    }
+
+    @Transactional
+    public void xoaDonHangAdmin(Long maDonHang) {
+        DonHang donHang = donHangRepository.findById(maDonHang)
+                .orElseThrow(() -> new AppException(ErrorCode.DON_HANG_NOT_FOUND));
+        List<ChiTietDonHang> chiTietDonHang = chiTietDonHangRepository.findByDonHang_MaDonHang(maDonHang);
+
+        boolean chuaXuatKho = donHang.getTrangThai() == TrangThaiDonHang.CHO_XAC_NHAN
+                || donHang.getTrangThai() == TrangThaiDonHang.DANG_XU_LY;
+        if (chuaXuatKho) {
+            for (ChiTietDonHang chiTiet : chiTietDonHang) {
+                ChiTietSanPham bienThe = chiTiet.getChiTietSanPham();
+                bienThe.setSoLuongTon(bienThe.getSoLuongTon() + chiTiet.getSoLuong());
+                chiTietSanPhamRepository.save(bienThe);
+            }
+        }
+
+        chiTietDonHangRepository.deleteAll(chiTietDonHang);
+        donHangRepository.delete(donHang);
     }
 
     @Transactional(readOnly = true)

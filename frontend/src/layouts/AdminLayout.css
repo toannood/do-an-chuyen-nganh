@@ -1,4 +1,6 @@
 .owen-admin-shell {
+  font-family: var(--owen-font);
+  min-width: 0;
   min-height: 100vh;
   display: grid;
   grid-template-columns: 260px 1fr;
@@ -192,6 +194,7 @@
 }
 
 .owen-admin-content {
+  min-width: 0;
   padding: 28px 32px 64px;
 }
 
@@ -207,5 +210,18 @@
 
   .owen-admin-content {
     padding: 20px 16px 48px;
+  }
+
+  .owen-admin-sidebar {
+    padding: 16px;
+  }
+
+  .owen-admin-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .owen-admin-nav-btn {
+    width: auto;
   }
 }

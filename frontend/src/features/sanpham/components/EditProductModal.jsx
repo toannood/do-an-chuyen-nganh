@@ -180,7 +180,7 @@ function EditProductModal({
                   disabled={uploadingImage}
                 />
                 {uploadingImage && (
-                  <span className="uploading-badge">Đang tải ảnh lên Cloudinary...</span>
+                  <span className="uploading-badge">Đang tải ảnh lên...</span>
                 )}
               </div>
 

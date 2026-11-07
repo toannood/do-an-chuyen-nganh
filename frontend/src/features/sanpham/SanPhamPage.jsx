@@ -230,6 +230,18 @@ function SanPhamPage() {
     })
   }
 
+  const handleSetAllVariantsEnabled = (enabled) => {
+    setVariantMap((prev) => {
+      const updated = { ...prev }
+      Object.keys(updated).forEach((k) => {
+        if (updated[k]) {
+          updated[k] = { ...updated[k], enabled }
+        }
+      })
+      return updated
+    })
+  }
+
   const handleUploadFiles = async (e) => {
     const files = e.target.files
     if (!files || files.length === 0) return
@@ -240,14 +252,14 @@ function SanPhamPage() {
       setHinhAnhUrls((prev) => [...prev, ...uploaded])
       notify(
         'success',
-        'UPLOAD CLOUDINARY',
+        'TẢI ẢNH THÀNH CÔNG',
         `Đã tải lên thành công ${uploaded.length} hình ảnh sản phẩm`
       )
     } catch (err) {
       notify(
         'error',
         'LỖI TẢI ẢNH',
-        err.message || 'Không thể tải ảnh lên Cloudinary'
+        err.message || 'Không thể tải ảnh lên máy chủ'
       )
     } finally {
       setUploadingImage(false)
@@ -680,7 +692,7 @@ function SanPhamPage() {
             {showCreateForm ? 'THU GỌN FORM TẠO MỚI' : '+ TẠO SẢN PHẨM MỚI'}
           </button>
           <label className="btn-excel-label">
-            {importingExcel ? 'ĐANG IMPORT EXCEL...' : 'NHẬP TỪ EXCEL (.XLSX)'}
+            {importingExcel ? 'ĐANG NHẬP TỪ EXCEL...' : 'NHẬP TỪ EXCEL'}
             <input
               type="file"
               accept=".xlsx,.xls"
@@ -779,7 +791,7 @@ function SanPhamPage() {
                 </div>
 
                 <div className="sp-field">
-                  <label>HÌNH ẢNH SẢN PHẨM (CLOUDINARY / URL)</label>
+                  <label>HÌNH ẢNH SẢN PHẨM</label>
                   <div className="upload-box">
                     <input
                       type="file"
@@ -789,7 +801,7 @@ function SanPhamPage() {
                       disabled={uploadingImage}
                     />
                     {uploadingImage && (
-                      <span className="uploading-badge">Đang tải ảnh lên Cloudinary...</span>
+                      <span className="uploading-badge">Đang tải ảnh lên...</span>
                     )}
                   </div>
 
@@ -831,10 +843,13 @@ function SanPhamPage() {
                 selectedKichThuocIds={selectedKichThuocIds}
                 onToggleMau={toggleMau}
                 onToggleKichThuoc={toggleKichThuoc}
+                onSelectMaus={setSelectedMauIds}
+                onSelectKichThuocs={setSelectedKichThuocIds}
                 generatedKeys={generatedKeys}
                 enabledVariants={enabledVariants}
                 variantMap={variantMap}
                 onUpdateVariantField={updateVariantField}
+                onSetAllVariantsEnabled={handleSetAllVariantsEnabled}
                 bulkSoLuong={bulkSoLuong}
                 setBulkSoLuong={setBulkSoLuong}
                 bulkDonGia={bulkDonGia}

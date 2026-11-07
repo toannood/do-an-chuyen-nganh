@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import ClientLayout from '../layouts/ClientLayout'
 import AdminLayout from '../layouts/AdminLayout'
 import HomePage from '../features/home/HomePage'
@@ -9,12 +9,16 @@ import SanPhamKhachHangPage from '../features/sanpham/SanPhamKhachHangPage'
 import ChiTietSanPhamPage from '../features/sanpham/ChiTietSanPhamPage'
 import ThongTinGiaoHangPage from '../features/donhang/ThongTinGiaoHangPage'
 import DatHangThanhCongPage from '../features/donhang/DatHangThanhCongPage'
+import AdminDonHangPage from '../features/donhang/admin/AdminDonHangPage'
 
 function resolveRoute() {
   const pathname = window.location.pathname
   const hash = window.location.hash.replace(/^#/, '')
   if (pathname === '/admin/san-pham' || hash === '/admin/san-pham' || hash === 'admin-san-pham') {
     return 'admin-san-pham'
+  }
+  if (pathname === '/admin/don-hang' || hash === '/admin/don-hang' || hash === 'admin-don-hang') {
+    return 'admin-don-hang'
   }
   if (/^\/san-pham\/[^/]+\/?$/.test(pathname)) return `product:${pathname.split('/')[2]}`
   if (pathname === '/san-pham' || pathname === '/san-pham/') return `catalog:${window.location.search}`
@@ -49,6 +53,8 @@ function AppRoutes() {
   const handleNavigate = (target) => {
     const path = target === 'admin-san-pham'
       ? '/admin/san-pham'
+      : target === 'admin-don-hang'
+        ? '/admin/don-hang'
       : target === 'auth'
         ? '/tai-khoan'
         : target === 'gio-hang'
@@ -67,6 +73,14 @@ function AppRoutes() {
     return (
       <AdminLayout activeMenu="admin-san-pham" onNavigate={handleNavigate}>
         <SanPhamPage />
+      </AdminLayout>
+    )
+  }
+
+  if (route === 'admin-don-hang') {
+    return (
+      <AdminLayout activeMenu="admin-don-hang" onNavigate={handleNavigate}>
+        <AdminDonHangPage />
       </AdminLayout>
     )
   }

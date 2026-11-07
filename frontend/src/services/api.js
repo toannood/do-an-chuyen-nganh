@@ -32,6 +32,11 @@ export const api = {
       method: 'PUT',
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
     }),
+  patch: (endpoint, body) =>
+    request(endpoint, {
+      method: 'PATCH',
+      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+    }),
   delete: (endpoint) => request(endpoint, { method: 'DELETE' }),
   deleteWithBody: (endpoint, body) =>
     request(endpoint, { method: 'DELETE', body: JSON.stringify(body) }),

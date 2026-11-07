@@ -1,6 +1,10 @@
 server:
   port: ${SERVER_PORT:8080}
 
+app:
+  demo-orders:
+    enabled: ${DEMO_ORDERS_ENABLED:true}
+
 spring:
   application:
     name: Torano-Shop

@@ -2,12 +2,15 @@ package com.quy.toranoshop.donhang.controller;
 
 import com.quy.toranoshop.common.dto.ApiResponse;
 import com.quy.toranoshop.donhang.dto.DonHangRequest;
+import com.quy.toranoshop.donhang.dto.DonHangAdminFilterRequest;
 import com.quy.toranoshop.donhang.dto.DonHangResponse;
 import com.quy.toranoshop.donhang.service.DonHangService;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -27,7 +30,7 @@ public class DonHangController {
         return ApiResponse.success("Đặt hàng thành công", donHangService.taoDonHang(request));
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/{id:\\d+}")
     public ApiResponse<DonHangResponse> layChiTietDonHang(@PathVariable Long id) {
         return ApiResponse.success(donHangService.layChiTietDonHang(id));
     }
@@ -38,5 +41,40 @@ public class DonHangController {
             @RequestParam(value = "email", required = false) String email,
             @RequestParam(value = "soDienThoai", required = false) String soDienThoai) {
         return ApiResponse.success(donHangService.layLichSuDonHang(maTaiKhoan, email, soDienThoai));
+    }
+
+    @GetMapping("/admin")
+    public ApiResponse<List<DonHangResponse>> layTatCaDonHangAdmin(
+            @RequestParam(value = "filterStatuses", required = false) Boolean filterStatuses,
+            @RequestParam(value = "statuses", required = false) List<String> statuses,
+            @RequestParam(value = "filterPayments", required = false) Boolean filterPayments,
+            @RequestParam(value = "paid", required = false) List<Boolean> paid,
+            @RequestParam(value = "dateFrom", required = false) java.time.LocalDate dateFrom,
+            @RequestParam(value = "dateTo", required = false) java.time.LocalDate dateTo,
+            @RequestParam(value = "keyword", required = false) String keyword,
+            @RequestParam(value = "filterProvinces", required = false) Boolean filterProvinces,
+            @RequestParam(value = "provinceAliases", required = false) List<String> provinceAliases) {
+        DonHangAdminFilterRequest filters = new DonHangAdminFilterRequest();
+        filters.setFilterStatuses(filterStatuses);
+        filters.setStatuses(statuses);
+        filters.setFilterPayments(filterPayments);
+        filters.setPaid(paid);
+        filters.setDateFrom(dateFrom);
+        filters.setDateTo(dateTo);
+        filters.setKeyword(keyword);
+        filters.setFilterProvinces(filterProvinces);
+        filters.setProvinceAliases(provinceAliases);
+        return ApiResponse.success(donHangService.layTatCaDonHangAdmin(filters));
+    }
+
+    @PatchMapping("/admin/{id}/duyet")
+    public ApiResponse<DonHangResponse> duyetDonHangAdmin(@PathVariable Long id) {
+        return ApiResponse.success("Đã duyệt đơn hàng", donHangService.duyetDonHangAdmin(id));
+    }
+
+    @DeleteMapping("/admin/{id}")
+    public ApiResponse<Void> xoaDonHangAdmin(@PathVariable Long id) {
+        donHangService.xoaDonHangAdmin(id);
+        return ApiResponse.success("Đã xóa đơn hàng và hoàn lại tồn kho", null);
     }
 }

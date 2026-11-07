@@ -26,7 +26,7 @@ function formatStatusColor(status) {
 }
 
 export default function DonHangPage({ onNavigate }) {
-  const { user: currentUser, logout } = useAuth()
+  const { user: currentUser, logout, isAdmin } = useAuth()
   const [activeMenu, setActiveMenu] = useState('don-hang')
   const [orders, setOrders] = useState([])
   const [savedAddresses, setSavedAddresses] = useState([])
@@ -570,6 +570,7 @@ export default function DonHangPage({ onNavigate }) {
           </div>
 
           <nav className="owen-account-nav">
+            
             {menuItems.map((item) => (
               <button
                 key={item.id}
@@ -583,6 +584,19 @@ export default function DonHangPage({ onNavigate }) {
                 {item.label}
               </button>
             ))}
+            {isAdmin && (
+              <button
+                type="button"
+                className="owen-account-nav-item"
+                style={{ fontWeight: 600, color: '#000000', marginBottom: '8px' }}
+                onClick={() => {
+                  window.history.pushState({}, '', '/admin/san-pham')
+                  window.dispatchEvent(new PopStateEvent('popstate'))
+                }}
+              >
+                Trang quản trị hệ thống
+              </button>
+            )}
             <button
               type="button"
               className="owen-account-nav-logout"

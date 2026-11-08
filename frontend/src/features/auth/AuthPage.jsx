@@ -5,7 +5,7 @@ import DonHangPage from '../donhang/DonHangPage'
 import './AuthPage.css'
 
 export default function AuthPage({ onNavigate, initialMode = 'dang-nhap' }) {
-  const { user: currentUser, isAuthenticated, login, logout } = useAuth()
+  const { user: currentUser, isAuthenticated, login } = useAuth()
   const [mode, setMode] = useState(initialMode)
   const [email, setEmail] = useState('')
   const [matKhau, setMatKhau] = useState('')
@@ -37,8 +37,8 @@ export default function AuthPage({ onNavigate, initialMode = 'dang-nhap' }) {
         setMatKhau('')
       } else {
         const res = await authApi.dangNhap({ email, matKhau })
-        const userData = res.data
-        login(userData, userData?.token || res.token || null)
+        const { token: accessToken, ...userData } = res.data || {}
+        login(userData, accessToken || res.token || null)
 
         const isUserAdmin =
           userData?.loaiTaiKhoan === 'QUAN_TRI' ||

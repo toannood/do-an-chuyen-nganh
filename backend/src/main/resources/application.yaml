@@ -8,6 +8,8 @@ app:
 spring:
   application:
     name: Torano-Shop
+  config:
+    import: optional:file:.env[.properties]
   servlet:
     multipart:
       max-file-size: 10MB
@@ -31,4 +33,9 @@ cloudinary:
   name: ${CLOUDINARY_CLOUD_NAME:pbhco4hv}
   apiKey: ${CLOUDINARY_API_KEY:329487269943568}
   apiSecret: ${CLOUDINARY_API_SECRET:AQ5EOWUZ7tcRD86z8JmxyTQ1XjY}
+
+gemini:
+  api-key: ${GEMINI_API_KEY:}
+  model: ${GEMINI_MODEL:gemini-3.6-flash}
+  timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:45}
 

@@ -72,6 +72,24 @@ npm run dev
 
 ---
 
+## 🤖 4. Cấu hình Gemini cho chatbot
+
+Tạo Gemini API key trong [Google AI Studio](https://aistudio.google.com/app/apikey), rồi đặt key ở biến môi trường `GEMINI_API_KEY`. Không đặt key trong code frontend hoặc commit vào Git.
+
+Khi chạy backend trực tiếp trên macOS/Linux:
+
+```bash
+cd backend
+export GEMINI_API_KEY="API_KEY_CUA_BAN"
+sh mvnw spring-boot:run
+```
+
+Có thể đặt thêm `GEMINI_MODEL` và `GEMINI_TIMEOUT_SECONDS`; mặc định model là `gemini-3.6-flash`, thời gian chờ là 45 giây. Model dùng mức suy luận thấp để phản hồi chat nhanh. Khi chạy trực tiếp trong backend, Spring Boot tự đọc `backend/.env`; khi chạy profile Docker Compose `full`, Compose chuyển các biến từ file `.env` cạnh `docker-compose.yml`.
+
+Nếu chưa cấu hình key, các câu hỏi ngoài phạm vi và câu hỏi cần đăng nhập vẫn được xử lý; câu cần Gemini sẽ nhận thông báo chatbot đang bận.
+
+---
+
 ## 🗄️ 4. Thông tin kết nối Database (Dành cho DataGrip / DBeaver / MySQL Workbench)
 
 | Thông số | Giá trị mặc định | Ghi chú |

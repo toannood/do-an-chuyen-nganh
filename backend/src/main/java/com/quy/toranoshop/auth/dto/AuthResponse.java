@@ -17,4 +17,5 @@ public class AuthResponse {
     private Long maTaiKhoan;
     private String email;
     private LoaiTaiKhoan loaiTaiKhoan;
+    private String token;
 }

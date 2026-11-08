@@ -20,6 +20,6 @@ public interface ChiTietKhuyenMaiRepository extends JpaRepository<ChiTietKhuyenM
             @Param("maSanPham") Long maSanPham,
             @Param("now") LocalDateTime now);
 
-    @Query("SELECT ct FROM ChiTietKhuyenMai ct JOIN FETCH ct.khuyenMai WHERE ct.khuyenMai.ngayBatDau <= :now AND ct.khuyenMai.ngayKetThuc >= :now")
+    @Query("SELECT ct FROM ChiTietKhuyenMai ct JOIN FETCH ct.khuyenMai JOIN FETCH ct.sanPham WHERE ct.khuyenMai.ngayBatDau <= :now AND ct.khuyenMai.ngayKetThuc >= :now")
     List<ChiTietKhuyenMai> findAllActivePromotions(@Param("now") LocalDateTime now);
 }

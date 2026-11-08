@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 public class AuthService {
 
     private final TaiKhoanRepository taiKhoanRepository;
+    private final AuthSessionService authSessionService;
     private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
 
     public AuthResponse dangKy(DangKyRequest request) {
@@ -31,7 +32,7 @@ public class AuthService {
                 .loaiTaiKhoan(LoaiTaiKhoan.NGUOI_DUNG)
                 .build();
 
-        return toResponse(taiKhoanRepository.save(taiKhoan));
+        return toResponse(taiKhoanRepository.save(taiKhoan), null);
     }
 
     public AuthResponse dangNhap(DangNhapRequest request) {
@@ -43,14 +44,15 @@ public class AuthService {
             throw new AppException(ErrorCode.SAI_MAT_KHAU);
         }
 
-        return toResponse(taiKhoan);
+        return toResponse(taiKhoan, authSessionService.create(taiKhoan));
     }
 
-    private AuthResponse toResponse(TaiKhoan taiKhoan) {
+    private AuthResponse toResponse(TaiKhoan taiKhoan, String token) {
         return AuthResponse.builder()
                 .maTaiKhoan(taiKhoan.getMaTaiKhoan())
                 .email(taiKhoan.getEmail())
                 .loaiTaiKhoan(taiKhoan.getLoaiTaiKhoan())
+                .token(token)
                 .build();
     }
 }

@@ -1,4 +1,5 @@
 import { createContext, useContext, useMemo, useState } from 'react'
+import { api } from '../services/api'
 
 const AuthContext = createContext(null)
 const STORAGE_KEY = 'torano-auth'
@@ -49,6 +50,7 @@ export function AuthProvider({ children }) {
       setAuth(nextAuth)
     },
     logout() {
+      if (auth.token) api.delete('/auth/session').catch(() => {})
       localStorage.removeItem(STORAGE_KEY)
       localStorage.removeItem(LEGACY_STORAGE_KEY)
       setAuth({ user: null, token: null })

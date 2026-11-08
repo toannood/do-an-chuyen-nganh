@@ -340,6 +340,15 @@ public class DonHangService {
     }
 
     @Transactional(readOnly = true)
+    public List<DonHangResponse> layLichSuDonHangCuaTaiKhoan(Long maTaiKhoan) {
+        if (maTaiKhoan == null) return List.of();
+        return donHangRepository.findByKhachHang_TaiKhoan_MaTaiKhoanOrderByNgayLapDesc(maTaiKhoan)
+                .stream()
+                .map(donHang -> layChiTietDonHang(donHang.getMaDonHang()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<DonHangResponse> layLichSuDonHang(Long maTaiKhoan, String email, String soDienThoai) {
         String lookupEmail = email != null && !email.isBlank() ? email.trim() : null;
         String lookupPhone = soDienThoai != null && !soDienThoai.isBlank() ? soDienThoai.trim() : null;

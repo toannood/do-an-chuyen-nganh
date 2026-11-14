@@ -48,7 +48,7 @@
 
 .owen-cart-table-head {
   display: grid;
-  grid-template-columns: 44px 100px 1fr 140px 120px 140px 48px;
+  grid-template-columns: 100px 1fr 140px 120px 140px 48px;
   align-items: center;
   background-color: var(--owen-bg-subtle);
   border: 1px solid var(--owen-border-light);
@@ -59,17 +59,13 @@
   text-transform: uppercase;
 }
 
-.owen-thead-check {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  grid-column: span 3;
-}
-
-.owen-thead-select-text {
+.owen-thead-product-title {
   font-size: 13px;
   font-weight: 600;
   color: var(--owen-black);
+  text-transform: uppercase;
+  grid-column: span 2;
+  padding-left: 8px;
 }
 
 .owen-thead-col {
@@ -155,7 +151,7 @@
 
 .owen-cart-item {
   display: grid;
-  grid-template-columns: 44px 100px 1fr 140px 120px 140px 48px;
+  grid-template-columns: 100px 1fr 140px 120px 140px 48px;
   align-items: center;
   padding: 18px 16px;
   border-bottom: 1px solid var(--owen-border-light);

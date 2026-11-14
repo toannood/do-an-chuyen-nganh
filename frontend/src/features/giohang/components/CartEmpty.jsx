@@ -1,5 +1,4 @@
-// TODO: Xóa prop onRestoreMock và nút "TẢI DỮ LIỆU MẪU ĐỂ TEST" khi lên production
-function CartEmpty({ onContinueShopping, onRestoreMock }) {
+function CartEmpty({ onContinueShopping }) {
   return (
     <div className="owen-cart-empty">
       <div className="owen-cart-empty-icon">
@@ -21,15 +20,6 @@ function CartEmpty({ onContinueShopping, onRestoreMock }) {
         >
           TIẾP TỤC MUA SẮM
         </button>
-        {onRestoreMock && (
-          <button
-            type="button"
-            className="owen-btn-back-shop"
-            onClick={onRestoreMock}
-          >
-            TẢI DỮ LIỆU MẪU ĐỂ TEST
-          </button>
-        )}
       </div>
     </div>
   )

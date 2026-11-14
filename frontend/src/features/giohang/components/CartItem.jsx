@@ -5,7 +5,6 @@ function formatCurrency(amount) {
 
 function CartItem({
   item,
-  onToggleSelect,
   onUpdateQuantity,
   onRemove,
 }) {
@@ -38,19 +37,6 @@ function CartItem({
 
   return (
     <article className="owen-cart-item">
-      <div className="owen-cart-item-col-check">
-        <label className="owen-checkbox-wrap" aria-label={`Chọn sản phẩm ${item.tenSp}`}>
-          <input
-            type="checkbox"
-            className="owen-checkbox-input"
-            checked={!!item.selected}
-            disabled={isOutOfStock}
-            onChange={() => onToggleSelect(item.id)}
-          />
-          <span className="owen-checkbox-custom" />
-        </label>
-      </div>
-
       <div className="owen-cart-item-col-image">
         <div className="owen-cart-thumb-box">
           <img
@@ -66,7 +52,6 @@ function CartItem({
       </div>
 
       <div className="owen-cart-item-col-details">
-        <span className="owen-cart-item-sku">{item.maSp}</span>
         <h3 className="owen-cart-item-title">{item.tenSp}</h3>
 
         <div className="owen-cart-item-variants">

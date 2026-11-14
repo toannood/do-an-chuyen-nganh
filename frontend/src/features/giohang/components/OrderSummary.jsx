@@ -5,7 +5,7 @@ function formatCurrency(amount) {
 
 function OrderSummary({
   subtotal,
-  selectedCount,
+  totalCount,
   onCheckout,
 }) {
   return (
@@ -14,8 +14,8 @@ function OrderSummary({
 
       <div className="owen-summary-calc">
         <div className="owen-calc-row">
-          <span className="owen-calc-label">Đã chọn</span>
-          <span className="owen-calc-val">{selectedCount} sản phẩm</span>
+          <span className="owen-calc-label">Tổng số lượng</span>
+          <span className="owen-calc-val">{totalCount} sản phẩm</span>
         </div>
 
         <div className="owen-calc-divider" />
@@ -32,10 +32,10 @@ function OrderSummary({
       <button
         type="button"
         className="owen-btn-checkout"
-        disabled={selectedCount === 0}
+        disabled={totalCount === 0}
         onClick={onCheckout}
       >
-        THANH TOÁN
+        TIẾN HÀNH THANH TOÁN
       </button>
 
       <div className="owen-trust-list">

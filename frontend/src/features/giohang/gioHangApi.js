@@ -2,51 +2,6 @@ import { api } from '../../services/api'
 
 const VOUCHER_STORAGE_KEY = 'torano_cart_voucher'
 
-const INITIAL_MOCK_ITEMS = [
-  {
-    id: 'cart-item-1',
-    chiTietSanPhamId: 1,
-    maSp: 'POLO-TOR-01',
-    tenSp: 'AO POLO PIQUE NAM PHOI BO CO REGULAR FIT',
-    hinhAnh: 'https://images.unsplash.com/photo-1581655353564-df123a1eb820?w=600&auto=format&fit=crop&q=80',
-    mauSac: 'Xanh Navy',
-    mauSacHex: '#1A2B49',
-    kichThuoc: 'L',
-    donGia: 385000,
-    soLuong: 2,
-    tonKho: 45,
-    selected: true,
-  },
-  {
-    id: 'cart-item-2',
-    chiTietSanPhamId: 2,
-    maSp: 'QUAN-AU-02',
-    tenSp: 'QUAN AU NAM SLIMFIT CO GIAN THOI TRANG CONG SO',
-    hinhAnh: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600&auto=format&fit=crop&q=80',
-    mauSac: 'Den Tuyen',
-    mauSacHex: '#121212',
-    kichThuoc: '32',
-    donGia: 495000,
-    soLuong: 1,
-    tonKho: 30,
-    selected: true,
-  },
-  {
-    id: 'cart-item-3',
-    chiTietSanPhamId: 3,
-    maSp: 'SOMI-NANO-03',
-    tenSp: 'AO SO MI NAM DAI TAY CHONG NHAN NANO PREMIUM',
-    hinhAnh: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=600&auto=format&fit=crop&q=80',
-    mauSac: 'Trang Sua',
-    mauSacHex: '#F8F9FA',
-    kichThuoc: 'XL',
-    donGia: 520000,
-    soLuong: 1,
-    tonKho: 25,
-    selected: true,
-  },
-]
-
 const AVAILABLE_VOUCHERS = [
   {
     code: 'TORANO50K',
@@ -106,10 +61,6 @@ function normalizeItems(rawItems, existingItems = []) {
 }
 
 export const gioHangApi = {
-  resetMockCart: () => {
-    return INITIAL_MOCK_ITEMS
-  },
-
   getCart: async (currentItems = []) => {
     const maTaiKhoan = getMaTaiKhoan()
     if (!maTaiKhoan) {

@@ -57,32 +57,8 @@ function GioHangPage({ onNavigate }) {
     loadCartData()
   }, [loadCartData])
 
-  const selectedItems = items.filter((item) => item.selected)
-  const selectedCount = selectedItems.reduce((acc, curr) => acc + (curr.soLuong || 0), 0)
   const totalItemCount = items.reduce((acc, curr) => acc + (curr.soLuong || 0), 0)
-  const allSelected = items.length > 0 && items.every((item) => item.selected)
-  const subtotal = selectedItems.reduce((acc, curr) => acc + (curr.donGia || 0) * (curr.soLuong || 1), 0)
-
-  const handleToggleSelect = async (id) => {
-    const updated = items.map((item) =>
-      item.id === id ? { ...item, selected: !item.selected } : item
-    )
-    setItems(updated)
-    const user = getAuthUser()
-    if (!user) {
-      localStorage.setItem('torano_guest_cart', JSON.stringify(updated))
-    }
-  }
-
-  const handleSelectAll = async () => {
-    const nextSelectState = !allSelected
-    const updated = items.map((item) => ({ ...item, selected: nextSelectState }))
-    setItems(updated)
-    const user = getAuthUser()
-    if (!user) {
-      localStorage.setItem('torano_guest_cart', JSON.stringify(updated))
-    }
-  }
+  const subtotal = items.reduce((acc, curr) => acc + (curr.donGia || 0) * (curr.soLuong || 1), 0)
 
   const handleUpdateQuantity = async (id, newQuantity) => {
     const user = getAuthUser()
@@ -105,40 +81,6 @@ function GioHangPage({ onNavigate }) {
         detail: { count: updated.reduce((acc, curr) => acc + curr.soLuong, 0), items: updated }
       }))
     }
-  }
-
-  const handleRequestRemoveSelected = () => {
-    setConfirmConfig({
-      isOpen: true,
-      variant: 'danger',
-      title: 'XÓA CÁC MỤC ĐÃ CHỌN',
-      message: `Quý khách có chắc chắn muốn xóa ${selectedItems.length} sản phẩm đang được chọn ra khỏi giỏ hàng?`,
-      onConfirm: async () => {
-        const user = getAuthUser()
-        const maTaiKhoan = user?.maTaiKhoan || user?.id || null
-
-        if (maTaiKhoan) {
-          try {
-            const selectedIds = selectedItems.map((i) => i.id)
-            const res = await gioHangApi.removeSelected(selectedIds, items)
-            setItems(res.data)
-            setConfirmConfig((prev) => ({ ...prev, isOpen: false }))
-            showToast('Đã xóa các sản phẩm đã chọn')
-          } catch {
-            showToast('Không thể xóa sản phẩm')
-          }
-        } else {
-          const remaining = items.filter((item) => !item.selected)
-          setItems(remaining)
-          localStorage.setItem('torano_guest_cart', JSON.stringify(remaining))
-          setConfirmConfig((prev) => ({ ...prev, isOpen: false }))
-          showToast('Đã xóa các sản phẩm đã chọn')
-          window.dispatchEvent(new CustomEvent('torano:cart-updated', {
-            detail: { count: remaining.reduce((acc, curr) => acc + curr.soLuong, 0), items: remaining }
-          }))
-        }
-      },
-    })
   }
 
   const handleRequestRemoveItem = (id) => {
@@ -176,24 +118,20 @@ function GioHangPage({ onNavigate }) {
   }
 
   const handleContinueShopping = () => {
-    if (onNavigate) {
-      onNavigate('storefront')
-    } else {
-      window.history.pushState({}, '', '/')
-      window.dispatchEvent(new PopStateEvent('popstate'))
-      window.scrollTo({ top: 0, behavior: 'smooth' })
-    }
+    window.history.pushState({}, '', '/san-pham')
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const handleProceedCheckout = () => {
-    if (selectedItems.length === 0) {
-      showToast('Vui lòng chọn ít nhất một sản phẩm để thanh toán')
+    if (items.length === 0) {
+      showToast('Giỏ hàng đang trống')
       return
     }
 
     sessionStorage.setItem('torano_checkout_order', JSON.stringify({
       fromCart: true,
-      items: selectedItems
+      items: items
     }))
 
     window.history.pushState({}, '', '/thanh-toan')
@@ -292,22 +230,7 @@ function GioHangPage({ onNavigate }) {
         <div className="owen-cart-main-layout">
           <section className="owen-cart-list-column">
             <div className="owen-cart-table-head">
-              <div className="owen-thead-check">
-                <label className="owen-checkbox-wrap" aria-label="Chọn tất cả sản phẩm">
-                  <input
-                    type="checkbox"
-                    className="owen-checkbox-input"
-                    checked={allSelected}
-                    onChange={handleSelectAll}
-                  />
-                  <span className="owen-checkbox-custom" />
-                </label>
-                <span className="owen-thead-select-text">
-                  Chọn tất cả ({items.length})
-                </span>
-              </div>
-
-              <div className="owen-thead-col col-product">Sản phẩm</div>
+              <div className="owen-thead-product-title">Sản phẩm</div>
               <div className="owen-thead-col col-price">Đơn giá</div>
               <div className="owen-thead-col col-qty">Số lượng</div>
               <div className="owen-thead-col col-subtotal">Thành tiền</div>
@@ -319,7 +242,6 @@ function GioHangPage({ onNavigate }) {
                 <CartItem
                   key={item.id}
                   item={item}
-                  onToggleSelect={handleToggleSelect}
                   onUpdateQuantity={handleUpdateQuantity}
                   onRemove={handleRequestRemoveItem}
                 />
@@ -334,22 +256,13 @@ function GioHangPage({ onNavigate }) {
               >
                 ← Tiếp tục mua sắm
               </button>
-              {selectedItems.length > 0 && (
-                <button
-                  type="button"
-                  className="owen-btn-remove-selected-text"
-                  onClick={handleRequestRemoveSelected}
-                >
-                  Xóa các sản phẩm đã chọn ({selectedItems.length})
-                </button>
-              )}
             </div>
           </section>
 
           <section className="owen-cart-summary-column">
             <OrderSummary
               subtotal={subtotal}
-              selectedCount={selectedCount}
+              totalCount={totalItemCount}
               onCheckout={handleProceedCheckout}
             />
           </section>

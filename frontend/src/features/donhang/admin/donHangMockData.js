@@ -1,5 +1,3 @@
-// Dữ liệu mẫu dùng riêng cho màn hình quản lý đơn hàng Admin.
-// Backend hiện trả trạng thái enum; giữ trạng thái hiển thị từ HTML làm adapter UI ở bước tích hợp API.
 export const ORDER_STATUSES = ['Chưa duyệt', 'Chờ vận chuyển', 'Đang giao', 'Hoàn thành']
 
 export const ORDER_STATUS_META = {
@@ -7,6 +5,7 @@ export const ORDER_STATUS_META = {
   'Chờ vận chuyển': { backendValue: 'DANG_XU_LY', icon: 'box' },
   'Đang giao': { backendValue: 'DANG_GIAO', icon: 'truck' },
   'Hoàn thành': { backendValue: 'HOAN_THANH', icon: 'check' },
+  'Đã hủy': { backendValue: 'DA_HUY', icon: 'trash' },
 }
 
 export const PAYMENT_FILTERS = {

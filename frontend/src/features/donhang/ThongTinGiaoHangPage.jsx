@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import ClientLink from '../../components/ClientLink'
 import { VIETNAM_PROVINCES } from '../../data/vietnamAdministrativeData'
 import { donHangApi } from './donHangApi'
+import { gioHangApi } from '../giohang/gioHangApi'
 import { useToast } from '../../context/ToastContext'
 import { useAuth } from '../../context/AuthContext'
 import './ThongTinGiaoHangPage.css'
@@ -251,9 +252,10 @@ export default function ThongTinGiaoHangPage() {
     } else {
       discountAmount = Number(appliedVoucher.giaTriGiam)
     }
+    discountAmount = Math.min(discountAmount, merchandiseTotal)
   }
 
-  const finalTotal = Math.max(0, merchandiseTotal + shippingFee - discountAmount)
+  const finalTotal = Math.max(0, merchandiseTotal - discountAmount) + shippingFee
 
   const handleApplyVoucher = (codeToApply) => {
     const code = (codeToApply || voucherInput).trim().toUpperCase()
@@ -264,34 +266,26 @@ export default function ThongTinGiaoHangPage() {
 
     const matched = vouchers.find((v) => v.maCode?.toUpperCase() === code)
     if (!matched) {
-      if (code === 'TORANO50K') {
-        if (merchandiseTotal < 400000) {
-          showToast('Đơn hàng cần tối thiểu 400.000đ để áp dụng mã TORANO50K')
-          return
-        }
-        setAppliedVoucher({ maGiamGia: 1, maCode: 'TORANO50K', giaTriGiam: 50000, loaiHinhGiamGia: 'GIA_TRI' })
-        showToast('Áp dụng mã TORANO50K thành công!')
-        return
-      }
-      if (code === 'TORANO100K') {
-        if (merchandiseTotal < 800000) {
-          showToast('Đơn hàng cần tối thiểu 800.000đ để áp dụng mã TORANO100K')
-          return
-        }
-        setAppliedVoucher({ maGiamGia: 2, maCode: 'TORANO100K', giaTriGiam: 100000, loaiHinhGiamGia: 'GIA_TRI' })
-        showToast('Áp dụng mã TORANO100K thành công!')
-        return
-      }
-      if (code === 'GIAM10') {
-        if (merchandiseTotal < 1000000) {
-          showToast('Đơn hàng cần tối thiểu 1.000.000đ để áp dụng mã GIAM10')
-          return
-        }
-        setAppliedVoucher({ maGiamGia: 3, maCode: 'GIAM10', giaTriGiam: 10, loaiHinhGiamGia: 'PHAN_TRAM' })
-        showToast('Áp dụng mã GIAM10 thành công!')
-        return
-      }
-      showToast('Mã giảm giá không hợp lệ hoặc đã hết hạn')
+      showToast('Mã giảm giá không hợp lệ')
+      return
+    }
+
+    const now = new Date()
+    const startDate = matched.ngayBatDau ? new Date(String(matched.ngayBatDau).replace(' ', 'T')) : null
+    const endDate = matched.ngayKetThuc ? new Date(String(matched.ngayKetThuc).replace(' ', 'T')) : null
+
+    if (startDate && startDate > now) {
+      showToast('Mã giảm giá chưa thể sử dụng')
+      return
+    }
+
+    if (endDate && endDate < now) {
+      showToast('Mã giảm giá đã hết hạn sử dụng')
+      return
+    }
+
+    if (matched.soLuong != null && Number(matched.soLuong) <= 0) {
+      showToast('Mã giảm giá đã hết lượt sử dụng')
       return
     }
 
@@ -345,10 +339,41 @@ export default function ThongTinGiaoHangPage() {
       sessionStorage.removeItem('torano_checkout_order')
 
       if (checkoutData?.fromCart) {
-        localStorage.removeItem('torano_guest_cart')
-        window.dispatchEvent(new CustomEvent('torano:cart-updated', {
-          detail: { count: 0, items: [] }
-        }))
+        let remainingGuestCount = 0
+        let remainingGuestItems = []
+        try {
+          const rawGuestCart = localStorage.getItem('torano_guest_cart')
+          if (rawGuestCart) {
+            const guestList = JSON.parse(rawGuestCart)
+            const purchasedVariantIds = new Set(
+              items.flatMap((i) => [i.chiTietSanPhamId, i.id]).filter(Boolean)
+            )
+            remainingGuestItems = guestList.filter((g) =>
+              !purchasedVariantIds.has(g.chiTietSanPhamId) && !purchasedVariantIds.has(g.id)
+            )
+            if (remainingGuestItems.length > 0) {
+              localStorage.setItem('torano_guest_cart', JSON.stringify(remainingGuestItems))
+              remainingGuestCount = remainingGuestItems.reduce((acc, curr) => acc + (curr.soLuong || 0), 0)
+            } else {
+              localStorage.removeItem('torano_guest_cart')
+            }
+          }
+        } catch {}
+
+        if (payload?.maTaiKhoan) {
+          try {
+            const count = await gioHangApi.fetchCartCount()
+            window.dispatchEvent(new CustomEvent('torano:cart-updated', {
+              detail: { count }
+            }))
+          } catch {
+            window.dispatchEvent(new CustomEvent('torano:cart-updated', {}))
+          }
+        } else {
+          window.dispatchEvent(new CustomEvent('torano:cart-updated', {
+            detail: { count: remainingGuestCount, items: remainingGuestItems }
+          }))
+        }
       }
 
       window.dispatchEvent(new CustomEvent('torano:stock-updated'))
@@ -423,13 +448,15 @@ export default function ThongTinGiaoHangPage() {
       maPhuongThucThanhToan: selectedPaymentId,
       maGiamGiaCode: appliedVoucher?.maCode || null,
       xoaKhoiGioHang: Boolean(checkoutData?.fromCart),
+      daThanhToan: false,
       items: items.map((i) => ({
         chiTietSanPhamId: i.chiTietSanPhamId || i.id,
         soLuong: i.soLuong || 1
       }))
     }
 
-    if (selectedPaymentId === 2) {
+    const paymentIdNum = Number(selectedPaymentId)
+    if (paymentIdNum === 2 || paymentIdNum === 3) {
       const code = `OW1-${Math.floor(100000 + Math.random() * 900000)}`
       setGeneratedOrderCode(code)
       setPendingOrderPayload(payload)
@@ -443,7 +470,10 @@ export default function ThongTinGiaoHangPage() {
   const handleConfirmVnPayTransfer = () => {
     setShowVnPayModal(false)
     if (pendingOrderPayload) {
-      executeOrderCreation(pendingOrderPayload)
+      executeOrderCreation({
+        ...pendingOrderPayload,
+        daThanhToan: true
+      })
     }
   }
 
@@ -873,23 +903,28 @@ export default function ThongTinGiaoHangPage() {
           <h2 className="owen-checkout-sec-title" style={{ marginTop: '28px' }}>
             Phương thức thanh toán
           </h2>
-          {paymentMethods.map((pay) => (
-            <label
-              key={pay.maPhuongThucThanhToan}
-              className={`owen-radio-card ${selectedPaymentId === pay.maPhuongThucThanhToan ? 'active' : ''}`}
-            >
-              <div className="owen-radio-left">
-                <input
-                  type="radio"
-                  name="paymentMethod"
-                  className="owen-radio-input"
-                  checked={selectedPaymentId === pay.maPhuongThucThanhToan}
-                  onChange={() => setSelectedPaymentId(pay.maPhuongThucThanhToan)}
-                />
-                <span className="owen-radio-name">{pay.tenPhuongThucThanhToan}</span>
-              </div>
-            </label>
-          ))}
+          {paymentMethods.map((pay) => {
+            const payId = Number(pay.maPhuongThucThanhToan)
+            const isSelected = Number(selectedPaymentId) === payId
+            return (
+              <label
+                key={pay.maPhuongThucThanhToan}
+                className={`owen-radio-card ${isSelected ? 'active' : ''}`}
+                onClick={() => setSelectedPaymentId(payId)}
+              >
+                <div className="owen-radio-left">
+                  <input
+                    type="radio"
+                    name="paymentMethod"
+                    className="owen-radio-input"
+                    checked={isSelected}
+                    onChange={() => setSelectedPaymentId(payId)}
+                  />
+                  <span className="owen-radio-name">{pay.tenPhuongThucThanhToan}</span>
+                </div>
+              </label>
+            )
+          })}
         </div>
 
         <div className="owen-checkout-summary-col">
@@ -962,27 +997,24 @@ export default function ThongTinGiaoHangPage() {
             </div>
 
             <div className="owen-voucher-pills-row">
-              <button
-                type="button"
-                className={`owen-voucher-chip ${appliedVoucher?.maCode === 'TORANO50K' ? 'selected' : ''}`}
-                onClick={() => handleApplyVoucher('TORANO50K')}
-              >
-                TORANO50K (-50k)
-              </button>
-              <button
-                type="button"
-                className={`owen-voucher-chip ${appliedVoucher?.maCode === 'TORANO100K' ? 'selected' : ''}`}
-                onClick={() => handleApplyVoucher('TORANO100K')}
-              >
-                TORANO100K (-100k)
-              </button>
-              <button
-                type="button"
-                className={`owen-voucher-chip ${appliedVoucher?.maCode === 'GIAM10' ? 'selected' : ''}`}
-                onClick={() => handleApplyVoucher('GIAM10')}
-              >
-                GIAM10 (-10%)
-              </button>
+              {(vouchers.filter((v) => ['TORANO50K', 'TORANO100K', 'GIAM10'].includes(v.maCode)).length > 0
+                ? vouchers.filter((v) => ['TORANO50K', 'TORANO100K', 'GIAM10'].includes(v.maCode))
+                : vouchers.slice(0, 3)
+              ).map((v) => {
+                const label = v.loaiHinhGiamGia === 'PHAN_TRAM'
+                  ? `${v.maCode} (-${Number(v.giaTriGiam)}%)`
+                  : `${v.maCode} (-${Math.round(Number(v.giaTriGiam) / 1000)}k)`
+                return (
+                  <button
+                    key={v.maGiamGia || v.maCode}
+                    type="button"
+                    className={`owen-voucher-chip ${appliedVoucher?.maCode === v.maCode ? 'selected' : ''}`}
+                    onClick={() => handleApplyVoucher(v.maCode)}
+                  >
+                    {label}
+                  </button>
+                )
+              })}
             </div>
 
             {appliedVoucher && (
@@ -1086,7 +1118,9 @@ export default function ThongTinGiaoHangPage() {
         <div className="owen-vnpay-modal-backdrop" onClick={() => setShowVnPayModal(false)}>
           <div className="owen-vnpay-modal" onClick={(e) => e.stopPropagation()}>
             <div className="owen-vnpay-modal-header">
-              <h3 className="owen-vnpay-title">THANH TOÁN QUA VNPAY-QR</h3>
+              <h3 className="owen-vnpay-title">
+                {Number(selectedPaymentId) === 3 ? 'THANH TOÁN QUA VÍ VNPAY (QR)' : 'THANH TOÁN QUA CHUYỂN KHOẢN (VIETQR)'}
+              </h3>
               <button
                 type="button"
                 className="owen-size-modal-close"
@@ -1097,7 +1131,9 @@ export default function ThongTinGiaoHangPage() {
             </div>
 
             <p style={{ fontSize: '13px', color: '#656565', marginBottom: '16px' }}>
-              Mở ứng dụng Ngân hàng hoặc Ví VNPAY để quét mã QR thanh toán nhanh
+              {Number(selectedPaymentId) === 3
+                ? 'Mở ứng dụng Ví VNPAY hoặc App Ngân hàng hỗ trợ VNPAY-QR để quét mã'
+                : 'Mở ứng dụng Ngân hàng bất kỳ để quét mã QR chuyển khoản nhanh'}
             </p>
 
             <div className="owen-vnpay-qr-wrap">

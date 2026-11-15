@@ -1,4 +1,4 @@
-﻿.admin-orders-page {
+.admin-orders-page {
   font-family: var(--owen-font);
   --orders-ink: #27251f;
   --orders-muted: #77736b;
@@ -145,6 +145,7 @@
 .admin-order-status-pill.status-2 { background: #eaf0fa; color: #38669f; }
 .admin-order-status-pill.status-3 { background: #eee9fa; color: #6846a7; }
 .admin-order-status-pill.status-4 { background: #e7f5e9; color: #327c43; }
+.admin-order-status-pill.status-0, .admin-order-status-pill.status-huy { background: #fde8e8; color: #db2c38; }
 .admin-order-table th:nth-child(6), .admin-order-table td:nth-child(6) { padding-inline: 8px; }
 .admin-order-table td:nth-child(6) { text-align: right; }
 .admin-order-table th:nth-child(6) { text-align: right; }

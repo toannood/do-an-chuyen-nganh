@@ -33,14 +33,17 @@ const STATUS_TO_BACKEND = {
   [ORDER_STATUSES[1]]: 'DANG_XU_LY',
   [ORDER_STATUSES[2]]: 'DANG_GIAO',
   [ORDER_STATUSES[3]]: 'HOAN_THANH',
+  'Đã hủy': 'DA_HUY',
 }
 
 function buildAdminOrderFilters(filters, dateRange, selectedProvinces) {
   const params = new URLSearchParams()
-  params.set('filterStatuses', 'true')
-  filters.statuses.forEach((status) => {
-    if (STATUS_TO_BACKEND[status]) params.append('statuses', STATUS_TO_BACKEND[status])
-  })
+  if (filters.statuses.length < ORDER_STATUSES.length) {
+    params.set('filterStatuses', 'true')
+    filters.statuses.forEach((status) => {
+      if (STATUS_TO_BACKEND[status]) params.append('statuses', STATUS_TO_BACKEND[status])
+    })
+  }
 
   params.set('filterPayments', 'true')
   filters.payments.forEach((payment) => params.append('paid', payment === 'paid' ? 'true' : 'false'))
@@ -91,7 +94,6 @@ function setOrdersIfChanged(setter, nextOrders) {
   setter((currentOrders) => JSON.stringify(currentOrders) === nextSnapshot ? currentOrders : nextOrders)
 }
 
-/** View cấp cao giữ state và điều phối các phần danh sách/chi tiết đơn hàng Admin. */
 function AdminDonHangPage() {
   const { showToast } = useToast()
   const [orders, setOrders] = useState([])
@@ -247,7 +249,23 @@ function AdminDonHangPage() {
           order.id === modal.orderId ? updatedOrder : order
         )))
         await loadFilteredOrders(filterParams)
-        showToast(`Đã duyệt đơn #${modal.orderId}`)
+        showToast(`Đã duyệt đơn #${modal.orderId} (Chờ vận chuyển)`)
+      } else if (modal.type === 'ship') {
+        const response = await donHangApi.updateAdminOrderStatus(modal.orderId, 'DANG_GIAO')
+        const updatedOrder = mapBackendOrder(response.data)
+        setOrders((current) => current.map((order) => (
+          order.id === modal.orderId ? updatedOrder : order
+        )))
+        await loadFilteredOrders(filterParams)
+        showToast(`Đơn #${modal.orderId} chuyển sang Đang giao`)
+      } else if (modal.type === 'complete') {
+        const response = await donHangApi.updateAdminOrderStatus(modal.orderId, 'HOAN_THANH')
+        const updatedOrder = mapBackendOrder(response.data)
+        setOrders((current) => current.map((order) => (
+          order.id === modal.orderId ? updatedOrder : order
+        )))
+        await loadFilteredOrders(filterParams)
+        showToast(`Đơn #${modal.orderId} đã Hoàn thành`)
       } else if (modal.type === 'delete') {
         await donHangApi.deleteAdminOrder(modal.orderId)
         setOrders((current) => current.filter((order) => order.id !== modal.orderId))
@@ -309,6 +327,8 @@ function AdminDonHangPage() {
         onSort={toggleSort}
         onOpenOrder={openOrder}
         onApprove={(orderId) => requestAction('approve', orderId)}
+        onShip={(orderId) => requestAction('ship', orderId)}
+        onComplete={(orderId) => requestAction('complete', orderId)}
         onDelete={(orderId) => requestAction('delete', orderId)}
       />
         </>
@@ -317,6 +337,8 @@ function AdminDonHangPage() {
           order={selectedOrder}
           onBack={showOrderList}
           onApprove={(orderId) => requestAction('approve', orderId)}
+          onShip={(orderId) => requestAction('ship', orderId)}
+          onComplete={(orderId) => requestAction('complete', orderId)}
           onDelete={(orderId) => requestAction('delete', orderId)}
         />
       )}

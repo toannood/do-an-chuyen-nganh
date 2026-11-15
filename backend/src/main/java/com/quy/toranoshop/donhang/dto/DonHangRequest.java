@@ -55,6 +55,8 @@ public class DonHangRequest {
 
     private Boolean xoaKhoiGioHang;
 
+    private Boolean daThanhToan;
+
     @NotEmpty(message = "Danh sách sản phẩm không được để trống")
     @Valid
     private List<DonHangItemRequest> items;

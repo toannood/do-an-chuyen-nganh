@@ -35,6 +35,11 @@ public class DonHangController {
         return ApiResponse.success(donHangService.layChiTietDonHang(id));
     }
 
+    @PatchMapping("/{id:\\d+}/huy")
+    public ApiResponse<DonHangResponse> huyDonHang(@PathVariable Long id) {
+        return ApiResponse.success("Đã hủy đơn hàng thành công", donHangService.huyDonHang(id));
+    }
+
     @GetMapping
     public ApiResponse<List<DonHangResponse>> layLichSuDonHang(
             @RequestParam(value = "maTaiKhoan", required = false) Long maTaiKhoan,
@@ -70,6 +75,13 @@ public class DonHangController {
     @PatchMapping("/admin/{id}/duyet")
     public ApiResponse<DonHangResponse> duyetDonHangAdmin(@PathVariable Long id) {
         return ApiResponse.success("Đã duyệt đơn hàng", donHangService.duyetDonHangAdmin(id));
+    }
+
+    @PatchMapping("/admin/{id}/trang-thai")
+    public ApiResponse<DonHangResponse> capNhatTrangThaiAdmin(
+            @PathVariable Long id,
+            @RequestParam("trangThai") com.quy.toranoshop.enums.TrangThaiDonHang trangThai) {
+        return ApiResponse.success("Cập nhật trạng thái thành công", donHangService.capNhatTrangThaiAdmin(id, trangThai));
     }
 
     @DeleteMapping("/admin/{id}")

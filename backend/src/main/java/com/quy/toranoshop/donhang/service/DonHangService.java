@@ -145,8 +145,26 @@ public class DonHangService {
         if (request.getMaGiamGiaCode() != null && !request.getMaGiamGiaCode().isBlank()) {
             String code = request.getMaGiamGiaCode().trim().toUpperCase();
             giamGia = timGiamGiaTheoCode(code);
-            if (giamGia != null) {
-                tienGiamGia = tinhTienGiam(giamGia, tongTienHang);
+            if (giamGia == null) {
+                throw new AppException(ErrorCode.GIAM_GIA_NOT_FOUND);
+            }
+            LocalDateTime now = LocalDateTime.now();
+            if (giamGia.getNgayBatDau() != null && now.isBefore(giamGia.getNgayBatDau())) {
+                throw new AppException(ErrorCode.GIAM_GIA_CHUA_DEN_NGAY);
+            }
+            if (giamGia.getNgayKetThuc() != null && now.isAfter(giamGia.getNgayKetThuc())) {
+                throw new AppException(ErrorCode.GIAM_GIA_DA_HET_HAN);
+            }
+            if (giamGia.getSoLuong() != null && giamGia.getSoLuong() <= 0) {
+                throw new AppException(ErrorCode.GIAM_GIA_HET_LUOT);
+            }
+            if (giamGia.getDonHangToiThieu() != null && tongTienHang.compareTo(giamGia.getDonHangToiThieu()) < 0) {
+                throw new AppException(ErrorCode.GIAM_GIA_CHUA_DU_DIEU_KIEN);
+            }
+            tienGiamGia = tinhTienGiam(giamGia, tongTienHang);
+            if (giamGia.getSoLuong() != null) {
+                giamGia.setSoLuong(Math.max(0, giamGia.getSoLuong() - 1));
+                giamGiaRepository.save(giamGia);
             }
         }
 
@@ -155,12 +173,16 @@ public class DonHangService {
             tongThanhToan = BigDecimal.ZERO;
         }
 
+        TrangThaiThanhToan trangThaiThanhToan = Boolean.TRUE.equals(request.getDaThanhToan())
+                ? TrangThaiThanhToan.DA_THANH_TOAN
+                : TrangThaiThanhToan.CHUA_THANH_TOAN;
+
         DonHang donHang = donHangRepository.save(DonHang.builder()
                 .ngayLap(LocalDateTime.now())
                 .ghiChu(request.getGhiChu())
                 .thanhTien(tongThanhToan)
                 .trangThai(TrangThaiDonHang.CHO_XAC_NHAN)
-                .trangThaiThanhToan(TrangThaiThanhToan.CHUA_THANH_TOAN)
+                .trangThaiThanhToan(trangThaiThanhToan)
                 .khachHang(khachHang)
                 .diaChi(diaChi)
                 .phuongThucVanChuyen(vanChuyen)
@@ -307,9 +329,51 @@ public class DonHangService {
         DonHang donHang = donHangRepository.findById(maDonHang)
                 .orElseThrow(() -> new AppException(ErrorCode.DON_HANG_NOT_FOUND));
         if (donHang.getTrangThai() != TrangThaiDonHang.CHO_XAC_NHAN) {
-            throw new IllegalStateException("Chỉ đơn hàng chờ xác nhận mới được duyệt.");
+            throw new IllegalStateException("Chỉ đơn hàng chưa duyệt mới được duyệt.");
         }
         donHang.setTrangThai(TrangThaiDonHang.DANG_XU_LY);
+        donHangRepository.save(donHang);
+        return layChiTietDonHang(maDonHang);
+    }
+
+    @Transactional
+    public DonHangResponse capNhatTrangThaiAdmin(Long maDonHang, TrangThaiDonHang trangThai) {
+        DonHang donHang = donHangRepository.findById(maDonHang)
+                .orElseThrow(() -> new AppException(ErrorCode.DON_HANG_NOT_FOUND));
+        donHang.setTrangThai(trangThai);
+        if (trangThai == TrangThaiDonHang.HOAN_THANH) {
+            donHang.setTrangThaiThanhToan(TrangThaiThanhToan.DA_THANH_TOAN);
+        }
+        donHangRepository.save(donHang);
+        return layChiTietDonHang(maDonHang);
+    }
+
+    @Transactional
+    public DonHangResponse huyDonHang(Long maDonHang) {
+        DonHang donHang = donHangRepository.findById(maDonHang)
+                .orElseThrow(() -> new AppException(ErrorCode.DON_HANG_NOT_FOUND));
+
+        if (donHang.getTrangThai() != TrangThaiDonHang.CHO_XAC_NHAN && donHang.getTrangThai() != TrangThaiDonHang.DANG_XU_LY) {
+            throw new IllegalStateException("Đơn hàng đang giao hoặc đã hoàn thành không thể hủy.");
+        }
+
+        donHang.setTrangThai(TrangThaiDonHang.DA_HUY);
+
+        List<ChiTietDonHang> chiTietDonHang = chiTietDonHangRepository.findByDonHang_MaDonHang(maDonHang);
+        for (ChiTietDonHang chiTiet : chiTietDonHang) {
+            ChiTietSanPham bienThe = chiTiet.getChiTietSanPham();
+            if (bienThe != null) {
+                bienThe.setSoLuongTon(bienThe.getSoLuongTon() + chiTiet.getSoLuong());
+                chiTietSanPhamRepository.save(bienThe);
+            }
+        }
+
+        if (donHang.getGiamGia() != null && donHang.getGiamGia().getSoLuong() != null) {
+            GiamGia voucher = donHang.getGiamGia();
+            voucher.setSoLuong(voucher.getSoLuong() + 1);
+            giamGiaRepository.save(voucher);
+        }
+
         donHangRepository.save(donHang);
         return layChiTietDonHang(maDonHang);
     }
@@ -361,10 +425,7 @@ public class DonHangService {
         }
 
         if (maTaiKhoan == null && lookupEmail == null && lookupPhone == null) {
-            return donHangRepository.findAll(Sort.by(Sort.Direction.DESC, "ngayLap"))
-                    .stream()
-                    .map(donHang -> layChiTietDonHang(donHang.getMaDonHang()))
-                    .toList();
+            return List.of();
         }
 
         List<DonHang> danhSachDon = donHangRepository.findUserOrders(maTaiKhoan, lookupEmail, lookupPhone);
@@ -457,14 +518,9 @@ public class DonHangService {
             return null;
         }
         String upper = code.trim().toUpperCase();
-        if ("TORANO50K".equals(upper)) {
-            return giamGiaRepository.findById(1L).orElse(null);
-        }
-        if ("TORANO100K".equals(upper)) {
-            return giamGiaRepository.findById(2L).orElse(null);
-        }
-        if ("GIAM10".equals(upper)) {
-            return giamGiaRepository.findById(3L).orElse(null);
+        Optional<GiamGia> byCode = giamGiaRepository.findByMaCodeIgnoreCase(upper);
+        if (byCode.isPresent()) {
+            return byCode.get();
         }
         return giamGiaRepository.findAll().stream()
                 .filter(g -> ("VOUCHER" + g.getMaGiamGia()).equalsIgnoreCase(upper))
@@ -476,10 +532,13 @@ public class DonHangService {
         if (giamGia == null || tongTienHang == null || tongTienHang.compareTo(BigDecimal.ZERO) <= 0) {
             return BigDecimal.ZERO;
         }
+        BigDecimal tienGiam;
         if (giamGia.getLoaiHinhGiamGia() == LoaiHinhGiamGia.PHAN_TRAM) {
-            return tongTienHang.multiply(giamGia.getGiaTriGiam()).divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP);
+            tienGiam = tongTienHang.multiply(giamGia.getGiaTriGiam()).divide(BigDecimal.valueOf(100), 0, RoundingMode.HALF_UP);
+        } else {
+            tienGiam = giamGia.getGiaTriGiam();
         }
-        return giamGia.getGiaTriGiam();
+        return tienGiam != null ? tienGiam.min(tongTienHang) : BigDecimal.ZERO;
     }
 
     private void xoaSanPhamKhoiGioHangSauKhiMua(Long maTaiKhoan, List<DonHangItemRequest> items) {
@@ -538,14 +597,8 @@ public class DonHangService {
         if (giamGia == null) {
             return "";
         }
-        if (giamGia.getMaGiamGia() == 1L) {
-            return "TORANO50K";
-        }
-        if (giamGia.getMaGiamGia() == 2L) {
-            return "TORANO100K";
-        }
-        if (giamGia.getMaGiamGia() == 3L) {
-            return "GIAM10";
+        if (giamGia.getMaCode() != null && !giamGia.getMaCode().isBlank()) {
+            return giamGia.getMaCode().trim();
         }
         return "VOUCHER" + giamGia.getMaGiamGia();
     }

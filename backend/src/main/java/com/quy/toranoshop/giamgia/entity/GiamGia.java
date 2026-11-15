@@ -31,8 +31,17 @@ public class GiamGia {
     @Column(name = "MaGiamGia")
     private Long maGiamGia;
 
+    @Column(name = "MaCode", unique = true, length = 50)
+    private String maCode;
+
     @Column(name = "GiaTriGiam")
     private BigDecimal giaTriGiam;
+
+    @Column(name = "so_luong")
+    private Integer soLuong;
+
+    @Column(name = "don_hang_toi_thieu")
+    private BigDecimal donHangToiThieu;
 
     @Column(name = "NgayBatDau")
     private LocalDateTime ngayBatDau;

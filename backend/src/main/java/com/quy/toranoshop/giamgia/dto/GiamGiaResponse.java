@@ -19,6 +19,7 @@ public class GiamGiaResponse {
     private String maCode;
     private String tenGiamGia;
     private BigDecimal giaTriGiam;
+    private Integer soLuong;
     private BigDecimal donHangToiThieu;
     private LocalDateTime ngayBatDau;
     private LocalDateTime ngayKetThuc;

@@ -3,11 +3,13 @@ import { api } from '../../services/api'
 export const donHangApi = {
   createOrder: (payload) => api.post('/don-hang', payload),
   getOrderById: (id) => api.get(`/don-hang/${id}`),
+  cancelOrder: (id) => api.patch(`/don-hang/${id}/huy`),
   getAdminOrders: (filters = new URLSearchParams()) => {
     const query = filters.toString()
     return api.get(`/don-hang/admin${query ? `?${query}` : ''}`)
   },
   approveAdminOrder: (id) => api.patch(`/don-hang/admin/${id}/duyet`),
+  updateAdminOrderStatus: (id, trangThai) => api.patch(`/don-hang/admin/${id}/trang-thai?trangThai=${trangThai}`),
   deleteAdminOrder: (id) => api.delete(`/don-hang/admin/${id}`),
   getOrderHistory: (maTaiKhoan, email, soDienThoai) => {
     const params = new URLSearchParams()

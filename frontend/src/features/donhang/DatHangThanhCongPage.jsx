@@ -70,6 +70,10 @@ export default function DatHangThanhCongPage() {
 
   const subtotal = Number(order.tongTienHang || order.tongTien || 0)
   const finalTotal = Number(order.thanhTien || order.tongTien || 0)
+  const rawDiscount = Number(order.tienGiamGia || 0)
+  const diffDiscount = Math.max(0, subtotal + Number(order.phiVanChuyen || 0) - finalTotal)
+  const discountAmount = Math.min(rawDiscount > 0 ? rawDiscount : diffDiscount, subtotal)
+  const voucherCode = order.maGiamGiaCode || ''
 
   return (
     <div className="owen-success-page">
@@ -110,6 +114,29 @@ export default function DatHangThanhCongPage() {
             <span className="owen-success-info-label">Phương thức thanh toán</span>
             <span className="owen-success-info-val">{paymentName}</span>
           </div>
+
+          <div className="owen-success-info-row">
+            <span className="owen-success-info-label">Trạng thái thanh toán</span>
+            <span className="owen-success-info-val bold" style={{ color: order.trangThaiThanhToan === 'DA_THANH_TOAN' ? '#108043' : '#D97706' }}>
+              {order.trangThaiThanhToan === 'DA_THANH_TOAN' ? 'Đã thanh toán' : 'Chưa thanh toán'}
+            </span>
+          </div>
+
+          <div className="owen-success-info-row">
+            <span className="owen-success-info-label">Trạng thái đơn hàng</span>
+            <span className="owen-success-info-val bold" style={{ color: '#D97706' }}>
+              {order.trangThai === 'DANG_XU_LY' ? 'Chờ vận chuyển' : order.trangThai === 'DANG_GIAO' ? 'Đang giao' : order.trangThai === 'HOAN_THANH' ? 'Hoàn thành' : 'Chưa duyệt'}
+            </span>
+          </div>
+
+          {discountAmount > 0 && (
+            <div className="owen-success-info-row">
+              <span className="owen-success-info-label">Giảm giá {voucherCode ? `(${voucherCode})` : ''}</span>
+              <span className="owen-success-info-val bold" style={{ color: '#DB2C38' }}>
+                -{discountAmount.toLocaleString('vi-VN')} đ
+              </span>
+            </div>
+          )}
 
           <div className="owen-success-info-row">
             <span className="owen-success-info-label">Tổng thanh toán</span>

@@ -6,23 +6,27 @@ import './DonHangPage.css'
 
 function formatStatusLabel(status) {
   const map = {
-    CHO_XAC_NHAN: 'Chờ xác nhận',
-    CHO_LAY_HANG: 'Chờ lấy hàng',
-    DANG_GIAO: 'Đang giao hàng',
-    DANG_GIAO_HANG: 'Đang giao hàng',
+    CHO_XAC_NHAN: 'Chưa duyệt',
+    DANG_XU_LY: 'Chờ vận chuyển',
+    CHO_LAY_HANG: 'Chờ vận chuyển',
+    DANG_GIAO: 'Đang giao',
+    DANG_GIAO_HANG: 'Đang giao',
     HOAN_THANH: 'Hoàn thành',
-    DA_GIAO: 'Đã giao hàng',
+    DA_GIAO: 'Hoàn thành',
     DA_HUY: 'Đã hủy',
     HUY: 'Đã hủy',
-    DA_TIEP_NHAN: 'Đã tiếp nhận'
+    DA_TIEP_NHAN: 'Chưa duyệt'
   }
-  return map[status] || status || 'Đã tiếp nhận'
+  return map[status] || status || 'Chưa duyệt'
 }
 
 function formatStatusColor(status) {
   if (status === 'HOAN_THANH' || status === 'DA_GIAO') return '#27AE60'
+  if (status === 'DANG_GIAO' || status === 'DANG_GIAO_HANG') return '#2A7BE4'
+  if (status === 'DANG_XU_LY' || status === 'CHO_LAY_HANG') return '#0066CC'
+  if (status === 'CHO_XAC_NHAN' || status === 'DA_TIEP_NHAN') return '#D97706'
   if (status === 'DA_HUY' || status === 'HUY') return '#DB2C38'
-  return '#0066CC'
+  return '#656565'
 }
 
 export default function DonHangPage({ onNavigate }) {
@@ -33,6 +37,26 @@ export default function DonHangPage({ onNavigate }) {
   const [loading, setLoading] = useState(true)
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [activeTab, setActiveTab] = useState('online')
+  const [cancelling, setCancelling] = useState(false)
+
+  const handleCancelOrder = async () => {
+    if (!selectedOrder) return
+    const confirmed = window.confirm('Bạn có chắc chắn muốn hủy đơn hàng này không? Sau khi hủy, đơn hàng sẽ không thể khôi phục.')
+    if (!confirmed) return
+    setCancelling(true)
+    try {
+      const targetId = selectedOrder.maDonHang || selectedOrder.id
+      const res = await donHangApi.cancelOrder(targetId)
+      const updated = res?.data || { ...selectedOrder, trangThai: 'DA_HUY' }
+      setSelectedOrder(updated)
+      setOrders((prev) => prev.map((o) => ((o.maDonHang === targetId || o.id === targetId) ? { ...o, trangThai: 'DA_HUY' } : o)))
+      alert('Đã hủy đơn hàng thành công.')
+    } catch (err) {
+      alert(err?.response?.data?.message || err?.message || 'Không thể hủy đơn hàng, vui lòng thử lại.')
+    } finally {
+      setCancelling(false)
+    }
+  }
 
   useEffect(() => {
     let resolvedUser = currentUser
@@ -347,9 +371,9 @@ export default function DonHangPage({ onNavigate }) {
         </thead>
         <tbody>
           {orders.map((order) => {
-            const dateStr = order.ngayTao
-              ? new Date(order.ngayTao).toLocaleDateString('vi-VN')
-              : '03/11/2026'
+            const dateStr = (order.ngayLap || order.ngayTao)
+              ? new Date(order.ngayLap || order.ngayTao).toLocaleDateString('vi-VN')
+              : ''
             const itemCount = order.items?.length || order.chiTietDonHang?.length || 1
             const orderCode = order.maCode || order.maDonHang || `OW1-${order.id || '086255'}`
             const total = Number(order.thanhTien || order.tongTien || 0)
@@ -394,14 +418,18 @@ export default function DonHangPage({ onNavigate }) {
   const renderOrderDetail = () => {
     if (!selectedOrder) return null
 
-    const dateStr = selectedOrder.ngayTao
-      ? new Date(selectedOrder.ngayTao).toLocaleDateString('vi-VN')
-      : '03/11/2026'
+    const dateStr = (selectedOrder.ngayLap || selectedOrder.ngayTao)
+      ? new Date(selectedOrder.ngayLap || selectedOrder.ngayTao).toLocaleDateString('vi-VN')
+      : ''
     const items = selectedOrder.items || selectedOrder.chiTietDonHang || []
     const totalQty = items.reduce((sum, i) => sum + (i.soLuong || 1), 0)
     const subtotal = Number(selectedOrder.tongTienHang || selectedOrder.tongTien || 0)
     const finalTotal = Number(selectedOrder.thanhTien || selectedOrder.tongTien || 0)
-    const shippingFee = Number(selectedOrder.phiVanChuyen || 15000)
+    const shippingFee = Number(selectedOrder.phiVanChuyen != null ? selectedOrder.phiVanChuyen : 15000)
+    const rawDiscount = Number(selectedOrder.tienGiamGia || 0)
+    const diffDiscount = Math.max(0, subtotal + shippingFee - finalTotal)
+    const discountAmount = Math.min(rawDiscount > 0 ? rawDiscount : diffDiscount, subtotal)
+    const voucherCode = selectedOrder.maGiamGiaCode || ''
     const orderCode = selectedOrder.maCode || selectedOrder.maDonHang || `OW1-${selectedOrder.id || '086255'}`
     const fullAddress = selectedOrder.diaChiGiaoHang || [selectedOrder.diaChiCuThe, selectedOrder.phuongXa, selectedOrder.quanHuyen, selectedOrder.tinhThanh].filter(Boolean).join(', ')
 
@@ -432,6 +460,12 @@ export default function DonHangPage({ onNavigate }) {
                 <span>Số lượng</span>
                 <span>{totalQty || 1}</span>
               </div>
+              {discountAmount > 0 && (
+                <div className="owen-detail-card-row">
+                  <span>Giảm giá</span>
+                  <span>-{discountAmount.toLocaleString('vi-VN')} đ</span>
+                </div>
+              )}
               <div className="owen-detail-card-row">
                 <span>Tổng tiền</span>
                 <span>{finalTotal.toLocaleString('vi-VN')} đ</span>
@@ -466,11 +500,55 @@ export default function DonHangPage({ onNavigate }) {
 
             <div className="owen-detail-card">
               <h4 className="owen-detail-card-title">Phương thức thanh toán</h4>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '14px', fontWeight: 600 }}>
-                <span>💳</span>
-                <span>{selectedOrder.tenPhuongThucThanhToan || 'Thanh toán khi nhận hàng'}</span>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '14px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600 }}>
+                  <span style={{ display: 'inline-flex', alignItems: 'center' }}>
+                    <svg width="18" height="13" viewBox="0 0 18 13" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect width="18" height="13" rx="2" fill="#2980B9" />
+                      <rect y="3" width="18" height="2.5" fill="#FFFFFF" />
+                      <rect x="2.5" y="8" width="3.5" height="2" rx="0.5" fill="#FFFFFF" />
+                    </svg>
+                  </span>
+                  <span>{selectedOrder.tenPhuongThucThanhToan || 'Thanh toán khi nhận hàng (COD)'}</span>
+                </div>
+                <span style={{
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  padding: '2px 8px',
+                  borderRadius: '4px',
+                  color: selectedOrder.trangThaiThanhToan === 'DA_THANH_TOAN' ? '#108043' : '#D97706',
+                  backgroundColor: selectedOrder.trangThaiThanhToan === 'DA_THANH_TOAN' ? '#E3F1DF' : '#FEF3C7'
+                }}>
+                  {selectedOrder.trangThaiThanhToan === 'DA_THANH_TOAN' ? 'Đã thanh toán' : 'Chưa thanh toán'}
+                </span>
               </div>
             </div>
+
+            {(() => {
+              const isCancelable = selectedOrder.trangThai === 'CHO_XAC_NHAN' || selectedOrder.trangThai === 'DANG_XU_LY' || selectedOrder.trangThai === 'DA_TIEP_NHAN' || selectedOrder.trangThai === 'CHO_LAY_HANG'
+              const isCancelled = selectedOrder.trangThai === 'DA_HUY' || selectedOrder.trangThai === 'HUY'
+              const isDeliveringOrCompleted = selectedOrder.trangThai === 'DANG_GIAO' || selectedOrder.trangThai === 'DANG_GIAO_HANG' || selectedOrder.trangThai === 'HOAN_THANH' || selectedOrder.trangThai === 'DA_GIAO'
+
+              return (
+                <div className="owen-detail-cancel-box">
+                  <button
+                    type="button"
+                    className="owen-btn-cancel-order"
+                    disabled={!isCancelable || cancelling}
+                    onClick={handleCancelOrder}
+                  >
+                    {cancelling ? 'ĐANG HỦY ĐƠN...' : isCancelled ? 'ĐƠN HÀNG ĐÃ HỦY' : isDeliveringOrCompleted ? 'KHÔNG THỂ HỦY ĐƠN' : 'HỦY ĐƠN HÀNG'}
+                  </button>
+                  <p className="owen-cancel-note">
+                    {isCancelled
+                      ? 'Đơn hàng này đã bị hủy bỏ.'
+                      : isDeliveringOrCompleted
+                        ? 'Đơn hàng đang giao hoặc đã hoàn thành nên không thể hủy.'
+                        : 'Bạn chỉ có thể hủy đơn khi đơn hàng chưa giao cho đơn vị vận chuyển.'}
+                  </p>
+                </div>
+              )
+            })()}
           </div>
 
           <div className="owen-detail-products-col">
@@ -532,8 +610,14 @@ export default function DonHangPage({ onNavigate }) {
                 <span>Phí vận chuyển</span>
                 <span>{shippingFee.toLocaleString('vi-VN')} đ</span>
               </div>
+              {discountAmount > 0 && (
+                <div className="owen-detail-calc-row" style={{ color: '#DB2C38', fontWeight: 600 }}>
+                  <span>Giảm giá{voucherCode ? ` (${voucherCode})` : ''}</span>
+                  <span>-{discountAmount.toLocaleString('vi-VN')} đ</span>
+                </div>
+              )}
               <div className="owen-detail-calc-row total">
-                <span>Tổng tiền:</span>
+                <span>Tổng thanh toán:</span>
                 <span>{finalTotal.toLocaleString('vi-VN')} đ</span>
               </div>
             </div>

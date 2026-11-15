@@ -22,18 +22,44 @@ function ConfirmOrderModal({ type, order, onClose, onConfirm, isBusy = false }) 
 
   if (!type || !order) return null
   const approve = type === 'approve'
+  const ship = type === 'ship'
+  const complete = type === 'complete'
+
+  let title = `Xóa đơn hàng #${order.id}?`
+  let desc = 'Đơn hàng sẽ bị xóa khỏi danh sách. Thao tác này không thể hoàn tác.'
+  let confirmText = 'Xóa đơn'
+  let iconName = 'trash'
+  let modalClass = 'is-delete'
+
+  if (approve) {
+    title = `Duyệt đơn hàng #${order.id}?`
+    desc = 'Đơn hàng sẽ được chuyển sang trạng thái “Chờ vận chuyển”.'
+    confirmText = 'Duyệt đơn'
+    iconName = 'check'
+    modalClass = 'is-approve'
+  } else if (ship) {
+    title = `Chuyển giao hàng đơn #${order.id}?`
+    desc = 'Đơn hàng sẽ được chuyển sang trạng thái “Đang giao”.'
+    confirmText = 'Giao hàng'
+    iconName = 'truck'
+    modalClass = 'is-approve'
+  } else if (complete) {
+    title = `Xác nhận hoàn thành đơn #${order.id}?`
+    desc = 'Đơn hàng đã được giao thành công và hoàn tất.'
+    confirmText = 'Hoàn thành'
+    iconName = 'check'
+    modalClass = 'is-approve'
+  }
 
   return (
     <div className="admin-order-modal-backdrop" role="presentation" onMouseDown={onClose}>
-      <section className={`admin-order-modal${approve ? ' is-approve' : ' is-delete'}`} role="dialog" aria-modal="true" aria-labelledby="admin-order-modal-title" onMouseDown={(event) => event.stopPropagation()}>
-        <span className="admin-order-modal-icon"><OrderIcon name={approve ? 'check' : 'trash'} /></span>
-        <h2 id="admin-order-modal-title">{approve ? `Duyệt đơn hàng #${order.id}?` : `Xóa đơn hàng #${order.id}?`}</h2>
-        <p>{approve
-          ? 'Đơn hàng sẽ được chuyển sang trạng thái “Chờ vận chuyển”.'
-          : 'Đơn hàng sẽ bị xóa khỏi danh sách. Thao tác này không thể hoàn tác.'}</p>
+      <section className={`admin-order-modal ${modalClass}`} role="dialog" aria-modal="true" aria-labelledby="admin-order-modal-title" onMouseDown={(event) => event.stopPropagation()}>
+        <span className="admin-order-modal-icon"><OrderIcon name={iconName} /></span>
+        <h2 id="admin-order-modal-title">{title}</h2>
+        <p>{desc}</p>
         <div className="admin-order-modal-actions">
           <button type="button" className="admin-order-modal-cancel" onClick={onClose} disabled={isBusy}>Hủy</button>
-          <button type="button" className="admin-order-modal-confirm" onClick={onConfirm} disabled={isBusy}>{isBusy ? 'Đang lưu...' : approve ? 'Duyệt đơn' : 'Xóa đơn'}</button>
+          <button type="button" className="admin-order-modal-confirm" onClick={onConfirm} disabled={isBusy}>{isBusy ? 'Đang lưu...' : confirmText}</button>
         </div>
       </section>
     </div>

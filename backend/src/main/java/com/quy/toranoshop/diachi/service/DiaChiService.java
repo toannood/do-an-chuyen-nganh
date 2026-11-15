@@ -10,7 +10,6 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -33,13 +32,6 @@ public class DiaChiService {
             List<DiaChi> danhSachDiaChi = diaChiRepository.findByKhachHang_TaiKhoan_MaTaiKhoan(maTaiKhoan);
             for (DiaChi dc : danhSachDiaChi) {
                 themDiaChiVaoGoiY(dc, ketQua, daCo);
-            }
-        }
-
-        if (ketQua.isEmpty()) {
-            List<DonHang> tatCaDonHang = donHangRepository.findAll(Sort.by(Sort.Direction.DESC, "ngayLap"));
-            for (DonHang dh : tatCaDonHang) {
-                themDonHangVaoGoiY(dh, ketQua, daCo);
             }
         }
 

@@ -30,7 +30,11 @@ public enum ErrorCode {
     DON_HANG_NOT_FOUND(1022, "Không tìm thấy đơn hàng", HttpStatus.NOT_FOUND),
     PHUONG_THUC_THANH_TOAN_NOT_FOUND(1023, "Không tìm thấy phương thức thanh toán", HttpStatus.NOT_FOUND),
     PHUONG_THUC_VAN_CHUYEN_NOT_FOUND(1024, "Không tìm thấy phương thức vận chuyển", HttpStatus.NOT_FOUND),
-    GIAM_GIA_NOT_FOUND(1025, "Mã giảm giá không hợp lệ hoặc đã hết hạn", HttpStatus.NOT_FOUND);
+    GIAM_GIA_NOT_FOUND(1025, "Mã giảm giá không hợp lệ", HttpStatus.NOT_FOUND),
+    GIAM_GIA_HET_LUOT(1026, "Mã giảm giá đã hết lượt sử dụng", HttpStatus.BAD_REQUEST),
+    GIAM_GIA_CHUA_DU_DIEU_KIEN(1027, "Đơn hàng chưa đạt giá trị tối thiểu để áp dụng mã giảm giá này", HttpStatus.BAD_REQUEST),
+    GIAM_GIA_CHUA_DEN_NGAY(1028, "Mã giảm giá chưa thể sử dụng", HttpStatus.BAD_REQUEST),
+    GIAM_GIA_DA_HET_HAN(1029, "Mã giảm giá đã hết hạn sử dụng", HttpStatus.BAD_REQUEST);
 
     private final int code;
     private final String message;

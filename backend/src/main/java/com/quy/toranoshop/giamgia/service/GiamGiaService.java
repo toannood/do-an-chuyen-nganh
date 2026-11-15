@@ -22,33 +22,44 @@ public class GiamGiaService {
     }
 
     private GiamGiaResponse mapToResponse(GiamGia g) {
-        String code = "VOUCHER" + g.getMaGiamGia();
-        String ten = "Giảm giá đặc biệt";
-        BigDecimal minOrder = BigDecimal.valueOf(300000);
-
-        if (g.getMaGiamGia() == 1L) {
-            code = "TORANO50K";
-            ten = "Giảm 50.000đ cho đơn từ 400.000đ";
-            minOrder = BigDecimal.valueOf(400000);
-        } else if (g.getMaGiamGia() == 2L) {
-            code = "TORANO100K";
-            ten = "Giảm 100.000đ cho đơn từ 800.000đ";
-            minOrder = BigDecimal.valueOf(800000);
-        } else if (g.getMaGiamGia() == 3L) {
-            code = "GIAM10";
-            ten = "Giảm 10% cho đơn từ 1.000.000đ";
-            minOrder = BigDecimal.valueOf(1000000);
-        }
+        String code = (g.getMaCode() != null && !g.getMaCode().isBlank())
+                ? g.getMaCode().trim()
+                : "VOUCHER" + g.getMaGiamGia();
+        String ten = taoTenGiamGia(g);
+        BigDecimal minOrder = g.getDonHangToiThieu() != null ? g.getDonHangToiThieu() : tinhDonHangToiThieu(code);
 
         return GiamGiaResponse.builder()
                 .maGiamGia(g.getMaGiamGia())
                 .maCode(code)
                 .tenGiamGia(ten)
                 .giaTriGiam(g.getGiaTriGiam())
+                .soLuong(g.getSoLuong())
                 .donHangToiThieu(minOrder)
                 .ngayBatDau(g.getNgayBatDau())
                 .ngayKetThuc(g.getNgayKetThuc())
                 .loaiHinhGiamGia(g.getLoaiHinhGiamGia())
                 .build();
+    }
+
+    private String taoTenGiamGia(GiamGia g) {
+        if (g.getLoaiHinhGiamGia() == LoaiHinhGiamGia.PHAN_TRAM) {
+            long pt = g.getGiaTriGiam() != null ? g.getGiaTriGiam().longValue() : 0;
+            return "Giảm " + pt + "%";
+        }
+        long val = g.getGiaTriGiam() != null ? g.getGiaTriGiam().longValue() : 0;
+        return "Giảm " + String.format("%,d", val).replace(',', '.') + "đ";
+    }
+
+    private BigDecimal tinhDonHangToiThieu(String code) {
+        if ("TORANO50K".equalsIgnoreCase(code)) {
+            return BigDecimal.valueOf(400000);
+        }
+        if ("TORANO100K".equalsIgnoreCase(code)) {
+            return BigDecimal.valueOf(800000);
+        }
+        if ("GIAM10".equalsIgnoreCase(code)) {
+            return BigDecimal.valueOf(1000000);
+        }
+        return BigDecimal.valueOf(300000);
     }
 }

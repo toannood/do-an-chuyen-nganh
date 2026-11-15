@@ -4,7 +4,7 @@ import { OrderIcon } from './IconSprite'
 const MONEY = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 })
 const DATE = new Intl.DateTimeFormat('vi-VN')
 
-function OrderDetail({ order, onBack, onApprove, onDelete }) {
+function OrderDetail({ order, onBack, onApprove, onShip, onComplete, onDelete }) {
   if (!order) return null
   const currentStep = ORDER_STATUSES.indexOf(order.status)
   const subtotal = order.items.reduce((sum, item) => sum + item.qty * item.price, 0)
@@ -25,23 +25,46 @@ function OrderDetail({ order, onBack, onApprove, onDelete }) {
                 <button type="button" className="admin-order-detail-approve" onClick={() => onApprove(order.id)}><OrderIcon name="check" />Duyệt đơn</button>
                 <button type="button" className="admin-order-detail-delete" onClick={() => onDelete(order.id)}><OrderIcon name="trash" />Xóa đơn</button>
               </>
+            ) : order.status === ORDER_STATUSES[1] ? (
+              <button type="button" className="admin-order-detail-approve" onClick={() => onShip(order.id)}><OrderIcon name="truck" />Chuyển giao hàng</button>
+            ) : order.status === ORDER_STATUSES[2] ? (
+              <button type="button" className="admin-order-detail-approve" onClick={() => onComplete(order.id)}><OrderIcon name="check" />Xác nhận hoàn thành</button>
             ) : null}
           </div>
         </div>
       </div>
 
-      <div className="admin-order-progress-card" aria-label="Tiến trình đơn hàng">
-        {ORDER_STATUSES.map((status, index) => {
-          const state = index < currentStep ? 'is-done' : index === currentStep ? 'is-current' : ''
-          const iconName = index < currentStep ? 'check' : ORDER_STATUS_META[status].icon
-          return (
-            <div className={`admin-order-progress-step ${state}`} key={status}>
-              <span><OrderIcon name={iconName} /></span>
-              <strong>{status}</strong>
-            </div>
-          )
-        })}
-      </div>
+      {order.status === 'Đã hủy' ? (
+        <div style={{
+          background: '#FFF5F5',
+          border: '1px solid #DB2C38',
+          borderRadius: '8px',
+          padding: '16px 20px',
+          color: '#DB2C38',
+          fontWeight: 600,
+          fontSize: '14px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          marginBottom: '20px'
+        }}>
+          <OrderIcon name="trash" />
+          <span>Đơn hàng này đã bị khách hàng hủy bỏ. Quản trị viên không thể duyệt hay thao tác đơn hàng này.</span>
+        </div>
+      ) : (
+        <div className="admin-order-progress-card" aria-label="Tiến trình đơn hàng">
+          {ORDER_STATUSES.map((status, index) => {
+            const state = index < currentStep ? 'is-done' : index === currentStep ? 'is-current' : ''
+            const iconName = index < currentStep ? 'check' : ORDER_STATUS_META[status].icon
+            return (
+              <div className={`admin-order-progress-step ${state}`} key={status}>
+                <span><OrderIcon name={iconName} /></span>
+                <strong>{status}</strong>
+              </div>
+            )
+          })}
+        </div>
+      )}
 
       <div className="admin-order-detail-columns">
         <section className="admin-order-info-card">

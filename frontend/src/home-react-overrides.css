@@ -250,3 +250,18 @@
   .chat{bottom:136px}
   .toast{bottom:74px}
 }
+
+.nav > li:hover > span,
+.nav > li:hover > a {
+  color: #e53935;
+}
+
+.mega li {
+  cursor: pointer;
+}
+
+.mega li:hover span {
+  color: #e53935;
+}
+
+

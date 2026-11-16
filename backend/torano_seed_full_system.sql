@@ -1,11 +1,251 @@
+-- ==================================================================
+-- TORANO SHOP - TOÀN BỘ DỮ LIỆU THẬT HỆ THỐNG (FULL PRODUCTION DATA)
+-- Bao gồm: Tự động tạo Database, Tạo đủ 19 Bảng & Nạp toàn bộ dữ liệu
+-- (Danh mục, Màu, Size, Sản phẩm, Ảnh Cloudinary, Biến thể, Tài khoản,
+-- Nhân viên, Khách hàng, Địa chỉ, Thanh toán, Vận chuyển, Voucher,
+-- Khuyến mãi, Giỏ hàng, Đơn hàng & Chi tiết đơn hàng)
+-- Có thể Import trực tiếp qua MySQL Workbench, phpMyAdmin, DBeaver, CLI
+-- ==================================================================
+
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
+
+CREATE DATABASE IF NOT EXISTS `torano_shop`
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE `torano_shop`;
+
+-- 0. TỰ ĐỘNG KHỞI TẠO CẤU TRÚC 19 BẢNG (NẾU CHƯA CHẠY SPRING BOOT)
+CREATE TABLE IF NOT EXISTS `danhmuc` (
+  `ma_danh_muc` bigint NOT NULL AUTO_INCREMENT,
+  `ten_danh_muc` varchar(255) NOT NULL,
+  PRIMARY KEY (`ma_danh_muc`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `mau` (
+  `ma_mau` bigint NOT NULL AUTO_INCREMENT,
+  `ten_mau` varchar(255) NOT NULL,
+  PRIMARY KEY (`ma_mau`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `kichthuoc` (
+  `ma_kich_thuoc` bigint NOT NULL AUTO_INCREMENT,
+  `ten_kich_thuoc` varchar(255) NOT NULL,
+  PRIMARY KEY (`ma_kich_thuoc`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `sanpham` (
+  `ma_san_pham` bigint NOT NULL AUTO_INCREMENT,
+  `mo_ta` longtext,
+  `ten_san_pham` varchar(255) NOT NULL,
+  `thuong_hieu` varchar(255) DEFAULT NULL,
+  `tinh_trang` enum('DANG_BAN','NGUNG_KINH_DOANH') DEFAULT NULL,
+  `ma_danh_muc` bigint NOT NULL,
+  PRIMARY KEY (`ma_san_pham`),
+  KEY `FK_sanpham_danhmuc` (`ma_danh_muc`),
+  CONSTRAINT `FK_sanpham_danhmuc` FOREIGN KEY (`ma_danh_muc`) REFERENCES `danhmuc` (`ma_danh_muc`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `hinhanh` (
+  `ma_anh` bigint NOT NULL AUTO_INCREMENT,
+  `duong_dan` varchar(500) NOT NULL,
+  `ten_anh` varchar(255) DEFAULT NULL,
+  `ma_san_pham` bigint NOT NULL,
+  PRIMARY KEY (`ma_anh`),
+  KEY `FK_hinhanh_sanpham` (`ma_san_pham`),
+  CONSTRAINT `FK_hinhanh_sanpham` FOREIGN KEY (`ma_san_pham`) REFERENCES `sanpham` (`ma_san_pham`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `chitietsanpham` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `don_gia` decimal(38,2) DEFAULT NULL,
+  `so_luong_ton` int DEFAULT NULL,
+  `tinh_trang` enum('DANG_BAN','NGUNG_KINH_DOANH') DEFAULT NULL,
+  `ma_kich_thuoc` bigint NOT NULL,
+  `ma_mau` bigint NOT NULL,
+  `ma_san_pham` bigint NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FK_ctsp_kichthuoc` (`ma_kich_thuoc`),
+  KEY `FK_ctsp_mau` (`ma_mau`),
+  KEY `FK_ctsp_sanpham` (`ma_san_pham`),
+  CONSTRAINT `FK_ctsp_kichthuoc` FOREIGN KEY (`ma_kich_thuoc`) REFERENCES `kichthuoc` (`ma_kich_thuoc`),
+  CONSTRAINT `FK_ctsp_mau` FOREIGN KEY (`ma_mau`) REFERENCES `mau` (`ma_mau`),
+  CONSTRAINT `FK_ctsp_sanpham` FOREIGN KEY (`ma_san_pham`) REFERENCES `sanpham` (`ma_san_pham`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `taikhoan` (
+  `ma_tai_khoan` bigint NOT NULL AUTO_INCREMENT,
+  `email` varchar(255) DEFAULT NULL,
+  `loai_tai_khoan` enum('NGUOI_DUNG','NHAN_VIEN','QUAN_TRI') DEFAULT NULL,
+  `mat_khau` varchar(255) NOT NULL,
+  PRIMARY KEY (`ma_tai_khoan`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `nhanvien` (
+  `ma_nhan_vien` bigint NOT NULL AUTO_INCREMENT,
+  `luong` decimal(38,2) DEFAULT NULL,
+  `ten_nhan_vien` varchar(100) DEFAULT NULL,
+  `ma_quan_ly` bigint DEFAULT NULL,
+  `ma_tai_khoan` bigint DEFAULT NULL,
+  PRIMARY KEY (`ma_nhan_vien`),
+  KEY `FK_nhanvien_quanly` (`ma_quan_ly`),
+  KEY `FK_nhanvien_taikhoan` (`ma_tai_khoan`),
+  CONSTRAINT `FK_nhanvien_quanly` FOREIGN KEY (`ma_quan_ly`) REFERENCES `nhanvien` (`ma_nhan_vien`),
+  CONSTRAINT `FK_nhanvien_taikhoan` FOREIGN KEY (`ma_tai_khoan`) REFERENCES `taikhoan` (`ma_tai_khoan`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `khachhang` (
+  `ma_khach_hang` bigint NOT NULL AUTO_INCREMENT,
+  `email` varchar(255) DEFAULT NULL,
+  `ngay_sinh` date DEFAULT NULL,
+  `so_dien_thoai` varchar(255) DEFAULT NULL,
+  `ten_khach_hang` varchar(255) DEFAULT NULL,
+  `ma_tai_khoan` bigint DEFAULT NULL,
+  PRIMARY KEY (`ma_khach_hang`),
+  KEY `FK_khachhang_taikhoan` (`ma_tai_khoan`),
+  CONSTRAINT `FK_khachhang_taikhoan` FOREIGN KEY (`ma_tai_khoan`) REFERENCES `taikhoan` (`ma_tai_khoan`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `diachi` (
+  `ma_dia_chi` bigint NOT NULL AUTO_INCREMENT,
+  `dia_chi_cu_the` varchar(500) NOT NULL,
+  `ma_khach_hang` bigint NOT NULL,
+  PRIMARY KEY (`ma_dia_chi`),
+  KEY `FK_diachi_khachhang` (`ma_khach_hang`),
+  CONSTRAINT `FK_diachi_khachhang` FOREIGN KEY (`ma_khach_hang`) REFERENCES `khachhang` (`ma_khach_hang`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `phuongthucthanhtoan` (
+  `ma_phuong_thuc_thanh_toan` bigint NOT NULL AUTO_INCREMENT,
+  `ten_phuong_thuc_thanh_toan` varchar(255) NOT NULL,
+  PRIMARY KEY (`ma_phuong_thuc_thanh_toan`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `phuongthucvanchuyen` (
+  `ma_phuong_thuc_van_chuyen` bigint NOT NULL AUTO_INCREMENT,
+  `phi_van_chuyen` decimal(38,2) NOT NULL,
+  `ten_phuong_thuc_van_chuyen` varchar(255) NOT NULL,
+  PRIMARY KEY (`ma_phuong_thuc_van_chuyen`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `giamgia` (
+  `ma_giam_gia` bigint NOT NULL AUTO_INCREMENT,
+  `ma_code` varchar(50) DEFAULT NULL,
+  `gia_tri_giam` decimal(38,2) DEFAULT NULL,
+  `loai_hinh_giam_gia` enum('GIA_TRI','PHAN_TRAM') DEFAULT NULL,
+  `so_luong` int DEFAULT 100,
+  `don_hang_toi_thieu` decimal(38,2) DEFAULT 0.00,
+  `ngay_bat_dau` datetime(6) DEFAULT NULL,
+  `ngay_ket_thuc` datetime(6) DEFAULT NULL,
+  PRIMARY KEY (`ma_giam_gia`),
+  UNIQUE KEY `UK_giamgia_macode` (`ma_code`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `khuyenmai` (
+  `ma_khuyen_mai` bigint NOT NULL AUTO_INCREMENT,
+  `ngay_bat_dau` datetime(6) DEFAULT NULL,
+  `ngay_ket_thuc` datetime(6) DEFAULT NULL,
+  `ten_khuyen_mai` varchar(255) DEFAULT NULL,
+  PRIMARY KEY (`ma_khuyen_mai`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `chitietkhuyenmai` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `sale` decimal(38,2) DEFAULT NULL,
+  `ma_khuyen_mai` bigint NOT NULL,
+  `ma_san_pham` bigint NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FK_ctkm_khuyenmai` (`ma_khuyen_mai`),
+  KEY `FK_ctkm_sanpham` (`ma_san_pham`),
+  CONSTRAINT `FK_ctkm_khuyenmai` FOREIGN KEY (`ma_khuyen_mai`) REFERENCES `khuyenmai` (`ma_khuyen_mai`),
+  CONSTRAINT `FK_ctkm_sanpham` FOREIGN KEY (`ma_san_pham`) REFERENCES `sanpham` (`ma_san_pham`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `giohang` (
+  `ma_gio_hang` bigint NOT NULL AUTO_INCREMENT,
+  `tong_tien` decimal(38,2) NOT NULL,
+  `ma_khach_hang` bigint NOT NULL,
+  PRIMARY KEY (`ma_gio_hang`),
+  KEY `FK_giohang_khachhang` (`ma_khach_hang`),
+  CONSTRAINT `FK_giohang_khachhang` FOREIGN KEY (`ma_khach_hang`) REFERENCES `khachhang` (`ma_khach_hang`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `chitietgiohang` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `so_luong_mua` int NOT NULL,
+  `chi_tiet_san_pham_id` bigint NOT NULL,
+  `ma_gio_hang` bigint NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FK_ctgh_ctsp` (`chi_tiet_san_pham_id`),
+  KEY `FK_ctgh_giohang` (`ma_gio_hang`),
+  CONSTRAINT `FK_ctgh_ctsp` FOREIGN KEY (`chi_tiet_san_pham_id`) REFERENCES `chitietsanpham` (`id`),
+  CONSTRAINT `FK_ctgh_giohang` FOREIGN KEY (`ma_gio_hang`) REFERENCES `giohang` (`ma_gio_hang`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `donhang` (
+  `ma_don_hang` bigint NOT NULL AUTO_INCREMENT,
+  `ghi_chu` varchar(255) DEFAULT NULL,
+  `ngay_lap` datetime(6) NOT NULL,
+  `thanh_tien` decimal(38,2) NOT NULL,
+  `trang_thai` enum('CHO_XAC_NHAN','DANG_GIAO','DANG_XU_LY','DA_HUY','HOAN_THANH') DEFAULT NULL,
+  `trang_thai_thanh_toan` enum('CHUA_THANH_TOAN','DA_THANH_TOAN','HOAN_TIEN') DEFAULT NULL,
+  `ma_dia_chi` bigint NOT NULL,
+  `ma_giam_gia` bigint DEFAULT NULL,
+  `ma_khach_hang` bigint NOT NULL,
+  `ma_nhan_vien` bigint DEFAULT NULL,
+  `ma_phuong_thuc_thanh_toan` bigint NOT NULL,
+  `ma_phuong_thuc_van_chuyen` bigint NOT NULL,
+  PRIMARY KEY (`ma_don_hang`),
+  KEY `FK_donhang_diachi` (`ma_dia_chi`),
+  KEY `FK_donhang_giamgia` (`ma_giam_gia`),
+  KEY `FK_donhang_khachhang` (`ma_khach_hang`),
+  KEY `FK_donhang_nhanvien` (`ma_nhan_vien`),
+  KEY `FK_donhang_pttt` (`ma_phuong_thuc_thanh_toan`),
+  KEY `FK_donhang_ptvc` (`ma_phuong_thuc_van_chuyen`),
+  CONSTRAINT `FK_donhang_diachi` FOREIGN KEY (`ma_dia_chi`) REFERENCES `diachi` (`ma_dia_chi`),
+  CONSTRAINT `FK_donhang_giamgia` FOREIGN KEY (`ma_giam_gia`) REFERENCES `giamgia` (`ma_giam_gia`),
+  CONSTRAINT `FK_donhang_khachhang` FOREIGN KEY (`ma_khach_hang`) REFERENCES `khachhang` (`ma_khach_hang`),
+  CONSTRAINT `FK_donhang_nhanvien` FOREIGN KEY (`ma_nhan_vien`) REFERENCES `nhanvien` (`ma_nhan_vien`),
+  CONSTRAINT `FK_donhang_pttt` FOREIGN KEY (`ma_phuong_thuc_thanh_toan`) REFERENCES `phuongthucthanhtoan` (`ma_phuong_thuc_thanh_toan`),
+  CONSTRAINT `FK_donhang_ptvc` FOREIGN KEY (`ma_phuong_thuc_van_chuyen`) REFERENCES `phuongthucvanchuyen` (`ma_phuong_thuc_van_chuyen`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `chitietdonhang` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `gia_ban` decimal(38,2) NOT NULL,
+  `so_luong` int NOT NULL,
+  `chi_tiet_san_pham_id` bigint NOT NULL,
+  `ma_don_hang` bigint NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FK_ctdh_ctsp` (`chi_tiet_san_pham_id`),
+  KEY `FK_ctdh_donhang` (`ma_don_hang`),
+  CONSTRAINT `FK_ctdh_ctsp` FOREIGN KEY (`chi_tiet_san_pham_id`) REFERENCES `chitietsanpham` (`id`),
+  CONSTRAINT `FK_ctdh_donhang` FOREIGN KEY (`ma_don_hang`) REFERENCES `donhang` (`ma_don_hang`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 1. DỌN SẠCH CÁC BẢNG THEO THỨ TỰ RÀNG BUỘC
+TRUNCATE TABLE `chitietdonhang`;
+TRUNCATE TABLE `donhang`;
+TRUNCATE TABLE `chitietgiohang`;
+TRUNCATE TABLE `giohang`;
+TRUNCATE TABLE `chitietkhuyenmai`;
+TRUNCATE TABLE `khuyenmai`;
+TRUNCATE TABLE `giamgia`;
+TRUNCATE TABLE `diachi`;
+TRUNCATE TABLE `khachhang`;
+TRUNCATE TABLE `nhanvien`;
+TRUNCATE TABLE `phuongthucthanhtoan`;
+TRUNCATE TABLE `phuongthucvanchuyen`;
+TRUNCATE TABLE `taikhoan`;
 TRUNCATE TABLE `chitietsanpham`;
 TRUNCATE TABLE `hinhanh`;
 TRUNCATE TABLE `sanpham`;
 TRUNCATE TABLE `danhmuc`;
 TRUNCATE TABLE `mau`;
 TRUNCATE TABLE `kichthuoc`;
+
+-- 2. KHỐI DANH MỤC, THUỘC TÍNH, SẢN PHẨM & BIẾN THỂ (CLOUDINARY SEED)
 
 INSERT INTO `danhmuc` (`ma_danh_muc`, `ten_danh_muc`) VALUES (1, 'Áo Polo');
 INSERT INTO `danhmuc` (`ma_danh_muc`, `ten_danh_muc`) VALUES (2, 'Áo Sơ Mi');
@@ -1072,5 +1312,152 @@ INSERT INTO `chitietsanpham` (`id`, `don_gia`, `so_luong_ton`, `tinh_trang`, `ma
 INSERT INTO `chitietsanpham` (`id`, `don_gia`, `so_luong_ton`, `tinh_trang`, `ma_kich_thuoc`, `ma_mau`, `ma_san_pham`) VALUES (426, 449000, 7, 'DANG_BAN', 8, 27, 30);
 INSERT INTO `chitietsanpham` (`id`, `don_gia`, `so_luong_ton`, `tinh_trang`, `ma_kich_thuoc`, `ma_mau`, `ma_san_pham`) VALUES (427, 449000, 16, 'DANG_BAN', 9, 27, 30);
 INSERT INTO `chitietsanpham` (`id`, `don_gia`, `so_luong_ton`, `tinh_trang`, `ma_kich_thuoc`, `ma_mau`, `ma_san_pham`) VALUES (428, 449000, 11, 'DANG_BAN', 10, 27, 30);
+
+
+-- 3. KHỐI TÀI KHOẢN NGƯỜI DÙNG (MẬT KHẨU MẶC ĐỊNH CHO TẤT CẢ: 123456)
+INSERT INTO `taikhoan` (`ma_tai_khoan`, `email`, `mat_khau`, `loai_tai_khoan`) VALUES (1, 'admin@torano.vn', '$2a$10$EblZqNptyYvcLm/VwDCVAuBjzZOI7khzdyGPBr08PpIi0na624b8.', 'QUAN_TRI');
+INSERT INTO `taikhoan` (`ma_tai_khoan`, `email`, `mat_khau`, `loai_tai_khoan`) VALUES (2, 'canhquy2005@gmail.com', '$2a$10$/TdahU6rlA548zoEK6VoIevTd7CQAjcg8lqXyjUIdEpy4JzrneCnO', 'QUAN_TRI');
+INSERT INTO `taikhoan` (`ma_tai_khoan`, `email`, `mat_khau`, `loai_tai_khoan`) VALUES (3, 'nv.nam@torano.vn', '$2a$10$EblZqNptyYvcLm/VwDCVAuBjzZOI7khzdyGPBr08PpIi0na624b8.', 'NHAN_VIEN');
+INSERT INTO `taikhoan` (`ma_tai_khoan`, `email`, `mat_khau`, `loai_tai_khoan`) VALUES (4, 'nv.linh@torano.vn', '$2a$10$EblZqNptyYvcLm/VwDCVAuBjzZOI7khzdyGPBr08PpIi0na624b8.', 'NHAN_VIEN');
+INSERT INTO `taikhoan` (`ma_tai_khoan`, `email`, `mat_khau`, `loai_tai_khoan`) VALUES (5, 'hoangnam.hn@gmail.com', '$2a$10$EblZqNptyYvcLm/VwDCVAuBjzZOI7khzdyGPBr08PpIi0na624b8.', 'NGUOI_DUNG');
+INSERT INTO `taikhoan` (`ma_tai_khoan`, `email`, `mat_khau`, `loai_tai_khoan`) VALUES (6, 'minhduc.le@gmail.com', '$2a$10$EblZqNptyYvcLm/VwDCVAuBjzZOI7khzdyGPBr08PpIi0na624b8.', 'NGUOI_DUNG');
+INSERT INTO `taikhoan` (`ma_tai_khoan`, `email`, `mat_khau`, `loai_tai_khoan`) VALUES (7, 'quocanh.tran@gmail.com', '$2a$10$EblZqNptyYvcLm/VwDCVAuBjzZOI7khzdyGPBr08PpIi0na624b8.', 'NGUOI_DUNG');
+INSERT INTO `taikhoan` (`ma_tai_khoan`, `email`, `mat_khau`, `loai_tai_khoan`) VALUES (8, 'thanhhang.pham@gmail.com', '$2a$10$EblZqNptyYvcLm/VwDCVAuBjzZOI7khzdyGPBr08PpIi0na624b8.', 'NGUOI_DUNG');
+INSERT INTO `taikhoan` (`ma_tai_khoan`, `email`, `mat_khau`, `loai_tai_khoan`) VALUES (9, 'ducthang.nguyen@gmail.com', '$2a$10$EblZqNptyYvcLm/VwDCVAuBjzZOI7khzdyGPBr08PpIi0na624b8.', 'NGUOI_DUNG');
+INSERT INTO `taikhoan` (`ma_tai_khoan`, `email`, `mat_khau`, `loai_tai_khoan`) VALUES (10, 'vietanh.do@gmail.com', '$2a$10$EblZqNptyYvcLm/VwDCVAuBjzZOI7khzdyGPBr08PpIi0na624b8.', 'NGUOI_DUNG');
+
+-- 4. KHỐI NHÂN VIÊN HỆ THỐNG
+INSERT INTO `nhanvien` (`ma_nhan_vien`, `ten_nhan_vien`, `luong`, `ma_quan_ly`, `ma_tai_khoan`) VALUES (1, 'Trần Hoàng Nam', 12000000.0, NULL, 3);
+INSERT INTO `nhanvien` (`ma_nhan_vien`, `ten_nhan_vien`, `luong`, `ma_quan_ly`, `ma_tai_khoan`) VALUES (2, 'Nguyễn Mỹ Linh', 9500000.0, 1, 4);
+
+-- 5. KHỐI KHÁCH HÀNG THÂN THIẾT
+INSERT INTO `khachhang` (`ma_khach_hang`, `ten_khach_hang`, `email`, `so_dien_thoai`, `ngay_sinh`, `ma_tai_khoan`) VALUES (1, 'Nguyễn Hoàng Nam', 'hoangnam.hn@gmail.com', '0987654321', '1995-04-12', 5);
+INSERT INTO `khachhang` (`ma_khach_hang`, `ten_khach_hang`, `email`, `so_dien_thoai`, `ngay_sinh`, `ma_tai_khoan`) VALUES (2, 'Lê Minh Đức', 'minhduc.le@gmail.com', '0912345678', '1998-08-20', 6);
+INSERT INTO `khachhang` (`ma_khach_hang`, `ten_khach_hang`, `email`, `so_dien_thoai`, `ngay_sinh`, `ma_tai_khoan`) VALUES (3, 'Trần Quốc Anh', 'quocanh.tran@gmail.com', '0905123987', '2001-11-05', 7);
+INSERT INTO `khachhang` (`ma_khach_hang`, `ten_khach_hang`, `email`, `so_dien_thoai`, `ngay_sinh`, `ma_tai_khoan`) VALUES (4, 'Phạm Thanh Hằng', 'thanhhang.pham@gmail.com', '0934567890', '1997-02-18', 8);
+INSERT INTO `khachhang` (`ma_khach_hang`, `ten_khach_hang`, `email`, `so_dien_thoai`, `ngay_sinh`, `ma_tai_khoan`) VALUES (5, 'Nguyễn Đức Thắng', 'ducthang.nguyen@gmail.com', '0978112233', '2002-09-30', 9);
+INSERT INTO `khachhang` (`ma_khach_hang`, `ten_khach_hang`, `email`, `so_dien_thoai`, `ngay_sinh`, `ma_tai_khoan`) VALUES (6, 'Đỗ Việt Anh', 'vietanh.do@gmail.com', '0966445566', '1999-06-15', 10);
+
+-- 6. SỔ ĐỊA CHỈ NHẬN HÀNG THỰC TẾ VIỆT NAM
+INSERT INTO `diachi` (`ma_dia_chi`, `dia_chi_cu_the`, `ma_khach_hang`) VALUES (1, 'Số 18 Phố Tràng Tiền, Phường Tràng Tiền, Quận Hoàn Kiếm, Hà Nội', 1);
+INSERT INTO `diachi` (`ma_dia_chi`, `dia_chi_cu_the`, `ma_khach_hang`) VALUES (2, 'Tòa Charmvit Tower, 117 Trần Duy Hưng, Phường Trung Hòa, Quận Cầu Giấy, Hà Nội', 1);
+INSERT INTO `diachi` (`ma_dia_chi`, `dia_chi_cu_the`, `ma_khach_hang`) VALUES (3, 'Số 45 Lê Duẩn, Phường Bến Nghé, Quận 1, TP. Hồ Chí Minh', 2);
+INSERT INTO `diachi` (`ma_dia_chi`, `dia_chi_cu_the`, `ma_khach_hang`) VALUES (4, 'Chung cư Landmark 81, 720A Điện Biên Phủ, Phường 22, Quận Bình Thạnh, TP. Hồ Chí Minh', 2);
+INSERT INTO `diachi` (`ma_dia_chi`, `dia_chi_cu_the`, `ma_khach_hang`) VALUES (5, 'Số 120 Nguyễn Văn Linh, Phường Nam Dương, Quận Hải Châu, Đà Nẵng', 3);
+INSERT INTO `diachi` (`ma_dia_chi`, `dia_chi_cu_the`, `ma_khach_hang`) VALUES (6, 'Số 88 Cầu Giấy, Phường Quan Hoa, Quận Cầu Giấy, Hà Nội', 4);
+INSERT INTO `diachi` (`ma_dia_chi`, `dia_chi_cu_the`, `ma_khach_hang`) VALUES (7, 'Số 250 Nguyễn Thị Minh Khai, Phường 6, Quận 3, TP. Hồ Chí Minh', 5);
+INSERT INTO `diachi` (`ma_dia_chi`, `dia_chi_cu_the`, `ma_khach_hang`) VALUES (8, 'Số 68 Bạch Đằng, Phường Thạch Thang, Quận Hải Châu, Đà Nẵng', 6);
+
+-- 7. PHƯƠNG THỨC THANH TOÁN & VẬN CHUYỂN
+INSERT INTO `phuongthucthanhtoan` (`ma_phuong_thuc_thanh_toan`, `ten_phuong_thuc_thanh_toan`) VALUES (1, 'Thanh toán khi nhận hàng (COD)');
+INSERT INTO `phuongthucthanhtoan` (`ma_phuong_thuc_thanh_toan`, `ten_phuong_thuc_thanh_toan`) VALUES (2, 'Chuyển khoản Ngân hàng (VietQR)');
+INSERT INTO `phuongthucthanhtoan` (`ma_phuong_thuc_thanh_toan`, `ten_phuong_thuc_thanh_toan`) VALUES (3, 'Ví điện tử VNPAY');
+INSERT INTO `phuongthucthanhtoan` (`ma_phuong_thuc_thanh_toan`, `ten_phuong_thuc_thanh_toan`) VALUES (4, 'Thẻ Quốc Tế (Visa / Mastercard)');
+
+INSERT INTO `phuongthucvanchuyen` (`ma_phuong_thuc_van_chuyen`, `ten_phuong_thuc_van_chuyen`, `phi_van_chuyen`) VALUES (1, 'Giao hàng tiêu chuẩn (2-4 ngày)', 30000.0);
+INSERT INTO `phuongthucvanchuyen` (`ma_phuong_thuc_van_chuyen`, `ten_phuong_thuc_van_chuyen`, `phi_van_chuyen`) VALUES (2, 'Giao hàng hỏa tốc nội thành (2-4 giờ)', 50000.0);
+INSERT INTO `phuongthucvanchuyen` (`ma_phuong_thuc_van_chuyen`, `ten_phuong_thuc_van_chuyen`, `phi_van_chuyen`) VALUES (3, 'Giao hàng tiết kiệm ViettelPost (3-5 ngày)', 25000.0);
+
+-- 8. MÃ GIẢM GIÁ (VOUCHER) & CHƯƠNG TRÌNH KHUYẾN MÃI
+-- 8. MÃ GIẢM GIÁ (VOUCHER THEO QUY TẮC: ma_giam_gia là số 1->n; ma_code là mã giảm giá)
+INSERT INTO `giamgia` (`ma_giam_gia`, `ma_code`, `gia_tri_giam`, `loai_hinh_giam_gia`, `so_luong`, `don_hang_toi_thieu`, `ngay_bat_dau`, `ngay_ket_thuc`) VALUES (1, 'GIAM10', 10.0, 'PHAN_TRAM', 50, 1000000.0, '2026-01-01 00:00:00', '2026-12-31 23:59:59');
+INSERT INTO `giamgia` (`ma_giam_gia`, `ma_code`, `gia_tri_giam`, `loai_hinh_giam_gia`, `so_luong`, `don_hang_toi_thieu`, `ngay_bat_dau`, `ngay_ket_thuc`) VALUES (2, 'TORANO50K', 50000.0, 'GIA_TRI', 100, 400000.0, '2026-01-01 00:00:00', '2026-12-31 23:59:59');
+INSERT INTO `giamgia` (`ma_giam_gia`, `ma_code`, `gia_tri_giam`, `loai_hinh_giam_gia`, `so_luong`, `don_hang_toi_thieu`, `ngay_bat_dau`, `ngay_ket_thuc`) VALUES (3, 'TORANO30K', 30000.0, 'GIA_TRI', 100, 300000.0, '2026-01-01 00:00:00', '2026-12-31 23:59:59');
+INSERT INTO `giamgia` (`ma_giam_gia`, `ma_code`, `gia_tri_giam`, `loai_hinh_giam_gia`, `so_luong`, `don_hang_toi_thieu`, `ngay_bat_dau`, `ngay_ket_thuc`) VALUES (4, 'TORANO100K', 100000.0, 'GIA_TRI', 30, 800000.0, '2026-01-01 00:00:00', '2026-12-31 23:59:59');
+INSERT INTO `giamgia` (`ma_giam_gia`, `ma_code`, `gia_tri_giam`, `loai_hinh_giam_gia`, `so_luong`, `don_hang_toi_thieu`, `ngay_bat_dau`, `ngay_ket_thuc`) VALUES (5, 'TORANO20K', 20000.0, 'GIA_TRI', 100, 300000.0, '2026-01-01 00:00:00', '2026-12-31 23:59:59');
+INSERT INTO `giamgia` (`ma_giam_gia`, `ma_code`, `gia_tri_giam`, `loai_hinh_giam_gia`, `so_luong`, `don_hang_toi_thieu`, `ngay_bat_dau`, `ngay_ket_thuc`) VALUES (6, 'TORANO30PT', 30.0, 'PHAN_TRAM', 20, 500000.0, '2026-01-01 00:00:00', '2026-12-31 23:59:59');
+INSERT INTO `giamgia` (`ma_giam_gia`, `ma_code`, `gia_tri_giam`, `loai_hinh_giam_gia`, `so_luong`, `don_hang_toi_thieu`, `ngay_bat_dau`, `ngay_ket_thuc`) VALUES (7, 'TORANOGIAMGIA50', 50.0, 'PHAN_TRAM', 1, 600000.0, '2026-01-01 00:00:00', '2026-12-31 23:59:59');
+INSERT INTO `giamgia` (`ma_giam_gia`, `ma_code`, `gia_tri_giam`, `loai_hinh_giam_gia`, `so_luong`, `don_hang_toi_thieu`, `ngay_bat_dau`, `ngay_ket_thuc`) VALUES (8, 'TORANO2027', 20000.0, 'GIA_TRI', 100, 200000.0, '2027-01-01 00:00:00', '2027-12-31 23:59:59');
+INSERT INTO `giamgia` (`ma_giam_gia`, `ma_code`, `gia_tri_giam`, `loai_hinh_giam_gia`, `so_luong`, `don_hang_toi_thieu`, `ngay_bat_dau`, `ngay_ket_thuc`) VALUES (9, 'TORANOHETHAN', 20000.0, 'GIA_TRI', 100, 200000.0, '2026-01-01 00:00:00', '2026-10-31 23:59:59');
+
+INSERT INTO `khuyenmai` (`ma_khuyen_mai`, `ten_khuyen_mai`, `ngay_bat_dau`, `ngay_ket_thuc`) VALUES (1, 'SIÊU SALE MÙA HÈ - GIẢM 20% TOÀN BỘ POLO & SƠ MI', '2026-05-01 00:00:00', '2026-12-31 23:59:59');
+INSERT INTO `khuyenmai` (`ma_khuyen_mai`, `ten_khuyen_mai`, `ngay_bat_dau`, `ngay_ket_thuc`) VALUES (2, 'ƯU ĐÃI QUẦN ÂU & KHAKI CÔNG SỞ - GIẢM 15%', '2026-06-01 00:00:00', '2026-12-31 23:59:59');
+
+INSERT INTO `chitietkhuyenmai` (`id`, `sale`, `ma_khuyen_mai`, `ma_san_pham`) VALUES (1, 20.0, 1, 1);
+INSERT INTO `chitietkhuyenmai` (`id`, `sale`, `ma_khuyen_mai`, `ma_san_pham`) VALUES (2, 20.0, 1, 2);
+INSERT INTO `chitietkhuyenmai` (`id`, `sale`, `ma_khuyen_mai`, `ma_san_pham`) VALUES (3, 20.0, 1, 3);
+INSERT INTO `chitietkhuyenmai` (`id`, `sale`, `ma_khuyen_mai`, `ma_san_pham`) VALUES (4, 20.0, 1, 4);
+INSERT INTO `chitietkhuyenmai` (`id`, `sale`, `ma_khuyen_mai`, `ma_san_pham`) VALUES (5, 20.0, 1, 5);
+INSERT INTO `chitietkhuyenmai` (`id`, `sale`, `ma_khuyen_mai`, `ma_san_pham`) VALUES (6, 15.0, 2, 6);
+INSERT INTO `chitietkhuyenmai` (`id`, `sale`, `ma_khuyen_mai`, `ma_san_pham`) VALUES (7, 15.0, 2, 7);
+INSERT INTO `chitietkhuyenmai` (`id`, `sale`, `ma_khuyen_mai`, `ma_san_pham`) VALUES (8, 15.0, 2, 8);
+INSERT INTO `chitietkhuyenmai` (`id`, `sale`, `ma_khuyen_mai`, `ma_san_pham`) VALUES (9, 15.0, 2, 9);
+INSERT INTO `chitietkhuyenmai` (`id`, `sale`, `ma_khuyen_mai`, `ma_san_pham`) VALUES (10, 15.0, 2, 10);
+
+-- 9. GIỎ HÀNG MẪU CHO KHÁCH HÀNG
+INSERT INTO `giohang` (`ma_gio_hang`, `tong_tien`, `ma_khach_hang`) VALUES (1, 1077000.0, 1);
+INSERT INTO `giohang` (`ma_gio_hang`, `tong_tien`, `ma_khach_hang`) VALUES (2, 450000.0, 2);
+INSERT INTO `giohang` (`ma_gio_hang`, `tong_tien`, `ma_khach_hang`) VALUES (3, 850000.0, 3);
+INSERT INTO `giohang` (`ma_gio_hang`, `tong_tien`, `ma_khach_hang`) VALUES (4, 380000.0, 4);
+INSERT INTO `giohang` (`ma_gio_hang`, `tong_tien`, `ma_khach_hang`) VALUES (5, 550000.0, 5);
+INSERT INTO `giohang` (`ma_gio_hang`, `tong_tien`, `ma_khach_hang`) VALUES (6, 420000.0, 6);
+
+INSERT INTO `chitietgiohang` (`id`, `so_luong_mua`, `chi_tiet_san_pham_id`, `ma_gio_hang`) VALUES (1, 2, 1, 1);
+INSERT INTO `chitietgiohang` (`id`, `so_luong_mua`, `chi_tiet_san_pham_id`, `ma_gio_hang`) VALUES (2, 1, 15, 1);
+INSERT INTO `chitietgiohang` (`id`, `so_luong_mua`, `chi_tiet_san_pham_id`, `ma_gio_hang`) VALUES (3, 1, 22, 2);
+INSERT INTO `chitietgiohang` (`id`, `so_luong_mua`, `chi_tiet_san_pham_id`, `ma_gio_hang`) VALUES (4, 2, 35, 3);
+INSERT INTO `chitietgiohang` (`id`, `so_luong_mua`, `chi_tiet_san_pham_id`, `ma_gio_hang`) VALUES (5, 1, 50, 4);
+INSERT INTO `chitietgiohang` (`id`, `so_luong_mua`, `chi_tiet_san_pham_id`, `ma_gio_hang`) VALUES (6, 1, 68, 5);
+INSERT INTO `chitietgiohang` (`id`, `so_luong_mua`, `chi_tiet_san_pham_id`, `ma_gio_hang`) VALUES (7, 1, 85, 6);
+
+-- 10. ĐƠN HÀNG THỰC TẾ & CHI TIẾT ĐƠN HÀNG (25 ĐƠN HÀNG ĐỦ TRẠNG THÁI)
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (1, 'Giao giờ hành chính', '2026-10-12 09:15:20', 1198000.00, 'HOAN_THANH', 'DA_THANH_TOAN', 1, NULL, 1, 1, 1, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (1, 359000.00, 2, 1, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (2, 450000.00, 1, 15, 1);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (2, 'Giao lên lễ tân', '2026-10-14 14:22:10', 545000.00, 'HOAN_THANH', 'DA_THANH_TOAN', 3, 1, 2, 2, 2, 2);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (3, 550000.00, 1, 20, 2);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (3, 'Gọi trước khi giao', '2026-10-17 11:05:45', 1198000.00, 'HOAN_THANH', 'DA_THANH_TOAN', 5, 2, 3, 1, 3, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (4, 399000.00, 2, 30, 3);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (5, 420000.00, 1, 45, 3);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (4, 'Đóng gói cẩn thận', '2026-10-19 16:40:00', 375000.00, 'HOAN_THANH', 'DA_THANH_TOAN', 6, NULL, 4, 2, 1, 3);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (6, 350000.00, 1, 55, 4);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (5, 'Giao buổi sáng', '2026-10-22 08:30:15', 897000.00, 'HOAN_THANH', 'DA_THANH_TOAN', 7, 3, 5, 1, 2, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (7, 299000.00, 3, 65, 5);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (6, 'Khách nhận tại nhà', '2026-10-25 10:18:22', 1180000.00, 'HOAN_THANH', 'DA_THANH_TOAN', 8, NULL, 6, 2, 4, 2);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (8, 650000.00, 1, 75, 6);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (9, 480000.00, 1, 80, 6);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (7, 'Giao tầng 5', '2026-10-27 15:55:30', 840000.00, 'HOAN_THANH', 'DA_THANH_TOAN', 2, 1, 1, 1, 1, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (10, 450000.00, 2, 90, 7);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (8, 'Kiểm tra hàng trước khi nhận', '2026-10-29 19:20:10', 550000.00, 'HOAN_THANH', 'DA_THANH_TOAN', 4, NULL, 2, 2, 3, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (11, 520000.00, 1, 105, 8);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (9, 'Hàng dễ xước', '2026-10-31 13:45:00', 705000.00, 'HOAN_THANH', 'DA_THANH_TOAN', 5, 2, 3, 1, 2, 3);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (12, 380000.00, 1, 115, 9);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (13, 350000.00, 1, 120, 9);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (10, 'Để trước cửa nếu vắng nhà', '2026-11-01 09:10:00', 1028000.00, 'HOAN_THANH', 'DA_THANH_TOAN', 6, NULL, 4, 2, 1, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (14, 499000.00, 2, 130, 10);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (11, 'Đơn quà tặng', '2026-11-02 11:35:18', 650000.00, 'HOAN_THANH', 'DA_THANH_TOAN', 7, 6, 5, 1, 4, 2);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (15, 750000.00, 1, 140, 11);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (12, 'Giao trong tuần', '2026-11-03 14:50:40', 900000.00, 'HOAN_THANH', 'DA_THANH_TOAN', 8, NULL, 6, 2, 2, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (16, 420000.00, 1, 150, 12);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (17, 450000.00, 1, 160, 12);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (13, 'Đang vận chuyển từ kho HN', '2026-11-04 10:05:00', 748200.00, 'DANG_GIAO', 'DA_THANH_TOAN', 1, 1, 1, 1, 2, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (18, 399000.00, 2, 170, 13);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (14, 'Shipper thu hộ COD', '2026-11-05 16:15:30', 580000.00, 'DANG_GIAO', 'CHUA_THANH_TOAN', 3, NULL, 2, 2, 1, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (19, 550000.00, 1, 180, 14);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (15, 'Giao hỏa tốc trong ngày', '2026-11-06 08:45:12', 990000.00, 'DANG_GIAO', 'DA_THANH_TOAN', 5, 3, 3, 1, 3, 2);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (20, 620000.00, 1, 190, 15);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (21, 350000.00, 1, 195, 15);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (16, 'Giao giờ hành chính', '2026-11-06 17:30:00', 475000.00, 'DANG_GIAO', 'CHUA_THANH_TOAN', 6, NULL, 4, 2, 1, 3);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (22, 450000.00, 1, 210, 16);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (17, 'Giao trước 17h', '2026-11-07 10:20:45', 680000.00, 'DANG_GIAO', 'DA_THANH_TOAN', 7, 2, 5, 1, 2, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (23, 350000.00, 2, 220, 17);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (18, 'Đang đóng gói tại kho', '2026-11-07 15:10:00', 960000.00, 'DANG_XU_LY', 'DA_THANH_TOAN', 8, NULL, 6, 2, 3, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (24, 480000.00, 1, 230, 18);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (25, 450000.00, 1, 235, 18);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (19, 'Chờ in phiếu gửi', '2026-11-08 09:00:15', 1040000.00, 'DANG_XU_LY', 'DA_THANH_TOAN', 2, 1, 1, 1, 4, 2);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (26, 550000.00, 2, 250, 19);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (20, 'Khách đặt qua web', '2026-11-08 14:40:20', 429000.00, 'CHO_XAC_NHAN', 'CHUA_THANH_TOAN', 3, NULL, 2, NULL, 1, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (27, 399000.00, 1, 260, 20);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (21, 'Cần gọi xác nhận size', '2026-11-09 08:25:30', 930000.00, 'CHO_XAC_NHAN', 'CHUA_THANH_TOAN', 5, NULL, 3, NULL, 1, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (28, 450000.00, 2, 270, 21);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (22, 'Đơn mới đặt chiều nay', '2026-11-09 16:50:10', 515000.00, 'CHO_XAC_NHAN', 'CHUA_THANH_TOAN', 6, 3, 4, NULL, 1, 3);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (29, 520000.00, 1, 285, 22);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (23, 'Đơn mới phát sinh sáng nay', '2026-11-10 10:15:00', 800000.00, 'CHO_XAC_NHAN', 'CHUA_THANH_TOAN', 7, NULL, 5, NULL, 1, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (30, 350000.00, 1, 300, 23);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (31, 420000.00, 1, 305, 23);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (24, 'Khách đổi ý không lấy nữa', '2026-10-18 11:20:00', 480000.00, 'DA_HUY', 'CHUA_THANH_TOAN', 8, NULL, 6, 1, 1, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (32, 450000.00, 1, 320, 24);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (25, 'Hết size quần khách yêu cầu - đã hoàn tiền', '2026-10-26 15:30:00', 940000.00, 'DA_HUY', 'HOAN_TIEN', 1, 2, 1, 2, 3, 1);
+INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (33, 480000.00, 2, 340, 25);
 
 SET FOREIGN_KEY_CHECKS = 1;

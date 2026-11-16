@@ -6,11 +6,35 @@ import { useToast } from '../context/ToastContext'
 import { gioHangApi } from '../features/giohang/gioHangApi'
 
 const navigation = [
-  { label: 'SẢN PHẨM MỚI' },
-  { label: 'DANH MỤC SALE', sale: true },
-  { label: 'ÁO NAM', categories: ['Áo Polo', 'Áo Thun', 'Áo Sơ Mi', 'Áo - Quần Nỉ', 'Áo Blazer', 'Áo Len', 'Áo Khoác'] },
-  { label: 'QUẦN NAM', categories: ['Quần Short', 'Quần Dài Kaki', 'Quần Jeans', 'Quần Âu', 'Quần Gió'] },
-  { label: 'PHỤ KIỆN', categories: ['Thắt lưng'] },
+  { label: 'SẢN PHẨM MỚI', link: '/san-pham' },
+  { label: 'DANH MỤC SALE', sale: true, link: '/danh-muc?sale=true' },
+  {
+    label: 'ÁO NAM',
+    link: '/danh-muc?nhom=ao-nam',
+    categories: [
+      { name: 'Áo Polo', link: '/danh-muc?nhom=ao-nam&danhMuc=1', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052318/torano_products/f1f9ptpvb4bgrzvfnd2r.png' },
+      { name: 'Áo Sơ Mi', link: '/danh-muc?nhom=ao-nam&danhMuc=2', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052327/torano_products/eumg7jtq4pzvpcckzbjv.png' },
+      { name: 'Áo Thun', link: '/danh-muc?nhom=ao-nam&danhMuc=3', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052336/torano_products/nweb4rvxbh4shhm8wvwv.png' },
+      { name: 'Áo Khoác', link: '/danh-muc?nhom=ao-nam&danhMuc=8', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052370/torano_products/me77iypivek1zselkehf.png' },
+    ],
+  },
+  {
+    label: 'QUẦN NAM',
+    link: '/danh-muc?nhom=quan-nam',
+    categories: [
+      { name: 'Quần Short', link: '/danh-muc?nhom=quan-nam&danhMuc=7', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052364/torano_products/au2d2lxgonra9uxr5wvj.png' },
+      { name: 'Quần Dài Kaki', link: '/danh-muc?nhom=quan-nam&danhMuc=5', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052350/torano_products/aqnra6gnstdqddgcfs50.png' },
+      { name: 'Quần Jeans', link: '/danh-muc?nhom=quan-nam&danhMuc=6', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052357/torano_products/hkuzmfhy0tok7zfcuzuq.jpg' },
+      { name: 'Quần Âu', link: '/danh-muc?nhom=quan-nam&danhMuc=4', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052342/torano_products/erjagregrkh8thgi6hmh.jpg' },
+    ],
+  },
+  {
+    label: 'PHỤ KIỆN',
+    link: '/danh-muc?nhom=phu-kien',
+    categories: [
+      { name: 'Thắt lưng & Phụ kiện', link: '/danh-muc?nhom=phu-kien&danhMuc=9', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052379/torano_products/ewzikcjmehc02qyz8xg8.jpg' },
+    ],
+  },
   { label: 'TIN TỨC' },
 ]
 
@@ -41,8 +65,15 @@ function Header() {
     return () => window.removeEventListener('torano:cart-updated', handleCartUpdate)
   }, [])
 
-  const unavailable = (label) => showToast(`${label}: Chức năng chưa sẵn sàng`)
+  const unavailable = (label) => showToast(`${label}: Chức năng đang được cập nhật`)
   const accountLabel = 'Tài khoản'
+
+  const navigateTo = (url) => {
+    setMenuOpen(false)
+    window.history.pushState({}, '', url)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const openAccount = () => {
     window.history.pushState({}, '', isAuthenticated ? '/tai-khoan' : '/dang-nhap')
@@ -63,55 +94,215 @@ function Header() {
 
   return (
     <>
-      <div className="announce"><div className="marquee">{Array.from({ length: 4 }, (_, i) => <span key={i}>🚚 Freeship mọi đơn hàng　 •　 🔥 Voucher lớn - Sale giá độc quyền　 •　 🔥 Đổi trả hàng trong 7 ngày　 •　</span>)}</div></div>
+      <div className="announce">
+        <div className="marquee">
+          {Array.from({ length: 4 }, (_, i) => (
+            <span key={i}>
+              🚚 Freeship mọi đơn hàng　 •　 🔥 Voucher lớn - Sale giá độc quyền　 •　 🔥 Đổi trả hàng trong 7 ngày　 •　
+            </span>
+          ))}
+        </div>
+      </div>
+
       <header className="header">
-        <div className="top"><div className="inner">
-          <button className="burger" onClick={() => setMenuOpen(true)} aria-label="Mở danh mục"><Icon name="menu" /></button>
-          <a className="logo" href="/" onClick={(event) => { event.preventDefault(); if (window.location.pathname !== '/') { window.history.pushState({}, '', '/'); window.dispatchEvent(new PopStateEvent('popstate')) } window.scrollTo({ top: 0, behavior: 'smooth' }) }}>TORANO</a>
-          <form className="search" onSubmit={(event) => { event.preventDefault(); window.history.pushState({}, '', `/san-pham?q=${encodeURIComponent(search.trim())}`); window.dispatchEvent(new PopStateEvent('popstate')); window.scrollTo({ top: 0, behavior: 'smooth' }) }}><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Bạn đang tìm gì..." aria-label="Tìm kiếm sản phẩm" /><button type="submit" aria-label="Tìm kiếm"><Icon name="search" /></button></form>
-          <div className="actions">
-            {isAdmin && (
-              <button
-                type="button"
-                className="hide-m"
-                onClick={openAdmin}
-                title="Truy cập Trang Quản Trị"
-              >
-                <Icon name="admin" />
-                Quản trị
-              </button>
-            )}
-            <button className="hide-m" onClick={() => unavailable('Cửa hàng')}><Icon name="store" />Cửa hàng</button>
-            <button className="hide-m" onClick={openAccount}><Icon name="user" />{accountLabel}</button>
-            <button onClick={openCart}><span className="cart-n"><Icon name="bag" /><b>{cartCount}</b></span>Giỏ hàng</button>
-          </div>
-        </div></div>
-        <nav className="nav-row" aria-label="Danh mục chính"><ul className="nav"><li><ClientLink href="/san-pham">TẤT CẢ SẢN PHẨM</ClientLink></li>
-          {navigation.map((item) => <li key={item.label} className={`${item.sale ? 'sale ' : ''}${item.categories ? 'has-mega' : ''}`} onClick={() => !item.categories && unavailable(item.label)}>{item.label}{item.sale && <span className="tag">−50%</span>}{item.categories && <><Icon name="chevron" /><div className="mega"><ul>{item.categories.map((category) => <li key={category} onClick={(event) => { event.stopPropagation(); unavailable(category) }}><div className="ph" /><span>{category}</span></li>)}</ul></div></>}</li>)}
-        </ul></nav>
-      </header>
-      {menuOpen && <><button className="overlay on" aria-label="Đóng danh mục" onClick={() => setMenuOpen(false)} /><aside className="panel left on"><div className="panel-head">DANH MỤC <button onClick={() => setMenuOpen(false)} aria-label="Đóng"><Icon name="close" /></button></div><ul className="dm">
-        {isAdmin && (
-          <li>
+        <div className="top">
+          <div className="inner">
+            <button className="burger" onClick={() => setMenuOpen(true)} aria-label="Mở danh mục">
+              <Icon name="menu" />
+            </button>
+
             <a
-              href="/admin/san-pham"
-              onClick={(e) => {
-                e.preventDefault()
-                setMenuOpen(false)
-                openAdmin()
-              }}
-              style={{
-                padding: 16,
-                fontWeight: 700,
-                color: '#323232',
-                display: 'block'
+              className="logo"
+              href="/"
+              onClick={(event) => {
+                event.preventDefault()
+                if (window.location.pathname !== '/') {
+                  window.history.pushState({}, '', '/')
+                  window.dispatchEvent(new PopStateEvent('popstate'))
+                }
+                window.scrollTo({ top: 0, behavior: 'smooth' })
               }}
             >
-              Trang Quản trị (Admin)
+              TORANO
             </a>
-          </li>
-        )}
-        <li><a href="/san-pham" onClick={() => setMenuOpen(false)} style={{ padding: 16 }}>Tất cả sản phẩm</a></li>{navigation.map((item) => <li key={item.label}><button onClick={() => unavailable(item.label)}>{item.label}</button>{item.categories?.map((category) => <button className="dm-sub" key={category} onClick={() => unavailable(category)}>— {category}</button>)}</li>)}</ul></aside></>}
+
+            <form
+              className="search"
+              onSubmit={(event) => {
+                event.preventDefault()
+                window.history.pushState({}, '', `/san-pham?q=${encodeURIComponent(search.trim())}`)
+                window.dispatchEvent(new PopStateEvent('popstate'))
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+            >
+              <input
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Bạn đang tìm gì..."
+                aria-label="Tìm kiếm sản phẩm"
+              />
+              <button type="submit" aria-label="Tìm kiếm">
+                <Icon name="search" />
+              </button>
+            </form>
+
+            <div className="actions">
+              {isAdmin && (
+                <button
+                  type="button"
+                  className="hide-m"
+                  onClick={openAdmin}
+                  title="Truy cập Trang Quản Trị"
+                >
+                  <Icon name="admin" />
+                  Quản trị
+                </button>
+              )}
+              <button className="hide-m" onClick={() => unavailable('Hệ thống Cửa hàng')}>
+                <Icon name="store" />Cửa hàng
+              </button>
+              <button className="hide-m" onClick={openAccount}>
+                <Icon name="user" />{accountLabel}
+              </button>
+              <button onClick={openCart}>
+                <span className="cart-n">
+                  <Icon name="bag" />
+                  <b>{cartCount}</b>
+                </span>
+                Giỏ hàng
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <nav className="nav-row" aria-label="Danh mục chính">
+          <ul className="nav">
+            <li>
+              <ClientLink href="/san-pham">TẤT CẢ SẢN PHẨM</ClientLink>
+            </li>
+
+            {navigation.map((item) => {
+              const hasDropdown = Array.isArray(item.categories) && item.categories.length > 0
+
+              return (
+                <li
+                  key={item.label}
+                  className={`${item.sale ? 'sale ' : ''}${hasDropdown ? 'has-mega' : ''}`}
+                  onClick={() => {
+                    if (item.link) {
+                      navigateTo(item.link)
+                    } else if (!hasDropdown) {
+                      unavailable(item.label)
+                    }
+                  }}
+                >
+                  <span style={{ cursor: 'pointer' }}>{item.label}</span>
+
+                  {hasDropdown && (
+                    <>
+                      <Icon name="chevron" />
+                      <div className="mega">
+                        <ul>
+                          {item.categories.map((cat) => (
+                            <li
+                              key={cat.name}
+                              onClick={(event) => {
+                                event.stopPropagation()
+                                navigateTo(cat.link)
+                              }}
+                            >
+                              <div
+                                className="ph"
+                                style={{
+                                  backgroundImage: cat.image ? `url(${cat.image})` : undefined,
+                                  backgroundSize: 'cover',
+                                  backgroundPosition: 'center',
+                                }}
+                              />
+                              <span>{cat.name}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    </>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </nav>
+      </header>
+
+      {menuOpen && (
+        <>
+          <button className="overlay on" aria-label="Đóng danh mục" onClick={() => setMenuOpen(false)} />
+          <aside className="panel left on">
+            <div className="panel-head">
+              DANH MỤC
+              <button onClick={() => setMenuOpen(false)} aria-label="Đóng">
+                <Icon name="close" />
+              </button>
+            </div>
+            <ul className="dm">
+              {isAdmin && (
+                <li>
+                  <a
+                    href="/admin/san-pham"
+                    onClick={(e) => {
+                      e.preventDefault()
+                      setMenuOpen(false)
+                      openAdmin()
+                    }}
+                    style={{
+                      padding: 16,
+                      fontWeight: 700,
+                      color: '#323232',
+                      display: 'block',
+                    }}
+                  >
+                    Trang Quản trị (Admin)
+                  </a>
+                </li>
+              )}
+              <li>
+                <a
+                  href="/san-pham"
+                  onClick={(e) => {
+                    e.preventDefault()
+                    navigateTo('/san-pham')
+                  }}
+                  style={{ padding: 16 }}
+                >
+                  Tất cả sản phẩm
+                </a>
+              </li>
+
+              {navigation.map((item) => (
+                <li key={item.label}>
+                  <button
+                    onClick={() => {
+                      if (item.link) navigateTo(item.link)
+                      else unavailable(item.label)
+                    }}
+                  >
+                    {item.label}
+                  </button>
+
+                  {item.categories?.map((cat) => (
+                    <button
+                      className="dm-sub"
+                      key={cat.name}
+                      onClick={() => navigateTo(cat.link)}
+                    >
+                      — {cat.name}
+                    </button>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </aside>
+        </>
+      )}
     </>
   )
 }

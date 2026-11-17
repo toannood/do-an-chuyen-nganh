@@ -5,6 +5,7 @@ import { donHangApi } from './donHangApi'
 import { gioHangApi } from '../giohang/gioHangApi'
 import { useToast } from '../../context/ToastContext'
 import { useAuth } from '../../context/AuthContext'
+import { PENDING_VOUCHER_KEY } from '../../data/mockGiamGia'
 import './ThongTinGiaoHangPage.css'
 
 export default function ThongTinGiaoHangPage() {
@@ -28,7 +29,7 @@ export default function ThongTinGiaoHangPage() {
 
   const [selectedShippingId, setSelectedShippingId] = useState(1)
   const [selectedPaymentId, setSelectedPaymentId] = useState(1)
-  const [voucherInput, setVoucherInput] = useState('')
+  const [voucherInput, setVoucherInput] = useState(() => localStorage.getItem(PENDING_VOUCHER_KEY) || '')
   const [appliedVoucher, setAppliedVoucher] = useState(null)
   const [isInvoiceRequired, setIsInvoiceRequired] = useState(false)
   const [companyName, setCompanyName] = useState('')
@@ -295,6 +296,7 @@ export default function ThongTinGiaoHangPage() {
     }
 
     setAppliedVoucher(matched)
+    localStorage.removeItem(PENDING_VOUCHER_KEY)
     showToast(`Áp dụng mã ${matched.maCode} thành công!`)
   }
 

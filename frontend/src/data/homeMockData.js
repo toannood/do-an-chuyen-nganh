@@ -22,6 +22,8 @@ export const categories = [
   { name: 'Quần nam & Kaki', key: 'quankaki' },
   { name: 'Bộ gió & Thể thao', key: 'bogio' },
   { name: 'BST Mới SS26', key: 'ss26' },
+  { name: 'Phụ kiện', key: 'phukien' },
+  { name: 'Thời trang nam', key: 'thoitrangnam' },
 ]
 
 export const vouchers = Array.from({ length: 4 }, (_, index) => ({ id: index + 1, code: 'MÃ GIẢM GIÁ' }))

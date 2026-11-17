@@ -30,10 +30,72 @@ export default function ChiTietSanPhamPage({ id }) {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
   const [selectedColorId, setSelectedColorId] = useState(null)
   const [selectedSizeId, setSelectedSizeId] = useState(null)
+  const [isSeedFallback, setIsSeedFallback] = useState(false)
   const [quantity, setQuantity] = useState(1)
   const [isWishlist, setIsWishlist] = useState(false)
   const [showSizeGuide, setShowSizeGuide] = useState(false)
   const [openAccordion, setOpenAccordion] = useState('mota')
+
+  const loadHomepageFallback = () => {
+    try {
+      const raw = sessionStorage.getItem(`torano-pdp-selection:${id}`)
+      if (!raw) return false
+      const selection = JSON.parse(raw)
+      const source = selection.product
+      if (!source?.name || String(source.id) !== String(id)) return false
+
+      const fallbackColorIds = {
+        5: [12, 1, 9, 4],
+        6: [13, 1, 9, 4, 12],
+        7: [14],
+        8: [15],
+      }
+      const colors = (source.colors || []).map((color, index) => ({
+        ...color,
+        id: color.id ?? fallbackColorIds[id]?.[index] ?? index + 1,
+      }))
+      const sizes = source.sizes || []
+      const variants = colors.flatMap((color) => sizes.map((size, index) => ({
+        id: null,
+        maSanPham: Number(id),
+        maMau: color.id,
+        tenMau: color.name,
+        maKichThuoc: source.sizeIds?.[size] ?? index + 1,
+        tenKichThuoc: size,
+        soLuongTon: source.stockByColorSize?.[`${color.id}:${source.sizeIds?.[size] ?? index + 1}`] ?? 0,
+        donGia: source.price,
+        tinhTrang: 'DANG_BAN',
+      })))
+
+      setProduct({
+        maSanPham: Number(id),
+        tenSanPham: source.name,
+        tinhTrang: 'DANG_BAN',
+        tenDanhMuc: 'Áo Sơ Mi',
+        hinhAnh: source.img ? [source.img] : [],
+        moTa: '',
+      })
+      setVariants(variants)
+
+      const params = new URLSearchParams(window.location.search)
+      const selectedColor = colors.find((color) =>
+        String(color.id) === params.get('maMau') || color.name === params.get('tenMau')
+      ) || selection.color || colors[0]
+      const selectedSize = sizes.find((size) =>
+        String(source.sizeIds?.[size]) === params.get('maKichThuoc') || size === params.get('tenKichThuoc')
+      ) || selection.size || sizes[0]
+      const selectedVariant = variants.find((variant) =>
+        variant.maMau === selectedColor?.id && variant.tenKichThuoc === selectedSize
+      )
+
+      setSelectedColorId(selectedVariant?.maMau ?? selectedColor?.id ?? null)
+      setSelectedSizeId(selectedVariant?.maKichThuoc ?? null)
+      setIsSeedFallback(true)
+      return true
+    } catch {
+      return false
+    }
+  }
 
   const fetchProductAndVariants = async () => {
     setLoading(true)
@@ -47,13 +109,33 @@ export default function ChiTietSanPhamPage({ id }) {
       const varsData = variantsRes?.data || []
       setProduct(prodData)
       setVariants(varsData)
+      setIsSeedFallback(false)
 
       if (varsData.length > 0) {
-        setSelectedColorId(varsData[0].maMau)
-        setSelectedSizeId(varsData[0].maKichThuoc)
+        const params = new URLSearchParams(window.location.search)
+        const requestedColorId = params.get('maMau')
+        const requestedSizeId = params.get('maKichThuoc')
+        const requestedColorName = params.get('tenMau')
+        const requestedSizeName = params.get('tenKichThuoc')
+        const colorMatches = (variant) =>
+          (requestedColorId && String(variant.maMau) === requestedColorId) ||
+          (requestedColorName && variant.tenMau === requestedColorName)
+        const sizeMatches = (variant) =>
+          (requestedSizeId && String(variant.maKichThuoc) === requestedSizeId) ||
+          (requestedSizeName && variant.tenKichThuoc === requestedSizeName)
+        const exactVariant = varsData.find((variant) => colorMatches(variant) && sizeMatches(variant))
+        const colorVariant = varsData.find(colorMatches)
+        const initialVariant = exactVariant || colorVariant || varsData[0]
+        const matchingSize = varsData.find((variant) =>
+          variant.maMau === initialVariant.maMau && sizeMatches(variant)
+        )
+        setSelectedColorId(initialVariant.maMau)
+        setSelectedSizeId(matchingSize?.maKichThuoc || initialVariant.maKichThuoc)
       }
     } catch (err) {
-      setError(err.message || 'Không thể tải thông tin sản phẩm')
+      if (!loadHomepageFallback()) {
+        setError(err.message || 'Không thể tải thông tin sản phẩm')
+      }
     } finally {
       setLoading(false)
     }
@@ -179,6 +261,10 @@ export default function ChiTietSanPhamPage({ id }) {
   }
 
   const handleAddToCart = async () => {
+    if (isSeedFallback) {
+      showToast('Sản phẩm đang hiển thị từ dữ liệu SQL dự phòng, chưa có biến thể trong database để thêm vào giỏ.')
+      return
+    }
     if (!selectedVariant) {
       showToast('Vui lòng chọn màu sắc và kích cỡ')
       return
@@ -246,6 +332,10 @@ export default function ChiTietSanPhamPage({ id }) {
   }
 
   const handleBuyNow = () => {
+    if (isSeedFallback) {
+      showToast('Sản phẩm đang hiển thị từ dữ liệu SQL dự phòng, chưa có biến thể trong database để đặt mua.')
+      return
+    }
     if (!selectedVariant) {
       showToast('Vui lòng chọn màu sắc và kích cỡ')
       return

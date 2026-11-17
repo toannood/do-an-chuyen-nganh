@@ -1,4 +1,5 @@
 import { api } from '../../services/api'
+import { getGiamGia } from '../../services/giamGiaService'
 
 export const donHangApi = {
   createOrder: (payload) => api.post('/don-hang', payload),
@@ -21,6 +22,6 @@ export const donHangApi = {
   },
   getPaymentMethods: () => api.get('/phuong-thuc-thanh-toan'),
   getShippingMethods: () => api.get('/phuong-thuc-van-chuyen'),
-  getDiscounts: () => api.get('/giam-gia'),
+  getDiscounts: async () => ({ data: await getGiamGia() }),
   getAddressRecommendations: (maTaiKhoan) => api.get(`/dia-chi/goi-y${maTaiKhoan ? `?maTaiKhoan=${maTaiKhoan}` : ''}`),
 }

@@ -7,7 +7,6 @@ import { gioHangApi } from '../features/giohang/gioHangApi'
 import { api } from '../services/api'
 
 const navigation = [
-  { label: 'SẢN PHẨM MỚI', link: '/san-pham' },
   { label: 'DANH MỤC SALE', sale: true, link: '/danh-muc?sale=true' },
   {
     label: 'ÁO NAM',

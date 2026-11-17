@@ -1,4 +1,4 @@
-﻿import { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import ClientLayout from '../layouts/ClientLayout'
 import AdminLayout from '../layouts/AdminLayout'
 import HomePage from '../features/home/HomePage'
@@ -6,6 +6,7 @@ import AuthPage from '../features/auth/AuthPage'
 import SanPhamPage from '../features/sanpham/SanPhamPage'
 import GioHangPage from '../features/giohang/GioHangPage'
 import SanPhamKhachHangPage from '../features/sanpham/SanPhamKhachHangPage'
+import DanhMucPage from '../features/danhmuc/DanhMucPage'
 import ChiTietSanPhamPage from '../features/sanpham/ChiTietSanPhamPage'
 import ThongTinGiaoHangPage from '../features/donhang/ThongTinGiaoHangPage'
 import DatHangThanhCongPage from '../features/donhang/DatHangThanhCongPage'
@@ -22,6 +23,7 @@ function resolveRoute() {
   }
   if (/^\/san-pham\/[^/]+\/?$/.test(pathname)) return `product:${pathname.split('/')[2]}`
   if (pathname === '/san-pham' || pathname === '/san-pham/') return `catalog:${window.location.search}`
+  if (pathname === '/danh-muc' || pathname.startsWith('/danh-muc')) return `category:${window.location.search}`
   if (pathname === '/dang-ky') return 'dang-ky'
   if (pathname === '/dang-nhap') return 'dang-nhap'
   if (pathname === '/tai-khoan') return 'tai-khoan'
@@ -82,6 +84,14 @@ function AppRoutes() {
       <AdminLayout activeMenu="admin-don-hang" onNavigate={handleNavigate}>
         <AdminDonHangPage />
       </AdminLayout>
+    )
+  }
+
+  if (route.startsWith('category:')) {
+    return (
+      <ClientLayout>
+        <DanhMucPage key={route} search={route.slice(9)} />
+      </ClientLayout>
     )
   }
 

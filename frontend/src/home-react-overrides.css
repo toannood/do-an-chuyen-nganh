@@ -1,4 +1,4 @@
-/* React markup adjustments for the classes retained from the source HTML. */
+﻿/* React markup adjustments for the classes retained from the source HTML. */
 .mobile-bottom-nav{display:none}
 .announce{position:sticky;top:0;z-index:51}
 .header{position:sticky;top:var(--h-announce);z-index:50}
@@ -331,3 +331,17 @@
   .sale-section-heading h2{font-size:18px}
   .sale-section-heading p{font-size:12px;line-height:1.4}
 }
+.nav > li:hover > span,
+.nav > li:hover > a {
+  color: #e53935;
+}
+
+.mega li {
+  cursor: pointer;
+}
+
+.mega li:hover span {
+  color: #e53935;
+}
+
+

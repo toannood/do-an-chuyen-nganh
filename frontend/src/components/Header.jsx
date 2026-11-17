@@ -4,6 +4,7 @@ import ClientLink from './ClientLink'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { gioHangApi } from '../features/giohang/gioHangApi'
+import { api } from '../services/api'
 
 const navigation = [
   { label: 'SẢN PHẨM MỚI', link: '/san-pham' },
@@ -12,27 +13,27 @@ const navigation = [
     label: 'ÁO NAM',
     link: '/danh-muc?nhom=ao-nam',
     categories: [
-      { name: 'Áo Polo', link: '/danh-muc?nhom=ao-nam&danhMuc=1', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052318/torano_products/f1f9ptpvb4bgrzvfnd2r.png' },
-      { name: 'Áo Sơ Mi', link: '/danh-muc?nhom=ao-nam&danhMuc=2', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052327/torano_products/eumg7jtq4pzvpcckzbjv.png' },
-      { name: 'Áo Thun', link: '/danh-muc?nhom=ao-nam&danhMuc=3', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052336/torano_products/nweb4rvxbh4shhm8wvwv.png' },
-      { name: 'Áo Khoác', link: '/danh-muc?nhom=ao-nam&danhMuc=8', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052370/torano_products/me77iypivek1zselkehf.png' },
+      { id: 1, name: 'Áo Polo', link: '/danh-muc?nhom=ao-nam&danhMuc=1', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052318/torano_products/f1f9ptpvb4bgrzvfnd2r.png' },
+      { id: 2, name: 'Áo Sơ Mi', link: '/danh-muc?nhom=ao-nam&danhMuc=2', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052327/torano_products/eumg7jtq4pzvpcckzbjv.png' },
+      { id: 3, name: 'Áo Thun', link: '/danh-muc?nhom=ao-nam&danhMuc=3', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052336/torano_products/nweb4rvxbh4shhm8wvwv.png' },
+      { id: 8, name: 'Áo Khoác', link: '/danh-muc?nhom=ao-nam&danhMuc=8', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052370/torano_products/me77iypivek1zselkehf.png' },
     ],
   },
   {
     label: 'QUẦN NAM',
     link: '/danh-muc?nhom=quan-nam',
     categories: [
-      { name: 'Quần Short', link: '/danh-muc?nhom=quan-nam&danhMuc=7', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052364/torano_products/au2d2lxgonra9uxr5wvj.png' },
-      { name: 'Quần Dài Kaki', link: '/danh-muc?nhom=quan-nam&danhMuc=5', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052350/torano_products/aqnra6gnstdqddgcfs50.png' },
-      { name: 'Quần Jeans', link: '/danh-muc?nhom=quan-nam&danhMuc=6', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052357/torano_products/hkuzmfhy0tok7zfcuzuq.jpg' },
-      { name: 'Quần Âu', link: '/danh-muc?nhom=quan-nam&danhMuc=4', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052342/torano_products/erjagregrkh8thgi6hmh.jpg' },
+      { id: 7, name: 'Quần Short', link: '/danh-muc?nhom=quan-nam&danhMuc=7', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052364/torano_products/au2d2lxgonra9uxr5wvj.png' },
+      { id: 5, name: 'Quần Dài Kaki', link: '/danh-muc?nhom=quan-nam&danhMuc=5', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052350/torano_products/aqnra6gnstdqddgcfs50.png' },
+      { id: 6, name: 'Quần Jeans', link: '/danh-muc?nhom=quan-nam&danhMuc=6', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052357/torano_products/hkuzmfhy0tok7zfcuzuq.jpg' },
+      { id: 4, name: 'Quần Âu', link: '/danh-muc?nhom=quan-nam&danhMuc=4', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052342/torano_products/erjagregrkh8thgi6hmh.jpg' },
     ],
   },
   {
     label: 'PHỤ KIỆN',
     link: '/danh-muc?nhom=phu-kien',
     categories: [
-      { name: 'Thắt lưng & Phụ kiện', link: '/danh-muc?nhom=phu-kien&danhMuc=9', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052379/torano_products/ewzikcjmehc02qyz8xg8.jpg' },
+      { id: 9, name: 'Thắt lưng & Phụ kiện', link: '/danh-muc?nhom=phu-kien&danhMuc=9', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052379/torano_products/ewzikcjmehc02qyz8xg8.jpg' },
     ],
   },
   { label: 'TIN TỨC' },
@@ -44,6 +45,33 @@ function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [cartCount, setCartCount] = useState(() => gioHangApi.getCartCount())
+  const [categoryImages, setCategoryImages] = useState({})
+
+  useEffect(() => {
+    let active = true
+
+    api.get('/san-pham').then(({ data }) => {
+      if (!active) return
+
+      const images = {}
+      for (const product of data || []) {
+        const categoryId = Number(product.maDanhMuc)
+        if (images[categoryId]) continue
+
+        let productImages = product.hinhAnh
+        if (typeof productImages === 'string') {
+          try { productImages = JSON.parse(productImages) } catch { productImages = [productImages] }
+        }
+        const image = Array.isArray(productImages) ? productImages[0] : productImages
+        if (image) images[categoryId] = image
+      }
+      setCategoryImages(images)
+    }).catch(() => {
+      // Dùng ảnh dự phòng trong menu nếu API chưa sẵn sàng.
+    })
+
+    return () => { active = false }
+  }, [])
 
   useEffect(() => {
     gioHangApi.fetchCartCount().then((count) => {
@@ -65,7 +93,7 @@ function Header() {
     return () => window.removeEventListener('torano:cart-updated', handleCartUpdate)
   }, [])
 
-  const unavailable = (label) => showToast(`${label}: Chức năng đang được cập nhật`)
+  const unavailable = (label) => showToast(`${label}: Chức năng chưa sẵn sàng`)
   const accountLabel = 'Tài khoản'
 
   const navigateTo = (url) => {
@@ -214,7 +242,7 @@ function Header() {
                               <div
                                 className="ph"
                                 style={{
-                                  backgroundImage: cat.image ? `url(${cat.image})` : undefined,
+                                  backgroundImage: (categoryImages[cat.id] || cat.image) ? `url(${categoryImages[cat.id] || cat.image})` : undefined,
                                   backgroundSize: 'cover',
                                   backgroundPosition: 'center',
                                 }}
@@ -294,6 +322,7 @@ function Header() {
                       key={cat.name}
                       onClick={() => navigateTo(cat.link)}
                     >
+                      {categoryImages[cat.id] && <img src={categoryImages[cat.id]} alt="" loading="lazy" />}
                       — {cat.name}
                     </button>
                   ))}

@@ -1,28 +1,135 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ClientLink from '../../components/ClientLink'
 import { sanPhamApi } from './sanPhamApi'
 import { gioHangApi } from '../giohang/gioHangApi'
 import { useToast } from '../../context/ToastContext'
+import { useAuth } from '../../context/AuthContext'
+import ProductCard from '../../components/ProductCard'
+import { getWishlist, toggleWishlistProduct } from './wishlistStorage'
 import './ChiTietSanPhamPage.css'
 
-const COLOR_HEX_MAP = {
-  'Xám nhạt': '#DCDCDC',
-  'Đen': '#1A1A1A',
-  'Xanh Navy': '#1B2A4A',
-  'Trắng': '#FFFFFF',
-  'Be': '#E8DFD0',
-  'Nâu': '#6B4423',
-  'Xanh rêu': '#4B5320',
-  'Xanh dương': '#2A52BE',
-  'Ghi': '#808080',
-  'Xám chì': '#4A4A4A',
-  'Xanh đen': '#0D1B2A',
-  'Hồng': '#F4C2C2',
-  'Vàng': '#E5B80B',
+function resolveColorHex(rawName) {
+  const name = String(rawName || '').trim().toLocaleLowerCase('vi')
+  if (!name) return '#9E9E9E'
+
+  if (name.includes('kem') || name.includes('cream')) return '#F3EDE2'
+  if (name.includes('trắng') || name.includes('white')) return '#FFFFFF'
+  if (name.includes('đen') || name.includes('black')) return '#1A1A1A'
+  if (name.includes('navy') || name.includes('xanh đen')) return '#1B2A4A'
+  if (name.includes('xanh rêu') || name.includes('rêu')) return '#4B5320'
+  if (name.includes('xanh dương') || name.includes('xanh biển') || name.includes('blue')) return '#2A52BE'
+  if (name.includes('xám chì') || name.includes('xám đậm')) return '#4A4A4A'
+  if (name.includes('xám') || name.includes('ghi') || name.includes('gray') || name.includes('grey')) return '#808080'
+  if (name.includes('be') || name.includes('nâu nhạt') || name.includes('sand')) return '#E8DFD0'
+  if (name.includes('nâu') || name.includes('brown')) return '#6B4423'
+  if (name.includes('hồng') || name.includes('pink')) return '#F4C2C2'
+  if (name.includes('vàng') || name.includes('yellow')) return '#E5B80B'
+
+  return '#9E9E9E'
+}
+
+function toProductCardData(product, variants = []) {
+  const availableVariants = variants.filter((variant) =>
+    variant.tinhTrang === 'DANG_BAN' && Number(variant.soLuongTon) > 0
+  )
+  const cheapestVariant = [...availableVariants].sort((a, b) => Number(a.donGia) - Number(b.donGia))[0]
+  const colors = [...new Map(availableVariants
+    .filter((variant) => variant.tenMau)
+    .map((variant) => [variant.maMau, { id: variant.maMau, name: variant.tenMau }])).values()]
+
+  return {
+    id: product.maSanPham,
+    name: product.tenSanPham,
+    img: product.hinhAnh?.[0] || '',
+    price: cheapestVariant ? Number(cheapestVariant.donGia) : null,
+    oldPrice: cheapestVariant?.giaGoc != null && Number(cheapestVariant.giaGoc) > Number(cheapestVariant.donGia)
+      ? Number(cheapestVariant.giaGoc)
+      : null,
+    discount: Number(cheapestVariant?.phanTramGiam) || 0,
+    sizes: [...new Set(availableVariants.map((variant) => variant.tenKichThuoc).filter(Boolean))],
+    sizeIds: Object.fromEntries(availableVariants.map((variant) => [variant.tenKichThuoc, variant.maKichThuoc])),
+    variants: availableVariants,
+    colors: colors.map((color) => ({ ...color, hex: resolveColorHex(color.name) })),
+  }
+}
+
+const DESCRIPTION_HEADINGS = [
+  'THÔNG TIN SẢN PHẨM:',
+  'SMART FABRIC:',
+  'FORM SMART:',
+  'SMART FIT:',
+  'SMART CHOICE:',
+  'Smart Fabric:',
+  'Form Smart:',
+  'Smart Fit:',
+  'Smart Choice:',
+  'Chất liệu:',
+  'Màu sắc:',
+  'Phom dáng:',
+  'Size:',
+  'Xuất xứ:',
+  'Tính năng nổi bật:',
+  'Mix:',
+  'Hướng dẫn sử dụng:',
+  'Lưu ý nhỏ:',
+  'CHÍNH SÁCH ĐỔI:',
+]
+
+function formatDescription(rawDescription) {
+  let text = String(rawDescription || '').replace(/\r\n?/g, '\n').trim()
+  if (!text) return { description: [], care: [], policy: [] }
+
+  const headingPattern = DESCRIPTION_HEADINGS
+    .map((heading) => heading.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+    .join('|')
+  text = text
+    .replace(/\s*📍\s*/g, '\n')
+    .replace(/\s*📌\s*/g, '\n')
+    .replace(new RegExp(`\\s*(${headingPattern})`, 'gi'), '\n$1')
+    .replace(/([+•])\s*/g, '\n$1 ')
+    .replace(/\n[ \t]+/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+
+  const result = { description: [], care: [], policy: [] }
+  let section = 'description'
+
+  text.split(/\n+/).map((line) => line.trim()).filter(Boolean).forEach((line, index) => {
+    const heading = DESCRIPTION_HEADINGS.find((item) =>
+      line.toLocaleLowerCase('vi').startsWith(item.toLocaleLowerCase('vi'))
+    )
+    const isBullet = /^[+•-]\s*/.test(line)
+    const content = line.replace(/^[+•-]\s*/, '').trim()
+    const headingText = heading ? line.slice(0, heading.length).replace(/:$/, '') : null
+
+    if (headingText?.toLocaleLowerCase('vi') === 'hướng dẫn sử dụng' || headingText?.toLocaleLowerCase('vi') === 'lưu ý nhỏ') {
+      section = 'care'
+      result.care.push({ id: `${index}-${line.slice(0, 20)}`, heading: headingText, content: line.slice(heading.length).trim(), isBullet: false })
+      return
+    }
+    if (headingText?.toLocaleLowerCase('vi') === 'chính sách đổi') {
+      section = 'policy'
+      const content = line.slice(heading.length).trim()
+      if (content) {
+        result.policy.push({ id: `${index}-${line.slice(0, 20)}`, heading: null, content, isBullet: false })
+      }
+      return
+    }
+
+    result[section].push({
+      id: `${index}-${line.slice(0, 20)}`,
+      heading: headingText,
+      content: heading ? line.slice(heading.length).trim() : content,
+      isBullet,
+    })
+  })
+
+  return result
 }
 
 export default function ChiTietSanPhamPage({ id }) {
   const { showToast } = useToast()
+  const { user } = useAuth()
   const [product, setProduct] = useState(null)
   const [variants, setVariants] = useState([])
   const [loading, setLoading] = useState(true)
@@ -30,72 +137,111 @@ export default function ChiTietSanPhamPage({ id }) {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
   const [selectedColorId, setSelectedColorId] = useState(null)
   const [selectedSizeId, setSelectedSizeId] = useState(null)
-  const [isSeedFallback, setIsSeedFallback] = useState(false)
   const [quantity, setQuantity] = useState(1)
   const [isWishlist, setIsWishlist] = useState(false)
   const [showSizeGuide, setShowSizeGuide] = useState(false)
   const [openAccordion, setOpenAccordion] = useState('mota')
+  const [recommendedProducts, setRecommendedProducts] = useState([])
+  const [recentlyViewedProducts, setRecentlyViewedProducts] = useState([])
+  const [recentProductsOffset, setRecentProductsOffset] = useState(0)
+  const [recentProductsAtEnd, setRecentProductsAtEnd] = useState(false)
+  const recentProductsViewportRef = useRef(null)
 
-  const loadHomepageFallback = () => {
-    try {
-      const raw = sessionStorage.getItem(`torano-pdp-selection:${id}`)
-      if (!raw) return false
-      const selection = JSON.parse(raw)
-      const source = selection.product
-      if (!source?.name || String(source.id) !== String(id)) return false
-
-      const fallbackColorIds = {
-        5: [12, 1, 9, 4],
-        6: [13, 1, 9, 4, 12],
-        7: [14],
-        8: [15],
-      }
-      const colors = (source.colors || []).map((color, index) => ({
-        ...color,
-        id: color.id ?? fallbackColorIds[id]?.[index] ?? index + 1,
-      }))
-      const sizes = source.sizes || []
-      const variants = colors.flatMap((color) => sizes.map((size, index) => ({
-        id: null,
-        maSanPham: Number(id),
-        maMau: color.id,
-        tenMau: color.name,
-        maKichThuoc: source.sizeIds?.[size] ?? index + 1,
-        tenKichThuoc: size,
-        soLuongTon: source.stockByColorSize?.[`${color.id}:${source.sizeIds?.[size] ?? index + 1}`] ?? 0,
-        donGia: source.price,
-        tinhTrang: 'DANG_BAN',
-      })))
-
-      setProduct({
-        maSanPham: Number(id),
-        tenSanPham: source.name,
-        tinhTrang: 'DANG_BAN',
-        tenDanhMuc: 'Áo Sơ Mi',
-        hinhAnh: source.img ? [source.img] : [],
-        moTa: '',
-      })
-      setVariants(variants)
-
-      const params = new URLSearchParams(window.location.search)
-      const selectedColor = colors.find((color) =>
-        String(color.id) === params.get('maMau') || color.name === params.get('tenMau')
-      ) || selection.color || colors[0]
-      const selectedSize = sizes.find((size) =>
-        String(source.sizeIds?.[size]) === params.get('maKichThuoc') || size === params.get('tenKichThuoc')
-      ) || selection.size || sizes[0]
-      const selectedVariant = variants.find((variant) =>
-        variant.maMau === selectedColor?.id && variant.tenKichThuoc === selectedSize
-      )
-
-      setSelectedColorId(selectedVariant?.maMau ?? selectedColor?.id ?? null)
-      setSelectedSizeId(selectedVariant?.maKichThuoc ?? null)
-      setIsSeedFallback(true)
-      return true
-    } catch {
-      return false
-    }
+  const moveRecentProducts = (direction) => {
+    const viewport = recentProductsViewportRef.current
+    const card = viewport?.querySelector('.owen-pdp-product-card')
+    if (!viewport || !card) return
+    const gap = Number.parseFloat(window.getComputedStyle(viewport.firstElementChild).gap) || 0
+    viewport.scrollBy({ left: direction * (card.getBoundingClientRect().width + gap), behavior: 'smooth' })
   }
+
+  useEffect(() => {
+    setRecentProductsOffset(0)
+    const viewport = recentProductsViewportRef.current
+    if (!viewport) return undefined
+    viewport.scrollLeft = 0
+    const frame = window.requestAnimationFrame(() => {
+      setRecentProductsAtEnd(viewport.scrollWidth <= viewport.clientWidth + 2)
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [recentlyViewedProducts])
+
+  useEffect(() => {
+    const syncWishlist = () => {
+      const wishlist = getWishlist(user)
+      setIsWishlist(wishlist.some((item) => String(item.maSanPham ?? item.id) === String(id)))
+    }
+    syncWishlist()
+    window.addEventListener('torano:wishlist-updated', syncWishlist)
+    window.addEventListener('storage', syncWishlist)
+    return () => {
+      window.removeEventListener('torano:wishlist-updated', syncWishlist)
+      window.removeEventListener('storage', syncWishlist)
+    }
+  }, [id, user])
+
+  useEffect(() => {
+    const imageCount = Array.isArray(product?.hinhAnh)
+      ? product.hinhAnh.filter(Boolean).length
+      : 0
+    if (loading || imageCount < 2) return undefined
+
+    const timer = window.setInterval(() => {
+      setSelectedImageIndex((current) => (current + 1) % imageCount)
+    }, 4000)
+
+    return () => window.clearInterval(timer)
+  }, [loading, product])
+
+  useEffect(() => {
+    if (loading || !product || String(product.maSanPham) !== String(id)) return undefined
+
+    let cancelled = false
+    const storageKey = 'torano-recently-viewed'
+    let previousIds = []
+    try {
+      const savedIds = JSON.parse(localStorage.getItem(storageKey) || '[]')
+      if (Array.isArray(savedIds)) previousIds = savedIds.map(String)
+    } catch {}
+
+    const currentId = String(product.maSanPham)
+    const recentIds = [currentId, ...previousIds.filter((savedId) => savedId !== currentId)].slice(0, 12)
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(recentIds))
+    } catch {}
+
+    Promise.all([sanPhamApi.getAll(), sanPhamApi.getAllChiTiet()]).then(([productsResponse, variantsResponse]) => {
+      if (cancelled) return
+      const allProducts = (productsResponse?.data || []).filter((item) => item.tinhTrang === 'DANG_BAN')
+      const variantsByProduct = new Map()
+      for (const variant of variantsResponse?.data || []) {
+        const key = String(variant.maSanPham)
+        const productVariants = variantsByProduct.get(key) || []
+        productVariants.push(variant)
+        variantsByProduct.set(key, productVariants)
+      }
+      const cardDataById = new Map(allProducts.map((item) => [
+        String(item.maSanPham),
+        toProductCardData(item, variantsByProduct.get(String(item.maSanPham)) || []),
+      ]))
+      setRecommendedProducts(allProducts
+        .filter((item) => String(item.maSanPham) !== currentId && String(item.maDanhMuc) === String(product.maDanhMuc))
+        .slice(0, 8)
+        .map((item) => cardDataById.get(String(item.maSanPham))))
+      setRecentlyViewedProducts(recentIds
+        .slice(1)
+        .map((recentId) => cardDataById.get(recentId))
+        .filter(Boolean)
+        .slice(0, 8))
+    }).catch(() => {
+      if (!cancelled) {
+        setRecommendedProducts([])
+        setRecentlyViewedProducts([])
+      }
+    })
+
+    return () => { cancelled = true }
+  }, [id, loading, product?.maSanPham, product?.maDanhMuc])
 
   const fetchProductAndVariants = async () => {
     setLoading(true)
@@ -107,11 +253,11 @@ export default function ChiTietSanPhamPage({ id }) {
       ])
       const prodData = productRes?.data
       const varsData = variantsRes?.data || []
+      const activeVariants = varsData.filter((variant) => variant.tinhTrang === 'DANG_BAN')
       setProduct(prodData)
-      setVariants(varsData)
-      setIsSeedFallback(false)
+      setVariants(activeVariants)
 
-      if (varsData.length > 0) {
+      if (activeVariants.length > 0) {
         const params = new URLSearchParams(window.location.search)
         const requestedColorId = params.get('maMau')
         const requestedSizeId = params.get('maKichThuoc')
@@ -123,19 +269,17 @@ export default function ChiTietSanPhamPage({ id }) {
         const sizeMatches = (variant) =>
           (requestedSizeId && String(variant.maKichThuoc) === requestedSizeId) ||
           (requestedSizeName && variant.tenKichThuoc === requestedSizeName)
-        const exactVariant = varsData.find((variant) => colorMatches(variant) && sizeMatches(variant))
-        const colorVariant = varsData.find(colorMatches)
-        const initialVariant = exactVariant || colorVariant || varsData[0]
-        const matchingSize = varsData.find((variant) =>
+        const exactVariant = activeVariants.find((variant) => colorMatches(variant) && sizeMatches(variant))
+        const colorVariant = activeVariants.find(colorMatches)
+        const initialVariant = exactVariant || colorVariant || activeVariants[0]
+        const matchingSize = activeVariants.find((variant) =>
           variant.maMau === initialVariant.maMau && sizeMatches(variant)
         )
         setSelectedColorId(initialVariant.maMau)
         setSelectedSizeId(matchingSize?.maKichThuoc || initialVariant.maKichThuoc)
       }
     } catch (err) {
-      if (!loadHomepageFallback()) {
-        setError(err.message || 'Không thể tải thông tin sản phẩm')
-      }
+      setError(err.message || 'Không thể tải thông tin sản phẩm')
     } finally {
       setLoading(false)
     }
@@ -218,11 +362,22 @@ export default function ChiTietSanPhamPage({ id }) {
 
   const uniqueColors = Array.from(
     new Map(
-      variants.map((v) => [v.maMau, { id: v.maMau, name: v.tenMau }])
+      variants.filter((v) => v.tinhTrang === 'DANG_BAN').map((v) => [v.maMau, { id: v.maMau, name: v.tenMau }])
     ).values()
   )
 
   const activeColor = uniqueColors.find((c) => c.id === selectedColorId) || uniqueColors[0]
+  const descriptionSections = formatDescription(product.moTa)
+  const descriptionItems = descriptionSections.description
+  const renderDescriptionItems = (items) => (
+    items.map((item) => (
+      <div className={`owen-description-line${item.isBullet ? ' is-bullet' : ''}`} key={item.id}>
+        {item.heading && <strong className="owen-description-heading">{item.heading}</strong>}
+        {item.isBullet && <span className="owen-description-bullet" aria-hidden="true">•</span>}
+        {item.content && <span>{item.content}</span>}
+      </div>
+    ))
+  )
 
   const sizesForColor = variants.filter((v) => v.maMau === activeColor?.id)
   const uniqueSizes = Array.from(
@@ -236,8 +391,8 @@ export default function ChiTietSanPhamPage({ id }) {
   ) || sizesForColor[0] || variants[0]
 
   const hasPromotion = Boolean(selectedVariant?.coKhuyenMai && selectedVariant?.phanTramGiam > 0)
-  const currentPrice = Number(selectedVariant?.donGia || 399000)
-  const originalPrice = Number(selectedVariant?.giaGoc || (hasPromotion ? Math.round(currentPrice / (1 - selectedVariant.phanTramGiam / 100)) : currentPrice))
+  const currentPrice = Number(selectedVariant?.donGia ?? 0)
+  const originalPrice = Number(selectedVariant?.giaGoc ?? (hasPromotion ? Math.round(currentPrice / (1 - selectedVariant.phanTramGiam / 100)) : currentPrice))
   const discountPercent = selectedVariant?.phanTramGiam ? Math.round(Number(selectedVariant.phanTramGiam)) : 0
   const availableStock = selectedVariant?.soLuongTon ?? 0
   const isOutOfStock = availableStock <= 0
@@ -261,10 +416,6 @@ export default function ChiTietSanPhamPage({ id }) {
   }
 
   const handleAddToCart = async () => {
-    if (isSeedFallback) {
-      showToast('Sản phẩm đang hiển thị từ dữ liệu SQL dự phòng, chưa có biến thể trong database để thêm vào giỏ.')
-      return
-    }
     if (!selectedVariant) {
       showToast('Vui lòng chọn màu sắc và kích cỡ')
       return
@@ -332,10 +483,6 @@ export default function ChiTietSanPhamPage({ id }) {
   }
 
   const handleBuyNow = () => {
-    if (isSeedFallback) {
-      showToast('Sản phẩm đang hiển thị từ dữ liệu SQL dự phòng, chưa có biến thể trong database để đặt mua.')
-      return
-    }
     if (!selectedVariant) {
       showToast('Vui lòng chọn màu sắc và kích cỡ')
       return
@@ -352,7 +499,7 @@ export default function ChiTietSanPhamPage({ id }) {
       tenSp: product.tenSanPham,
       hinhAnh: images[selectedImageIndex] || images[0],
       mauSac: activeColor?.name || '',
-      mauSacHex: COLOR_HEX_MAP[activeColor?.name] || '#1A1A1A',
+      mauSacHex: resolveColorHex(activeColor?.name),
       kichThuoc: selectedVariant.tenKichThuoc,
       donGia: currentPrice,
       soLuong: quantity,
@@ -418,8 +565,9 @@ export default function ChiTietSanPhamPage({ id }) {
               type="button"
               className={`owen-wishlist-toggle ${isWishlist ? 'active' : ''}`}
               onClick={() => {
-                setIsWishlist(!isWishlist)
-                showToast(isWishlist ? 'Đã xóa khỏi yêu thích' : 'Đã thêm vào danh sách yêu thích')
+                const { added } = toggleWishlistProduct(user, product)
+                setIsWishlist(added)
+                showToast(added ? 'Đã thêm vào danh sách yêu thích' : 'Đã xóa khỏi yêu thích')
               }}
               aria-label="Yêu thích sản phẩm"
               style={{ width: '42px', height: '42px', borderRadius: '50%', border: '1px solid #E5E5E5', background: '#FFFFFF', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', color: isWishlist ? '#DB2C38' : '#656565' }}
@@ -434,7 +582,7 @@ export default function ChiTietSanPhamPage({ id }) {
 
           <div className="owen-pdp-prices" style={{ display: 'flex', alignItems: 'baseline', gap: '14px', marginBottom: '12px' }}>
             <span className="owen-pdp-price-current" style={{ fontSize: '28px', fontWeight: 700, color: '#000000' }}>
-              {currentPrice.toLocaleString('vi-VN')} đ
+              {selectedVariant ? `${currentPrice.toLocaleString('vi-VN')} đ` : 'Chưa có giá'}
             </span>
             {hasPromotion && (
               <>
@@ -459,7 +607,7 @@ export default function ChiTietSanPhamPage({ id }) {
               </div>
               <div className="owen-swatch-list" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
                 {uniqueColors.map((color) => {
-                  const hex = COLOR_HEX_MAP[color.name] || '#1A1A1A'
+                  const hex = resolveColorHex(color.name)
                   const isActive = activeColor?.id === color.id
                   return (
                     <button
@@ -611,12 +759,18 @@ export default function ChiTietSanPhamPage({ id }) {
               </button>
               {openAccordion === 'mota' && (
                 <div className="owen-accordion-content" style={{ padding: '0 0 18px', fontSize: '14px', lineHeight: 1.7, color: '#444444' }}>
-                  <p>{product.moTa || 'Sản phẩm thời trang cao cấp Torano với chất liệu thoáng mát, co giãn linh hoạt và chuẩn phom dáng.'}</p>
+                  {descriptionItems.length > 0 ? (
+                    <div className="owen-product-description">
+                      {renderDescriptionItems(descriptionItems)}
+                    </div>
+                  ) : (
+                    <p className="owen-product-description-empty">Sản phẩm chưa có mô tả.</p>
+                  )}
                 </div>
               )}
             </div>
 
-            <div className="owen-accordion-card" style={{ borderBottom: '1px solid #E5E5E5' }}>
+            {descriptionSections.care.length > 0 && <div className="owen-accordion-card" style={{ borderBottom: '1px solid #E5E5E5' }}>
               <button
                 type="button"
                 className="owen-accordion-toggle"
@@ -627,37 +781,82 @@ export default function ChiTietSanPhamPage({ id }) {
                 <span style={{ fontSize: '18px' }}>{openAccordion === 'hd' ? '−' : '+'}</span>
               </button>
               {openAccordion === 'hd' && (
-                <div className="owen-accordion-content" style={{ padding: '0 0 18px', fontSize: '14px', lineHeight: 1.7, color: '#444444' }}>
-                  <ul style={{ margin: 0, paddingLeft: '20px' }}>
-                    <li style={{ marginBottom: '6px' }}>Giặt máy với chu kỳ trung bình và vòng quay ngắn, không ngâm.</li>
-                    <li style={{ marginBottom: '6px' }}>Giặt máy ở nhiệt độ tối đa 30 độ C.</li>
-                    <li style={{ marginBottom: '6px' }}>Không được sấy khô để giữ bền phom dáng sợi dệt.</li>
-                    <li style={{ marginBottom: '6px' }}>Ủi ở nhiệt độ trung bình (dưới 150 độ C).</li>
-                    <li style={{ marginBottom: '6px' }}>Không sử dụng hóa chất tẩy rửa mạnh.</li>
-                  </ul>
+                <div className="owen-accordion-content owen-product-description" style={{ padding: '0 0 18px', fontSize: '14px', lineHeight: 1.7, color: '#444444' }}>
+                  {renderDescriptionItems(descriptionSections.care)}
                 </div>
               )}
-            </div>
+            </div>}
 
-            <div className="owen-accordion-card" style={{ borderBottom: '1px solid #E5E5E5' }}>
+            {descriptionSections.policy.length > 0 && <div className="owen-accordion-card" style={{ borderBottom: '1px solid #E5E5E5' }}>
               <button
                 type="button"
                 className="owen-accordion-toggle"
                 onClick={() => setOpenAccordion(openAccordion === 'cs' ? '' : 'cs')}
                 style={{ width: '100%', padding: '18px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'none', border: 'none', fontSize: '15px', fontWeight: 600, textTransform: 'uppercase', color: '#000000', cursor: 'pointer' }}
               >
-                <span>GIAO HÀNG / ĐỔI HÀNG</span>
+                <span>CHÍNH SÁCH ĐỔI HÀNG</span>
                 <span style={{ fontSize: '18px' }}>{openAccordion === 'cs' ? '−' : '+'}</span>
               </button>
               {openAccordion === 'cs' && (
-                <div className="owen-accordion-content" style={{ padding: '0 0 18px', fontSize: '14px', lineHeight: 1.7, color: '#444444' }}>
-                  <p>Hỗ trợ đổi trả miễn phí trong vòng 7 ngày kể từ ngày nhận hàng với sản phẩm còn nguyên tem mác, chưa qua giặt là. Giao hàng toàn quốc từ 2 - 4 ngày làm việc.</p>
+                <div className="owen-accordion-content owen-product-description" style={{ padding: '0 0 18px', fontSize: '14px', lineHeight: 1.7, color: '#444444' }}>
+                  {renderDescriptionItems(descriptionSections.policy)}
                 </div>
               )}
-            </div>
+            </div>}
           </div>
         </div>
       </div>
+
+      {recommendedProducts.length > 0 && (
+        <section className="owen-pdp-product-shelf" aria-labelledby="owen-related-products-title">
+          <h2 id="owen-related-products-title">GỢI Ý SẢN PHẨM CÙNG DANH MỤC</h2>
+          <div className="grid c4 owen-pdp-product-grid">
+            {recommendedProducts.map((item) => (
+              <div className="owen-pdp-product-card" key={item.id}>
+                <ProductCard product={item} />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {recentlyViewedProducts.length > 0 && (
+        <section className="owen-pdp-product-shelf owen-recent-products-shelf" aria-labelledby="owen-recent-products-title">
+          <div className="owen-pdp-shelf-heading-row">
+            <h2 id="owen-recent-products-title">SẢN PHẨM BẠN ĐÃ XEM</h2>
+            {recentlyViewedProducts.length > 1 && (
+              <div className="owen-pdp-shelf-controls" aria-label="Điều hướng sản phẩm đã xem">
+                <button type="button" aria-label="Sản phẩm đã xem trước" onClick={() => moveRecentProducts(-1)} disabled={recentProductsOffset === 0}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" /></svg>
+                </button>
+                <button type="button" aria-label="Sản phẩm đã xem tiếp theo" onClick={() => moveRecentProducts(1)} disabled={recentProductsAtEnd}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" /></svg>
+                </button>
+              </div>
+            )}
+          </div>
+          <div
+            className="owen-recent-products-viewport"
+            ref={recentProductsViewportRef}
+            onScroll={(event) => {
+              const viewport = event.currentTarget
+              const track = viewport.firstElementChild
+              const card = track?.firstElementChild
+              const gap = Number.parseFloat(window.getComputedStyle(track).gap) || 0
+              setRecentProductsOffset(card ? Math.round(viewport.scrollLeft / (card.getBoundingClientRect().width + gap)) : 0)
+              setRecentProductsAtEnd(viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - 2)
+            }}
+          >
+            <div className="owen-recent-products-track">
+              {recentlyViewedProducts.map((item) => (
+                <div className="owen-pdp-product-card" key={item.id}>
+                  <ProductCard product={item} />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {showSizeGuide && (
         <div className="owen-size-modal-backdrop" onClick={() => setShowSizeGuide(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0, 0, 0, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>

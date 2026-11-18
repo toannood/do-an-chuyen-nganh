@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import ClientLink from '../../components/ClientLink'
 import { donHangApi } from './donHangApi'
+import { sanPhamApi } from '../sanpham/sanPhamApi'
+import { getWishlist, setWishlist } from '../sanpham/wishlistStorage'
 import { useAuth } from '../../context/AuthContext'
 import './DonHangPage.css'
 
@@ -38,6 +40,48 @@ export default function DonHangPage({ onNavigate }) {
   const [selectedOrder, setSelectedOrder] = useState(null)
   const [activeTab, setActiveTab] = useState('online')
   const [cancelling, setCancelling] = useState(false)
+  const [wishlistProducts, setWishlistProducts] = useState([])
+  const [wishlistLoading, setWishlistLoading] = useState(false)
+
+  useEffect(() => {
+    let mounted = true
+    const loadWishlist = async () => {
+      const saved = getWishlist(currentUser)
+      if (saved.length === 0) {
+        if (mounted) setWishlistProducts([])
+        return
+      }
+      setWishlistLoading(true)
+      try {
+        const response = await sanPhamApi.getAll()
+        const products = response?.data || []
+        const savedIds = new Set(saved.map((item) => String(item.maSanPham ?? item.id)))
+        const merged = savedIds.size > 0
+          ? products.filter((item) => savedIds.has(String(item.maSanPham ?? item.id)))
+          : saved
+        if (mounted) {
+          setWishlistProducts(merged)
+          setWishlist(currentUser, merged)
+        }
+      } catch {
+        if (mounted) setWishlistProducts(saved)
+      } finally {
+        if (mounted) setWishlistLoading(false)
+      }
+    }
+    loadWishlist()
+
+    const syncWishlist = () => {
+      setWishlistProducts(getWishlist(currentUser))
+    }
+    window.addEventListener('torano:wishlist-updated', syncWishlist)
+    window.addEventListener('storage', syncWishlist)
+    return () => {
+      mounted = false
+      window.removeEventListener('torano:wishlist-updated', syncWishlist)
+      window.removeEventListener('storage', syncWishlist)
+    }
+  }, [currentUser])
 
   const handleCancelOrder = async () => {
     if (!selectedOrder) return
@@ -249,16 +293,42 @@ export default function DonHangPage({ onNavigate }) {
     return (
       <div className="owen-subview-container">
         <h2 className="owen-subview-heading">DANH SÁCH YÊU THÍCH</h2>
-        <div className="owen-empty-subview">
-          <div className="owen-empty-subview-icon">♥</div>
-          <h3 className="owen-empty-subview-title">DANH SÁCH YÊU THÍCH ĐANG TRỐNG</h3>
-          <p className="owen-empty-subview-desc">
-            Hãy khám phá các mẫu thời trang nam mới nhất và nhấn nút yêu thích để lưu lại những trang phục bạn ưng ý nhất.
-          </p>
-          <ClientLink className="owen-subview-primary-btn" href="/san-pham">
-            KHÁM PHÁ SẢN PHẨM
-          </ClientLink>
-        </div>
+        {wishlistLoading ? (
+          <p>Đang tải danh sách yêu thích...</p>
+        ) : wishlistProducts.length === 0 ? (
+          <div className="owen-empty-subview">
+            <div className="owen-empty-subview-icon">♥</div>
+            <h3 className="owen-empty-subview-title">DANH SÁCH YÊU THÍCH ĐANG TRỐNG</h3>
+            <p className="owen-empty-subview-desc">
+              Hãy khám phá các mẫu thời trang nam mới nhất và nhấn nút yêu thích để lưu lại những trang phục bạn ưng ý nhất.
+            </p>
+            <ClientLink className="owen-subview-primary-btn" href="/san-pham">
+              KHÁM PHÁ SẢN PHẨM
+            </ClientLink>
+          </div>
+        ) : (
+          <div className="owen-wishlist-grid">
+            {wishlistProducts.map((product) => (
+              <article className="owen-wishlist-card" key={product.maSanPham ?? product.id}>
+                <ClientLink href={`/san-pham/${product.maSanPham ?? product.id}`} className="owen-wishlist-card-link">
+                  <img src={product.hinhAnh?.[0] || '/images/product-placeholder.png'} alt={product.tenSanPham || product.name || 'Sản phẩm'} />
+                  <h3>{product.tenSanPham || product.name}</h3>
+                </ClientLink>
+                <button
+                  type="button"
+                  className="owen-wishlist-remove"
+                  onClick={() => {
+                    const next = wishlistProducts.filter((item) => String(item.maSanPham ?? item.id) !== String(product.maSanPham ?? product.id))
+                    setWishlist(currentUser, next)
+                    setWishlistProducts(next)
+                  }}
+                >
+                  Xóa khỏi yêu thích
+                </button>
+              </article>
+            ))}
+          </div>
+        )}
       </div>
     )
   }

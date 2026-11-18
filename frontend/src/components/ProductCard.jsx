@@ -35,11 +35,6 @@ function ProductCard({ product = {}, compact = false }) {
     event?.preventDefault()
     const query = params.toString()
     const target = `/san-pham/${product.id}${query ? `?${query}` : ''}`
-    try {
-      sessionStorage.setItem(`torano-pdp-selection:${product.id}`, JSON.stringify({ product, color: selectedColor, size }))
-    } catch {
-      // The product detail page can still load from the API if session storage is unavailable.
-    }
     window.location.assign(target)
   }
 

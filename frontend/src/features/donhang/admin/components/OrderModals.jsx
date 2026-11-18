@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ORDER_STATUSES } from '../donHangMockData'
+import { ORDER_FILTER_STATUSES } from '../donHangMockData'
 import { OrderIcon } from './IconSprite'
 import { useMemo } from 'react'
 
@@ -22,8 +22,6 @@ function ConfirmOrderModal({ type, order, onClose, onConfirm, isBusy = false }) 
 
   if (!type || !order) return null
   const approve = type === 'approve'
-  const ship = type === 'ship'
-  const complete = type === 'complete'
 
   let title = `Xóa đơn hàng #${order.id}?`
   let desc = 'Đơn hàng sẽ bị xóa khỏi danh sách. Thao tác này không thể hoàn tác.'
@@ -35,18 +33,6 @@ function ConfirmOrderModal({ type, order, onClose, onConfirm, isBusy = false }) 
     title = `Duyệt đơn hàng #${order.id}?`
     desc = 'Đơn hàng sẽ được chuyển sang trạng thái “Chờ vận chuyển”.'
     confirmText = 'Duyệt đơn'
-    iconName = 'check'
-    modalClass = 'is-approve'
-  } else if (ship) {
-    title = `Chuyển giao hàng đơn #${order.id}?`
-    desc = 'Đơn hàng sẽ được chuyển sang trạng thái “Đang giao”.'
-    confirmText = 'Giao hàng'
-    iconName = 'truck'
-    modalClass = 'is-approve'
-  } else if (complete) {
-    title = `Xác nhận hoàn thành đơn #${order.id}?`
-    desc = 'Đơn hàng đã được giao thành công và hoàn tất.'
-    confirmText = 'Hoàn thành'
     iconName = 'check'
     modalClass = 'is-approve'
   }
@@ -66,7 +52,7 @@ function ConfirmOrderModal({ type, order, onClose, onConfirm, isBusy = false }) 
   )
 }
 
-function OrderFilterModal({ isOpen, selectedStatuses, onClose, onApply }) {
+function OrderFilterModal({ isOpen, selectedStatuses, statuses = ORDER_FILTER_STATUSES, onClose, onApply }) {
   const [draftStatuses, setDraftStatuses] = useState(selectedStatuses)
 
   useEffect(() => {
@@ -93,10 +79,10 @@ function OrderFilterModal({ isOpen, selectedStatuses, onClose, onApply }) {
       <section className="admin-order-modal admin-order-filter-modal" role="dialog" aria-modal="true" aria-labelledby="admin-order-filter-title" onMouseDown={(event) => event.stopPropagation()}>
         <h2 id="admin-order-filter-title">Lọc theo trạng thái</h2>
         <label className="admin-order-filter-modal-option is-all">
-          <input type="checkbox" checked={draftStatuses.length === ORDER_STATUSES.length} onChange={(event) => setDraftStatuses(event.target.checked ? ORDER_STATUSES : [])} />
+          <input type="checkbox" checked={draftStatuses.length === statuses.length} onChange={(event) => setDraftStatuses(event.target.checked ? statuses : [])} />
           Chọn tất cả
         </label>
-        {ORDER_STATUSES.map((status) => (
+        {statuses.map((status) => (
           <label className="admin-order-filter-modal-option" key={status}>
             <input type="checkbox" checked={draftStatuses.includes(status)} onChange={() => toggle(status)} />
             {status}

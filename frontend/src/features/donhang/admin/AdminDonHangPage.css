@@ -213,14 +213,23 @@
 .admin-order-detail-products h2 { padding: 17px 18px; }
 .admin-order-detail-table-scroll { overflow-x: auto; }
 .admin-order-detail-table-scroll table { width: 100%; min-width: 760px; border-collapse: collapse; font-size: 11px; }
-.admin-order-detail-table-scroll th { padding: 11px 12px; border-block: 1px solid var(--orders-line); background: #fbfaf7; color: #77736b; font-size: 9px; text-align: left; white-space: nowrap; }
-.admin-order-detail-table-scroll td { padding: 12px; border-bottom: 1px solid #f0eee9; }
+.admin-order-products-table { table-layout: fixed; }
+.admin-order-product-code-col { width: 9%; }
+.admin-order-product-name-col { width: 35%; }
+.admin-order-product-color-col { width: 12%; }
+.admin-order-product-size-col { width: 10%; }
+.admin-order-product-quantity-col { width: 10%; }
+.admin-order-product-price-col { width: 12%; }
+.admin-order-product-subtotal-col { width: 12%; }
+.admin-order-detail-table-scroll th { padding: 11px 12px; border-block: 1px solid var(--orders-line); background: #fbfaf7; color: #77736b; font-size: 9px; text-align: left; vertical-align: middle; white-space: nowrap; }
+.admin-order-detail-table-scroll td { padding: 12px; border-bottom: 1px solid #f0eee9; vertical-align: middle; }
 .admin-order-detail-table-scroll .is-right { text-align: right; }
 .admin-order-detail-table-scroll .is-center { text-align: center; }
 .admin-order-product-name { display: flex; align-items: center; gap: 9px; min-width: 250px; }
 .admin-order-product-name > span { display: grid; width: 34px; height: 34px; flex: 0 0 auto; place-items: center; border-radius: 8px; background: #f5f2eb; color: #8a6b38; }
 .admin-order-product-name svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
 .admin-order-product-name strong { font-size: 11px; line-height: 1.4; }
+.admin-order-product-code { color: #625f58; white-space: nowrap; }
 .admin-order-totals { display: grid; gap: 10px; max-width: 330px; margin: 0 18px 17px auto; padding-top: 14px; }
 .admin-order-totals > div { display: flex; justify-content: space-between; gap: 24px; color: var(--orders-muted); font-size: 11px; }
 .admin-order-totals .is-grand-total { margin-top: 2px; padding-top: 12px; border-top: 1px solid var(--orders-line); color: var(--orders-ink); font-size: 13px; }

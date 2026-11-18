@@ -4,7 +4,7 @@ import { OrderIcon } from './IconSprite'
 const MONEY = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 })
 const DATE = new Intl.DateTimeFormat('vi-VN')
 
-function OrderDetail({ order, onBack, onApprove, onShip, onComplete, onDelete }) {
+function OrderDetail({ order, onBack, onApprove, onDelete }) {
   if (!order) return null
   const currentStep = ORDER_STATUSES.indexOf(order.status)
   const subtotal = order.items.reduce((sum, item) => sum + item.qty * item.price, 0)
@@ -25,10 +25,6 @@ function OrderDetail({ order, onBack, onApprove, onShip, onComplete, onDelete })
                 <button type="button" className="admin-order-detail-approve" onClick={() => onApprove(order.id)}><OrderIcon name="check" />Duyệt đơn</button>
                 <button type="button" className="admin-order-detail-delete" onClick={() => onDelete(order.id)}><OrderIcon name="trash" />Xóa đơn</button>
               </>
-            ) : order.status === ORDER_STATUSES[1] ? (
-              <button type="button" className="admin-order-detail-approve" onClick={() => onShip(order.id)}><OrderIcon name="truck" />Chuyển giao hàng</button>
-            ) : order.status === ORDER_STATUSES[2] ? (
-              <button type="button" className="admin-order-detail-approve" onClick={() => onComplete(order.id)}><OrderIcon name="check" />Xác nhận hoàn thành</button>
             ) : null}
           </div>
         </div>
@@ -84,12 +80,22 @@ function OrderDetail({ order, onBack, onApprove, onShip, onComplete, onDelete })
       <section className="admin-order-detail-products">
         <h2>Sản phẩm trong đơn</h2>
         <div className="admin-order-detail-table-scroll">
-          <table>
-            <thead><tr><th>Sản phẩm</th><th>Mã SP</th><th>Màu</th><th>Kích thước</th><th className="is-center">Số lượng</th><th className="is-right">Giá bán</th><th className="is-right">Thành tiền</th></tr></thead>
+          <table className="admin-order-products-table">
+            <colgroup>
+              <col className="admin-order-product-code-col" />
+              <col className="admin-order-product-name-col" />
+              <col className="admin-order-product-color-col" />
+              <col className="admin-order-product-size-col" />
+              <col className="admin-order-product-quantity-col" />
+              <col className="admin-order-product-price-col" />
+              <col className="admin-order-product-subtotal-col" />
+            </colgroup>
+            <thead><tr><th>Mã SP</th><th>Sản phẩm</th><th>Màu</th><th>Kích thước</th><th className="is-center">Số lượng</th><th className="is-right">Giá bán</th><th className="is-right">Thành tiền</th></tr></thead>
             <tbody>{order.items.map((item) => (
               <tr key={item.sku}>
+                <td className="admin-order-product-code">#{item.sku.replace('SP', '')}</td>
                 <td><div className="admin-order-product-name"><strong>{item.name}</strong></div></td>
-                <td>#{item.sku.replace('SP', '')}</td><td>{item.color}</td><td>{item.size}</td>
+                <td>{item.color}</td><td>{item.size}</td>
                 <td className="is-center">{item.qty}</td><td className="is-right">{MONEY.format(item.price)}</td>
                 <td className="is-right"><strong>{MONEY.format(item.qty * item.price)}</strong></td>
               </tr>

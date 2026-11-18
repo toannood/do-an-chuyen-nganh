@@ -50,7 +50,7 @@ public class DemoDonHangSeeder {
 
     @Transactional
     public void seedIfEmpty() {
-        if (donHangRepository.existsByGhiChuStartingWith("DEMO_ADMIN_ORDER")) {
+        if (donHangRepository.count() > 0) {
             return;
         }
 

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ORDER_STATUSES, getOrderTotal } from '../donHangMockData'
+import { ORDER_FILTER_STATUSES, ORDER_STATUSES, getOrderTotal } from '../donHangMockData'
 import { OrderIcon } from './IconSprite'
 
 const AVATAR_COLORS = ['#c8963e', '#2563b8', '#7c3aed', '#1e8a4c', '#c0392b', '#0e7490']
@@ -30,8 +30,6 @@ function OrderTable({
   onSort,
   onOpenOrder,
   onApprove,
-  onShip,
-  onComplete,
   onDelete,
 }) {
   const [pageSize, setPageSize] = useState(10)
@@ -100,7 +98,7 @@ function OrderTable({
                 <th>
                   <button
                     type="button"
-                    className={`admin-order-th-action${selectedStatuses.length < ORDER_STATUSES.length ? ' is-filtered' : ''}`}
+                    className={`admin-order-th-action${selectedStatuses.length < ORDER_FILTER_STATUSES.length ? ' is-filtered' : ''}`}
                     onClick={onOpenStatusFilter}
                     aria-haspopup="dialog"
                   >
@@ -130,16 +128,6 @@ function OrderTable({
                       <div className="admin-order-row-actions">
                         <button type="button" className="admin-order-approve" onClick={() => onApprove(order.id)} aria-label={`Duyệt đơn ${order.id}`} title="Duyệt đơn"><OrderIcon name="check" /></button>
                         <button type="button" className="admin-order-delete" onClick={() => onDelete(order.id)} aria-label={`Xóa đơn ${order.id}`} title="Xóa đơn"><OrderIcon name="trash" /></button>
-                      </div>
-                    ) : order.status === ORDER_STATUSES[1] ? (
-                      <div className="admin-order-row-actions">
-                        <button type="button" className="admin-order-approve" onClick={() => onShip(order.id)} aria-label={`Giao hàng ${order.id}`} title="Giao hàng"><OrderIcon name="truck" /></button>
-                        <button type="button" className="admin-order-view-action" onClick={() => onOpenOrder(order.id)}>Xem</button>
-                      </div>
-                    ) : order.status === ORDER_STATUSES[2] ? (
-                      <div className="admin-order-row-actions">
-                        <button type="button" className="admin-order-approve" onClick={() => onComplete(order.id)} aria-label={`Hoàn thành ${order.id}`} title="Hoàn tất đơn"><OrderIcon name="check" /></button>
-                        <button type="button" className="admin-order-view-action" onClick={() => onOpenOrder(order.id)}>Xem</button>
                       </div>
                     ) : <button type="button" className="admin-order-view-action" onClick={() => onOpenOrder(order.id)}>Xem</button>}
                   </td>

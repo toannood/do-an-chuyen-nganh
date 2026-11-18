@@ -246,6 +246,12 @@ public class DonHangService {
     }
 
     @Transactional(readOnly = true)
+    public DonHangResponse layChiTietDonHangCuaTaiKhoan(Long maDonHang, Long maTaiKhoan) {
+        findOrderOwnedByAccount(maDonHang, maTaiKhoan);
+        return layChiTietDonHang(maDonHang);
+    }
+
+    @Transactional(readOnly = true)
     public List<DonHangResponse> layTatCaDonHangAdmin() {
         return layTatCaDonHangAdmin(new DonHangAdminFilterRequest());
     }
@@ -329,21 +335,10 @@ public class DonHangService {
         DonHang donHang = donHangRepository.findById(maDonHang)
                 .orElseThrow(() -> new AppException(ErrorCode.DON_HANG_NOT_FOUND));
         if (donHang.getTrangThai() != TrangThaiDonHang.CHO_XAC_NHAN) {
-            throw new IllegalStateException("Chỉ đơn hàng chưa duyệt mới được duyệt.");
+            throw new AppException(ErrorCode.DON_HANG_STATE_CONFLICT,
+                    "Chỉ đơn hàng chưa duyệt mới được duyệt.");
         }
         donHang.setTrangThai(TrangThaiDonHang.DANG_XU_LY);
-        donHangRepository.save(donHang);
-        return layChiTietDonHang(maDonHang);
-    }
-
-    @Transactional
-    public DonHangResponse capNhatTrangThaiAdmin(Long maDonHang, TrangThaiDonHang trangThai) {
-        DonHang donHang = donHangRepository.findById(maDonHang)
-                .orElseThrow(() -> new AppException(ErrorCode.DON_HANG_NOT_FOUND));
-        donHang.setTrangThai(trangThai);
-        if (trangThai == TrangThaiDonHang.HOAN_THANH) {
-            donHang.setTrangThaiThanhToan(TrangThaiThanhToan.DA_THANH_TOAN);
-        }
         donHangRepository.save(donHang);
         return layChiTietDonHang(maDonHang);
     }
@@ -354,7 +349,8 @@ public class DonHangService {
                 .orElseThrow(() -> new AppException(ErrorCode.DON_HANG_NOT_FOUND));
 
         if (donHang.getTrangThai() != TrangThaiDonHang.CHO_XAC_NHAN && donHang.getTrangThai() != TrangThaiDonHang.DANG_XU_LY) {
-            throw new IllegalStateException("Đơn hàng đang giao hoặc đã hoàn thành không thể hủy.");
+            throw new AppException(ErrorCode.DON_HANG_STATE_CONFLICT,
+                    "Đơn hàng đang giao, đã hoàn thành hoặc đã hủy nên không thể hủy.");
         }
 
         donHang.setTrangThai(TrangThaiDonHang.DA_HUY);
@@ -376,6 +372,23 @@ public class DonHangService {
 
         donHangRepository.save(donHang);
         return layChiTietDonHang(maDonHang);
+    }
+
+    @Transactional
+    public DonHangResponse huyDonHangCuaTaiKhoan(Long maDonHang, Long maTaiKhoan) {
+        findOrderOwnedByAccount(maDonHang, maTaiKhoan);
+        return huyDonHang(maDonHang);
+    }
+
+    private DonHang findOrderOwnedByAccount(Long maDonHang, Long maTaiKhoan) {
+        DonHang donHang = donHangRepository.findById(maDonHang)
+                .orElseThrow(() -> new AppException(ErrorCode.DON_HANG_NOT_FOUND));
+        TaiKhoan owner = donHang.getKhachHang() != null ? donHang.getKhachHang().getTaiKhoan() : null;
+        if (owner == null || !maTaiKhoan.equals(owner.getMaTaiKhoan())) {
+            // Return the same response for missing and non-owned orders to avoid ID enumeration.
+            throw new AppException(ErrorCode.DON_HANG_NOT_FOUND);
+        }
+        return donHang;
     }
 
     @Transactional

@@ -8,17 +8,21 @@ export default function DatHangThanhCongPage() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search)
+    const id = params.get('maDonHang')
     const rawOrder = sessionStorage.getItem('torano_last_order')
     if (rawOrder) {
       try {
-        setOrder(JSON.parse(rawOrder))
-        setLoading(false)
-        return
+        const storedOrder = JSON.parse(rawOrder)
+        const storedId = storedOrder.maDonHang || storedOrder.id
+        if (id && String(storedId) === String(id)) {
+          setOrder(storedOrder)
+          setLoading(false)
+          return
+        }
       } catch {}
     }
 
-    const params = new URLSearchParams(window.location.search)
-    const id = params.get('maDonHang')
     if (id) {
       donHangApi.getOrderById(id)
         .then((res) => {

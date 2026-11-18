@@ -16,7 +16,7 @@ spring:
       max-request-size: 50MB
 
   datasource:
-    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:${MYSQL_PORT:3307}/${MYSQL_DATABASE:torano_shop}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8}
+    url: ${SPRING_DATASOURCE_URL:jdbc:mysql://localhost:${MYSQL_PORT:3307}/${MYSQL_DATABASE:torano_shop_mock}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8}
     username: ${SPRING_DATASOURCE_USERNAME:torano_user}
     password: ${SPRING_DATASOURCE_PASSWORD:torano_pass}
     driver-class-name: com.mysql.cj.jdbc.Driver

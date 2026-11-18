@@ -41,7 +41,7 @@ Mở Terminal tại thư mục gốc `Torano-Shop` và chạy:
 docker compose up -d
 ```
 
-- **MySQL 8.0** chạy tại cổng **`3307`** (database: `torano_shop`).
+- **MySQL 8.0** chạy tại cổng **`3307`** (database: `torano_shop_mock`).
 - **phpMyAdmin** chạy tại: 👉 **[http://localhost:8082](http://localhost:8082)** *(Tự động đăng nhập thẳng vào Database, không cần nhập mật khẩu)*.
 
 ---
@@ -96,7 +96,7 @@ Nếu chưa cấu hình key, các câu hỏi ngoài phạm vi và câu hỏi c�
 | :--- | :--- | :--- |
 | **Host** | `localhost` | |
 | **Port** | `3307` | Tránh trùng cổng 3306 của máy cá nhân |
-| **Database** | `torano_shop` | Tự động tạo khi khởi chạy |
+| **Database** | `torano_shop_mock` | Tự động tạo khi khởi chạy |
 | **Username (App)** | `torano_user` | Dùng trong `application.yaml` |
 | **Password (App)** | `torano_pass` | Dùng trong `application.yaml` |
 | **Root Username** | `root` | Quyền quản trị cao nhất |

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import Icon from './Icon'
+import ClientLink from './ClientLink'
 import { chatbotApi } from '../features/chatbot/chatbotApi'
 import { useAuth } from '../context/AuthContext'
 
@@ -11,6 +12,15 @@ const CHAT_SUGGESTIONS = [
   'Cách theo dõi đơn hàng',
 ]
 const MAX_MESSAGE_LENGTH = 500
+const PRODUCT_LINK_PATTERN = /(\/san-pham\/\d+)/g
+
+function renderMessageText(text) {
+  return String(text).split(PRODUCT_LINK_PATTERN).map((part, index) => (
+    /^\/san-pham\/\d+$/.test(part)
+      ? <ClientLink className="chat-product-link" href={part} key={`${part}-${index}`}>Xem sản phẩm ↗</ClientLink>
+      : part
+  ))
+}
 
 function ShopInteractions() {
   const { logout } = useAuth()
@@ -96,7 +106,7 @@ function ShopInteractions() {
       <div className="chat-h"><div>Trợ lý TORANO<small>Thường trả lời ngay</small></div><button type="button" onClick={closeChat} aria-label="Đóng chatbot"><Icon name="close"/></button></div>
       <div className="chat-b" ref={chatBodyRef} aria-live="polite">
         {messages.map((item, index) => <div className="chat-message-wrap" key={`${index}-${item.from}`}>
-          <div className={`msg${item.from === 'me' ? ' me' : ''}`}>{item.text}</div>
+          <div className={`msg${item.from === 'me' ? ' me' : ''}`}>{renderMessageText(item.text)}</div>
           {item.loginRequired && <button type="button" className="chat-login-link" onClick={goToLogin}>Đăng nhập để tra cứu đơn hàng</button>}
           {item.contactUrl && <a className="chat-contact-link" href={item.contactUrl}>Liên hệ Torano</a>}
         </div>)}

@@ -43,6 +43,8 @@
 .chat-suggestions button:hover,.chat-login-link:hover{background:#e8f3ee}
 .chat-login-link{border-radius:4px}
 .chat-contact-link{color:#216b50;text-decoration:underline;font-size:12px;margin-left:4px}
+.chat-product-link{display:inline-flex;align-items:center;min-height:36px;margin-top:3px;padding:0 12px;border:1px solid #2f8f6b;border-radius:18px;color:#216b50;font-size:14px;font-weight:600;text-decoration:none}
+.chat-product-link:hover{background:#e8f3ee}
 .chat-typing{font-style:italic;color:#555}
 @media(max-width:480px){.chat{right:8px;bottom:82px;width:calc(100vw - 16px);max-width:none;max-height:calc(100dvh - 96px)}.float{right:12px;bottom:12px}}
 .quick-size-panel{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:10px 11px;background:rgba(23,24,28,.94);color:#fff;border-radius:0 0 10px 10px;opacity:0;transform:translateY(5px);transition:opacity .2s,transform .2s;pointer-events:none}

@@ -5,7 +5,7 @@ services:
     container_name: torano-mysql
     restart: unless-stopped
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-torano_shop}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-torano_shop_mock}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-rootpassword}
       MYSQL_USER: ${MYSQL_USER:-torano_user}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:-torano_pass}
@@ -61,7 +61,7 @@ services:
       mysql:
         condition: service_healthy
     environment:
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-torano_shop}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-torano_shop_mock}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8
       SPRING_DATASOURCE_USERNAME: ${MYSQL_USER:-torano_user}
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD:-torano_pass}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}

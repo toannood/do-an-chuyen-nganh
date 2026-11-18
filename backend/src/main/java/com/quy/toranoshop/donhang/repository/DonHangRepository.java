@@ -10,8 +10,6 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface DonHangRepository extends JpaRepository<DonHang, Long>, JpaSpecificationExecutor<DonHang> {
-    boolean existsByGhiChuStartingWith(String prefix);
-
     List<DonHang> findByKhachHang_MaKhachHangOrderByNgayLapDesc(Long maKhachHang);
     List<DonHang> findByKhachHang_TaiKhoan_MaTaiKhoanOrderByNgayLapDesc(Long maTaiKhoan);
     List<DonHang> findByKhachHang_EmailOrderByNgayLapDesc(String email);

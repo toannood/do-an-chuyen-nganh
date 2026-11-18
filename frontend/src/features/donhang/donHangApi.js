@@ -10,16 +10,8 @@ export const donHangApi = {
     return api.get(`/don-hang/admin${query ? `?${query}` : ''}`)
   },
   approveAdminOrder: (id) => api.patch(`/don-hang/admin/${id}/duyet`),
-  updateAdminOrderStatus: (id, trangThai) => api.patch(`/don-hang/admin/${id}/trang-thai?trangThai=${trangThai}`),
   deleteAdminOrder: (id) => api.delete(`/don-hang/admin/${id}`),
-  getOrderHistory: (maTaiKhoan, email, soDienThoai) => {
-    const params = new URLSearchParams()
-    if (maTaiKhoan) params.append('maTaiKhoan', maTaiKhoan)
-    if (email) params.append('email', email)
-    if (soDienThoai) params.append('soDienThoai', soDienThoai)
-    const queryString = params.toString()
-    return api.get(`/don-hang${queryString ? `?${queryString}` : ''}`)
-  },
+  getOrderHistory: () => api.get('/don-hang'),
   getPaymentMethods: () => api.get('/phuong-thuc-thanh-toan'),
   getShippingMethods: () => api.get('/phuong-thuc-van-chuyen'),
   getDiscounts: async () => ({ data: await getGiamGia() }),

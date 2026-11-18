@@ -71,8 +71,6 @@ export default function DonHangPage({ onNavigate }) {
     }
 
     const maTaiKhoan = resolvedUser?.maTaiKhoan || resolvedUser?.id || null
-    const email = resolvedUser?.email || null
-    const phone = resolvedUser?.soDienThoai || null
 
     if (maTaiKhoan) {
       donHangApi.getAddressRecommendations(maTaiKhoan)
@@ -84,31 +82,11 @@ export default function DonHangPage({ onNavigate }) {
         .catch(() => {})
     }
 
-    donHangApi.getOrderHistory(maTaiKhoan, email, phone)
+    donHangApi.getOrderHistory()
       .then((res) => {
-        let list = res?.data || []
-        try {
-          const lastOrderRaw = sessionStorage.getItem('torano_last_order')
-          if (lastOrderRaw) {
-            const lastOrder = JSON.parse(lastOrderRaw)
-            const exists = list.some((o) => (o.maDonHang && o.maDonHang === lastOrder.maDonHang) || (o.maCode && o.maCode === lastOrder.maCode))
-            if (!exists) {
-              list = [lastOrder, ...list]
-            }
-          }
-        } catch {}
-        setOrders(list)
+        setOrders(res?.data || [])
       })
-      .catch(() => {
-        try {
-          const lastOrderRaw = sessionStorage.getItem('torano_last_order')
-          if (lastOrderRaw) {
-            setOrders([JSON.parse(lastOrderRaw)])
-            return
-          }
-        } catch {}
-        setOrders([])
-      })
+      .catch(() => setOrders([]))
       .finally(() => {
         setLoading(false)
       })

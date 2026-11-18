@@ -10,11 +10,11 @@
 SET NAMES utf8mb4;
 SET FOREIGN_KEY_CHECKS = 0;
 
-CREATE DATABASE IF NOT EXISTS `torano_shop`
+CREATE DATABASE IF NOT EXISTS `torano_shop_mock`
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
 
-USE `torano_shop`;
+USE `torano_shop_mock`;
 
 -- 0. TỰ ĐỘNG KHỞI TẠO CẤU TRÚC 19 BẢNG (NẾU CHƯA CHẠY SPRING BOOT)
 CREATE TABLE IF NOT EXISTS `danhmuc` (
@@ -1455,9 +1455,9 @@ INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id
 INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (23, 'Đơn mới phát sinh sáng nay', '2026-11-10 10:15:00', 800000.00, 'CHO_XAC_NHAN', 'CHUA_THANH_TOAN', 7, NULL, 5, NULL, 1, 1);
 INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (30, 350000.00, 1, 300, 23);
 INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (31, 420000.00, 1, 305, 23);
-INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (24, 'Khách đổi ý không lấy nữa', '2026-10-18 11:20:00', 480000.00, 'DA_HUY', 'CHUA_THANH_TOAN', 8, NULL, 6, 1, 1, 1);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (24, 'Khách đổi ý không lấy nữa', '2026-11-11 11:20:00', 480000.00, 'DA_HUY', 'CHUA_THANH_TOAN', 8, NULL, 6, 1, 1, 1);
 INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (32, 450000.00, 1, 320, 24);
-INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (25, 'Hết size quần khách yêu cầu - đã hoàn tiền', '2026-10-26 15:30:00', 940000.00, 'DA_HUY', 'HOAN_TIEN', 1, 2, 1, 2, 3, 1);
+INSERT INTO `donhang` (`ma_don_hang`, `ghi_chu`, `ngay_lap`, `thanh_tien`, `trang_thai`, `trang_thai_thanh_toan`, `ma_dia_chi`, `ma_giam_gia`, `ma_khach_hang`, `ma_nhan_vien`, `ma_phuong_thuc_thanh_toan`, `ma_phuong_thuc_van_chuyen`) VALUES (25, 'Hết size quần khách yêu cầu - đã hoàn tiền', '2026-11-12 15:30:00', 940000.00, 'DA_HUY', 'HOAN_TIEN', 1, 2, 1, 2, 3, 1);
 INSERT INTO `chitietdonhang` (`id`, `gia_ban`, `so_luong`, `chi_tiet_san_pham_id`, `ma_don_hang`) VALUES (33, 480000.00, 2, 340, 25);
 
 SET FOREIGN_KEY_CHECKS = 1;

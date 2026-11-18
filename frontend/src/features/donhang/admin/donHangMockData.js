@@ -1,4 +1,5 @@
 export const ORDER_STATUSES = ['Chưa duyệt', 'Chờ vận chuyển', 'Đang giao', 'Hoàn thành']
+export const ORDER_FILTER_STATUSES = [...ORDER_STATUSES, 'Đã hủy']
 
 export const ORDER_STATUS_META = {
   'Chưa duyệt': { backendValue: 'CHO_XAC_NHAN', icon: 'clock' },

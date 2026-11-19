@@ -129,7 +129,7 @@ function formatDescription(rawDescription) {
 
 export default function ChiTietSanPhamPage({ id }) {
   const { showToast } = useToast()
-  const { user } = useAuth()
+  const { user, isAuthenticated } = useAuth()
   const [product, setProduct] = useState(null)
   const [variants, setVariants] = useState([])
   const [loading, setLoading] = useState(true)
@@ -426,15 +426,7 @@ export default function ChiTietSanPhamPage({ id }) {
     }
 
     try {
-      const userRaw = localStorage.getItem('torano_user') || localStorage.getItem('torano-auth')
-      let user = null
-      if (userRaw) {
-        try {
-          const parsed = JSON.parse(userRaw)
-          user = parsed.user || parsed
-        } catch {}
-      }
-      const maTaiKhoan = user?.maTaiKhoan || user?.id || null
+      const maTaiKhoan = isAuthenticated ? (user?.maTaiKhoan || user?.id || null) : null
 
       if (maTaiKhoan) {
         const res = await gioHangApi.themSanPham(maTaiKhoan, {
@@ -483,6 +475,10 @@ export default function ChiTietSanPhamPage({ id }) {
   }
 
   const handleBuyNow = () => {
+    if (!isAuthenticated) {
+      showToast('Bạn cần đăng nhập để có thể mua hàng', 'warning')
+      return
+    }
     if (!selectedVariant) {
       showToast('Vui lòng chọn màu sắc và kích cỡ')
       return

@@ -5,6 +5,7 @@ import OrderSummary from './components/OrderSummary'
 import CartEmpty from './components/CartEmpty'
 import ConfirmModal from '../../components/ConfirmModal'
 import { useToast } from '../../context/ToastContext'
+import { useAuth } from '../../context/AuthContext'
 import './GioHangPage.css'
 
 function getAuthUser() {
@@ -20,6 +21,7 @@ function getAuthUser() {
 
 function GioHangPage({ onNavigate }) {
   const { showToast } = useToast()
+  const { isAuthenticated } = useAuth()
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -131,6 +133,11 @@ function GioHangPage({ onNavigate }) {
   }
 
   const handleProceedCheckout = () => {
+    if (!isAuthenticated) {
+      showToast('Bạn cần đăng nhập để có thể mua hàng', 'warning')
+      return
+    }
+
     if (items.length === 0) {
       showToast('Giỏ hàng đang trống')
       return

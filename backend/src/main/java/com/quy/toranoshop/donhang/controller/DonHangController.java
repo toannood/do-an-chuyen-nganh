@@ -33,7 +33,11 @@ public class DonHangController {
     private final AuthSessionService authSessionService;
 
     @PostMapping
-    public ApiResponse<DonHangResponse> taoDonHang(@Valid @RequestBody DonHangRequest request) {
+    public ApiResponse<DonHangResponse> taoDonHang(
+            @Valid @RequestBody DonHangRequest request,
+            @RequestHeader(value = "Authorization", required = false) String authorization) {
+        TaiKhoan account = requireAuthenticated(authorization);
+        request.setMaTaiKhoan(account.getMaTaiKhoan());
         return ApiResponse.success("Đặt hàng thành công", donHangService.taoDonHang(request));
     }
 

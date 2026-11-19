@@ -10,7 +10,7 @@ import './ThongTinGiaoHangPage.css'
 
 export default function ThongTinGiaoHangPage() {
   const { showToast } = useToast()
-  const { user: authUser } = useAuth()
+  const { user: authUser, isAuthenticated } = useAuth()
   const [checkoutData, setCheckoutData] = useState(null)
   const [shippingMethods, setShippingMethods] = useState([])
   const [paymentMethods, setPaymentMethods] = useState([])
@@ -391,6 +391,11 @@ export default function ThongTinGiaoHangPage() {
   }
 
   const handleSubmitOrder = () => {
+    if (!isAuthenticated) {
+      showToast('Bạn cần đăng nhập để có thể mua hàng', 'warning')
+      return
+    }
+
     setTouched({
       fullName: true,
       phone: true,
@@ -493,6 +498,25 @@ export default function ThongTinGiaoHangPage() {
             <div className="owen-skeleton-box main" />
             <div className="owen-skeleton-box side" />
           </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="owen-checkout-page">
+        <div className="owen-checkout-breadcrumb">
+          <ClientLink href="/">TRANG CHỦ</ClientLink>
+          <span>&gt;</span>
+          <span>THANH TOÁN</span>
+        </div>
+        <div className="owen-cart-error-card">
+          <h2 className="owen-error-title">YÊU CẦU ĐĂNG NHẬP</h2>
+          <p className="owen-error-desc">Bạn cần đăng nhập để có thể mua hàng.</p>
+          <ClientLink className="owen-error-btn" href="/dang-nhap">
+            ĐĂNG NHẬP NGAY
+          </ClientLink>
         </div>
       </div>
     )

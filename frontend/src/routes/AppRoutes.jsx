@@ -4,6 +4,9 @@ import AdminLayout from '../layouts/AdminLayout'
 import HomePage from '../features/home/HomePage'
 import AuthPage from '../features/auth/AuthPage'
 import SanPhamPage from '../features/sanpham/SanPhamPage'
+import AdminDanhMucPage from '../features/danhmuc/AdminDanhMucPage'
+import MauPage from '../features/mau/MauPage'
+import KichThuocPage from '../features/kichthuoc/KichThuocPage'
 import GioHangPage from '../features/giohang/GioHangPage'
 import SanPhamKhachHangPage from '../features/sanpham/SanPhamKhachHangPage'
 import DanhMucPage from '../features/danhmuc/DanhMucPage'
@@ -17,6 +20,25 @@ function resolveRoute() {
   const hash = window.location.hash.replace(/^#/, '')
   if (pathname === '/admin/san-pham' || hash === '/admin/san-pham' || hash === 'admin-san-pham') {
     return 'admin-san-pham'
+  }
+  if (pathname === '/admin/danh-muc' || hash === '/admin/danh-muc' || hash === 'admin-danh-muc') {
+    return 'admin-danh-muc'
+  }
+  if (
+    pathname === '/admin/mau-sac' ||
+    pathname === '/admin/mau' ||
+    hash === '/admin/mau-sac' ||
+    hash === 'admin-mau-sac'
+  ) {
+    return 'admin-mau-sac'
+  }
+  if (
+    pathname === '/admin/kich-thuoc' ||
+    pathname === '/admin/size' ||
+    hash === '/admin/kich-thuoc' ||
+    hash === 'admin-kich-thuoc'
+  ) {
+    return 'admin-kich-thuoc'
   }
   if (pathname === '/admin/don-hang' || hash === '/admin/don-hang' || hash === 'admin-don-hang') {
     return 'admin-don-hang'
@@ -39,6 +61,18 @@ function resolveRoute() {
   return 'storefront'
 }
 
+const ROUTE_PATHS = {
+  'admin-san-pham': '/admin/san-pham',
+  'admin-danh-muc': '/admin/danh-muc',
+  'admin-mau-sac': '/admin/mau-sac',
+  'admin-kich-thuoc': '/admin/kich-thuoc',
+  'admin-don-hang': '/admin/don-hang',
+  auth: '/tai-khoan',
+  'gio-hang': '/gio-hang',
+  'thanh-toan': '/thanh-toan',
+  'dat-hang-thanh-cong': '/dat-hang-thanh-cong',
+}
+
 function AppRoutes() {
   const [route, setRoute] = useState(resolveRoute)
 
@@ -53,19 +87,7 @@ function AppRoutes() {
   }, [])
 
   const handleNavigate = (target) => {
-    const path = target === 'admin-san-pham'
-      ? '/admin/san-pham'
-      : target === 'admin-don-hang'
-        ? '/admin/don-hang'
-      : target === 'auth'
-        ? '/tai-khoan'
-        : target === 'gio-hang'
-          ? '/gio-hang'
-          : target === 'thanh-toan'
-            ? '/thanh-toan'
-            : target === 'dat-hang-thanh-cong'
-              ? '/dat-hang-thanh-cong'
-              : '/'
+    const path = ROUTE_PATHS[target] || '/'
     window.history.pushState({}, '', path)
     setRoute(resolveRoute())
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -75,6 +97,30 @@ function AppRoutes() {
     return (
       <AdminLayout activeMenu="admin-san-pham" onNavigate={handleNavigate}>
         <SanPhamPage />
+      </AdminLayout>
+    )
+  }
+
+  if (route === 'admin-danh-muc') {
+    return (
+      <AdminLayout activeMenu="admin-danh-muc" onNavigate={handleNavigate}>
+        <AdminDanhMucPage />
+      </AdminLayout>
+    )
+  }
+
+  if (route === 'admin-mau-sac') {
+    return (
+      <AdminLayout activeMenu="admin-mau-sac" onNavigate={handleNavigate}>
+        <MauPage />
+      </AdminLayout>
+    )
+  }
+
+  if (route === 'admin-kich-thuoc') {
+    return (
+      <AdminLayout activeMenu="admin-kich-thuoc" onNavigate={handleNavigate}>
+        <KichThuocPage />
       </AdminLayout>
     )
   }

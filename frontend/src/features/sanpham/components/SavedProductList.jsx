@@ -326,7 +326,12 @@ function SavedProductList({
                       </td>
 
                       <td className="cell-brand">
-                        {sp.thuongHieu || 'TORANO'}
+                        <div
+                          className="sp-brand-tooltip-wrap"
+                          data-tooltip={sp.thuongHieu || 'TORANO'}
+                        >
+                          <span className="sp-brand-text">{sp.thuongHieu || 'TORANO'}</span>
+                        </div>
                       </td>
 
                       <td className="cell-variants">

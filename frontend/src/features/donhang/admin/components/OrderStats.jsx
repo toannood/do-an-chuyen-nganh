@@ -1,5 +1,4 @@
-import { ORDER_STATUSES, ORDER_STATUS_META, getOrderTotal } from '../donHangMockData'
-import { OrderIcon } from './IconSprite'
+import { ORDER_STATUSES, getOrderTotal } from '../donHangMockData'
 
 const FORMAT_MONEY = new Intl.NumberFormat('vi-VN', {
   style: 'currency',
@@ -23,12 +22,11 @@ function OrderStats({ orders, selectedStatuses, onSelectStatus }) {
             aria-pressed={active}
             onClick={() => onSelectStatus(status)}
           >
-            <span className="admin-order-stat-icon"><OrderIcon name={ORDER_STATUS_META[status].icon} /></span>
-            <span className="admin-order-stat-copy">
-              <span className="admin-order-stat-label">{status}</span>
-              <strong>{matchingOrders.length}</strong>
-              <span className="admin-order-stat-total">{FORMAT_MONEY.format(total)}</span>
-            </span>
+            <span className="admin-order-stat-label">{status}</span>
+            <strong className="admin-order-stat-value">
+              {matchingOrders.length.toLocaleString('vi-VN')}
+            </strong>
+            <span className="admin-order-stat-total">{FORMAT_MONEY.format(total)}</span>
           </button>
         )
       })}

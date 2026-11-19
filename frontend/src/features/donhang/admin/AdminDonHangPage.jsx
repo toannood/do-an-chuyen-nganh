@@ -174,6 +174,41 @@ function AdminDonHangPage() {
     closePaymentFilter()
   }
 
+  const isAnyModalOpen = Boolean(
+    modal ||
+      isFilterModalOpen ||
+      isDateFilterOpen ||
+      isPaymentFilterOpen ||
+      isProvinceFilterOpen
+  )
+
+  useEffect(() => {
+    if (isAnyModalOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [isAnyModalOpen])
+
+  const hasActiveFilter = Boolean(
+    filters.keyword.trim() ||
+      filters.statuses.length < ORDER_FILTER_STATUSES.length ||
+      filters.payments.length < 2 ||
+      dateRange.start ||
+      dateRange.end ||
+      selectedProvinces.length < VIETNAM_PROVINCES.length ||
+      filters.sort
+  )
+
+  const handleResetAllFilters = () => {
+    setFilters(INITIAL_FILTERS)
+    setDateRange({ start: '', end: '' })
+    setSelectedProvinces(VIETNAM_PROVINCES.map((p) => p.name))
+  }
+
   const toggleSort = (key) => {
     setFilters((current) => ({
       ...current,
@@ -187,6 +222,7 @@ function AdminDonHangPage() {
   const openOrder = (orderId) => {
     setSelectedOrderId(orderId)
     setView('detail')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   const showOrderList = () => setView('list')
@@ -248,11 +284,6 @@ function AdminDonHangPage() {
           <button type="button" onClick={() => loadOrders({ showLoading: true })}>Thử tải lại</button>
         </div>
       )}
-      <header className="admin-orders-header">
-        <div>
-          <h1>Quản lý đơn hàng</h1>
-        </div>
-      </header>
 
       <OrderStats
         orders={orders}
@@ -281,6 +312,9 @@ function AdminDonHangPage() {
         onOpenOrder={openOrder}
         onApprove={(orderId) => requestAction('approve', orderId)}
         onDelete={(orderId) => requestAction('delete', orderId)}
+        hasActiveFilter={hasActiveFilter}
+        onResetFilters={handleResetAllFilters}
+        onRefresh={() => loadOrders({ showLoading: true })}
       />
         </>
       ) : (

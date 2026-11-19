@@ -1,17 +1,18 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useState, useMemo, useRef } from 'react'
 import { danhMucApi } from '../danhmuc/danhMucApi'
 import { mauApi } from '../mau/mauApi'
 import { kichThuocApi } from '../kichthuoc/kichThuocApi'
 import { sanPhamApi } from './sanPhamApi'
 import ConfirmModal from '../../components/ConfirmModal'
 import ToastNotification from '../../components/ToastNotification'
-import QuickMasterSection from './components/QuickMasterSection'
 import VariantMatrixSection from './components/VariantMatrixSection'
 import SavedProductList from './components/SavedProductList'
 import EditProductModal from './components/EditProductModal'
 import EditVariantModal from './components/EditVariantModal'
 import AddVariantModal from './components/AddVariantModal'
 import ProductDetailModal from './components/ProductDetailModal'
+import ExcelPreviewModal from './components/ExcelPreviewModal'
+import { parseProductExcelFile } from './utils/excelParser'
 import './SanPhamPage.css'
 
 function SanPhamPage() {
@@ -20,10 +21,6 @@ function SanPhamPage() {
   const [kichThuocs, setKichThuocs] = useState([])
   const [sanPhams, setSanPhams] = useState([])
   const [chiTietSanPhams, setChiTietSanPhams] = useState([])
-
-  const [newDanhMuc, setNewDanhMuc] = useState('')
-  const [newMau, setNewMau] = useState('')
-  const [newKichThuoc, setNewKichThuoc] = useState('')
 
   const [showCreateForm, setShowCreateForm] = useState(false)
   const [tenSanPham, setTenSanPham] = useState('')
@@ -54,6 +51,10 @@ function SanPhamPage() {
 
   const [loading, setLoading] = useState(false)
   const [importingExcel, setImportingExcel] = useState(false)
+  const [parsingExcel, setParsingExcel] = useState(false)
+  const [pendingExcelFile, setPendingExcelFile] = useState(null)
+  const [excelPreviewData, setExcelPreviewData] = useState(null)
+  const excelInputRef = useRef(null)
   const [modalLoading, setModalLoading] = useState(false)
   const [modalActionLoading, setModalActionLoading] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
@@ -126,6 +127,26 @@ function SanPhamPage() {
     fetchAllData()
   }, [])
 
+  const isAnyModalOpen = Boolean(
+    viewingProduct ||
+      excelPreviewData ||
+      editingProduct ||
+      editingVariant ||
+      addingVariantProduct ||
+      confirmState.isOpen
+  )
+
+  useEffect(() => {
+    if (isAnyModalOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [isAnyModalOpen])
+
   useEffect(() => {
     setVariantMap((prev) => {
       const next = {}
@@ -148,48 +169,6 @@ function SanPhamPage() {
       return next
     })
   }, [selectedMauIds, selectedKichThuocIds])
-
-  const handleQuickCreateDanhMuc = async (e) => {
-    e.preventDefault()
-    if (!newDanhMuc.trim()) return
-    try {
-      const res = await danhMucApi.create({ tenDanhMuc: newDanhMuc.trim() })
-      setNewDanhMuc('')
-      await fetchAllData()
-      if (res.data?.maDanhMuc) {
-        setMaDanhMuc(String(res.data.maDanhMuc))
-      }
-      notify('success', 'THÊM DANH MỤC', `Đã thêm danh mục "${newDanhMuc.trim()}"`)
-    } catch (err) {
-      notify('error', 'KHÔNG THỂ THÊM DANH MỤC', err.message)
-    }
-  }
-
-  const handleQuickCreateMau = async (e) => {
-    e.preventDefault()
-    if (!newMau.trim()) return
-    try {
-      await mauApi.create({ tenMau: newMau.trim() })
-      setNewMau('')
-      await fetchAllData()
-      notify('success', 'THÊM MÀU SẮC', `Đã thêm màu sắc "${newMau.trim()}"`)
-    } catch (err) {
-      notify('error', 'KHÔNG THỂ THÊM MÀU SẮC', err.message)
-    }
-  }
-
-  const handleQuickCreateKichThuoc = async (e) => {
-    e.preventDefault()
-    if (!newKichThuoc.trim()) return
-    try {
-      await kichThuocApi.create({ tenKichThuoc: newKichThuoc.trim() })
-      setNewKichThuoc('')
-      await fetchAllData()
-      notify('success', 'THÊM KÍCH THƯỚC', `Đã thêm kích thước "${newKichThuoc.trim()}"`)
-    } catch (err) {
-      notify('error', 'KHÔNG THỂ THÊM KÍCH THƯỚC', err.message)
-    }
-  }
 
   const toggleMau = (id) => {
     setSelectedMauIds((prev) =>
@@ -578,28 +557,66 @@ function SanPhamPage() {
     })
   }
 
-  const handleImportExcel = async (e) => {
+  const handleSelectExcelFile = async (e) => {
     const file = e.target.files?.[0]
     if (!file) return
+    setParsingExcel(true)
+    try {
+      const preview = await parseProductExcelFile(file, {
+        existingProducts: sanPhams,
+        existingCategories: danhMucs,
+        existingMaus: maus,
+        existingKichThuocs: kichThuocs,
+      })
+      setPendingExcelFile(file)
+      setExcelPreviewData(preview)
+    } catch (err) {
+      notify(
+        'error',
+        'KHÔNG THỂ ĐỌC FILE EXCEL',
+        err.message || 'File Excel không hợp lệ hoặc không đúng cấu trúc mẫu'
+      )
+    } finally {
+      setParsingExcel(false)
+      e.target.value = ''
+    }
+  }
+
+  const handleCloseExcelPreview = () => {
+    if (importingExcel) return
+    setPendingExcelFile(null)
+    setExcelPreviewData(null)
+  }
+
+  const handleChooseAnotherExcelFile = () => {
+    if (importingExcel) return
+    setPendingExcelFile(null)
+    setExcelPreviewData(null)
+    excelInputRef.current?.click()
+  }
+
+  const handleConfirmImportExcel = async () => {
+    if (!pendingExcelFile) return
     setImportingExcel(true)
     try {
-      const res = await sanPhamApi.importExcel(file)
-      const importedCount = res.data?.length || 0
+      const res = await sanPhamApi.importExcel(pendingExcelFile)
+      const importedCount = res.data?.length || excelPreviewData?.totalProducts || 0
       notify(
         'success',
         'IMPORT EXCEL THÀNH CÔNG',
-        `Đã nhập thành công ${importedCount} sản phẩm mới cùng các biến thể từ file Excel!`
+        `Đã nhập thành công ${importedCount} sản phẩm cùng các biến thể từ file "${pendingExcelFile.name}"!`
       )
+      setPendingExcelFile(null)
+      setExcelPreviewData(null)
       await fetchAllData()
     } catch (err) {
       notify(
         'error',
         'LỖI IMPORT EXCEL',
-        err.message || 'Không thể nhập dữ liệu từ file Excel'
+        err.message || 'Không thể nhập dữ liệu từ file Excel vào hệ thống'
       )
     } finally {
       setImportingExcel(false)
-      e.target.value = ''
     }
   }
 
@@ -676,6 +693,15 @@ function SanPhamPage() {
         }}
       />
 
+      <ExcelPreviewModal
+        isOpen={Boolean(excelPreviewData)}
+        previewData={excelPreviewData}
+        loading={importingExcel}
+        onClose={handleCloseExcelPreview}
+        onConfirmImport={handleConfirmImportExcel}
+        onChooseAnotherFile={handleChooseAnotherExcelFile}
+      />
+
       <div className="sp-header">
         <div className="sp-header-actions">
           <button
@@ -686,12 +712,17 @@ function SanPhamPage() {
             {showCreateForm ? 'THU GỌN FORM TẠO MỚI' : '+ TẠO SẢN PHẨM MỚI'}
           </button>
           <label className="btn-excel-label">
-            {importingExcel ? 'ĐANG NHẬP TỪ EXCEL...' : 'NHẬP TỪ EXCEL'}
+            {parsingExcel
+              ? 'ĐANG ĐỌC FILE...'
+              : importingExcel
+                ? 'ĐANG NHẬP TỪ EXCEL...'
+                : 'NHẬP TỪ EXCEL'}
             <input
+              ref={excelInputRef}
               type="file"
-              accept=".xlsx,.xls"
-              onChange={handleImportExcel}
-              disabled={importingExcel}
+              accept=".xlsx"
+              onChange={handleSelectExcelFile}
+              disabled={importingExcel || parsingExcel}
               style={{ display: 'none' }}
             />
           </label>
@@ -706,21 +737,6 @@ function SanPhamPage() {
 
       {showCreateForm && (
         <div className="sp-create-accordion-wrapper">
-          <QuickMasterSection
-            danhMucs={danhMucs}
-            maus={maus}
-            kichThuocs={kichThuocs}
-            newDanhMuc={newDanhMuc}
-            setNewDanhMuc={setNewDanhMuc}
-            newMau={newMau}
-            setNewMau={setNewMau}
-            newKichThuoc={newKichThuoc}
-            setNewKichThuoc={setNewKichThuoc}
-            onCreateDanhMuc={handleQuickCreateDanhMuc}
-            onCreateMau={handleQuickCreateMau}
-            onCreateKichThuoc={handleQuickCreateKichThuoc}
-          />
-
           <form className="sp-main-form" onSubmit={handleCreateProductAndVariants}>
             <div className="sp-form-grid">
               <div className="sp-panel">

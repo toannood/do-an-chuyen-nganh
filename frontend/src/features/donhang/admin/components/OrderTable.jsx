@@ -2,21 +2,12 @@ import { useMemo, useState } from 'react'
 import { ORDER_FILTER_STATUSES, ORDER_STATUSES, getOrderTotal } from '../donHangMockData'
 import { OrderIcon } from './IconSprite'
 
-const MONEY = new Intl.NumberFormat('vi-VN', {
-  style: 'currency',
-  currency: 'VND',
-  maximumFractionDigits: 0,
-})
+const AVATAR_COLORS = ['#c8963e', '#2563b8', '#7c3aed', '#1e8a4c', '#c0392b', '#0e7490']
+const MONEY = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND', maximumFractionDigits: 0 })
 const DATE = new Intl.DateTimeFormat('vi-VN')
 
 function initials(name) {
-  return String(name || 'KH')
-    .trim()
-    .split(/\s+/)
-    .slice(-2)
-    .map((part) => part[0])
-    .join('')
-    .toUpperCase()
+  return name.split(' ').slice(-2).map((part) => part[0]).join('').toUpperCase()
 }
 
 function OrderTable({
@@ -26,6 +17,7 @@ function OrderTable({
   keyword,
   onKeywordChange,
   selectedStatuses,
+  onStatusesChange,
   onOpenStatusFilter,
   onOpenDateFilter,
   dateRange,
@@ -39,9 +31,6 @@ function OrderTable({
   onOpenOrder,
   onApprove,
   onDelete,
-  hasActiveFilter,
-  onResetFilters,
-  onRefresh,
 }) {
   const [pageSize, setPageSize] = useState(10)
   const [page, setPage] = useState(1)
@@ -51,55 +40,25 @@ function OrderTable({
   const visibleEnd = Math.min(currentPage * pageSize, orders.length)
   const pageOrders = useMemo(
     () => orders.slice((currentPage - 1) * pageSize, currentPage * pageSize),
-    [currentPage, orders, pageSize]
+    [currentPage, orders, pageSize],
   )
 
   return (
     <section className="admin-order-list-section">
+      <div className="admin-order-list-toolbar">
+        <label className="admin-order-search">
+          <OrderIcon name="search" />
+          <input
+            type="search"
+            value={keyword}
+            onChange={(event) => onKeywordChange(event.target.value)}
+            placeholder="Tìm theo mã đơn hoặc tên khách hàng"
+            aria-label="Tìm theo mã đơn hoặc tên khách hàng"
+          />
+        </label>
+      </div>
+
       <div className="admin-order-table-card">
-        <div className="admin-order-list-toolbar">
-          <label className="admin-order-search">
-            <OrderIcon name="search" />
-            <input
-              type="search"
-              value={keyword}
-              onChange={(event) => {
-                onKeywordChange(event.target.value)
-                setPage(1)
-              }}
-              placeholder="Tìm theo mã đơn (#ID) hoặc tên khách hàng..."
-              aria-label="Tìm theo mã đơn hoặc tên khách hàng"
-            />
-          </label>
-
-          <div className="admin-order-toolbar-right">
-            <span className="admin-order-count">
-              Hiển thị <strong>{orders.length}</strong> đơn hàng
-            </span>
-            {hasActiveFilter && onResetFilters && (
-              <button
-                type="button"
-                className="admin-order-btn-reset"
-                onClick={() => {
-                  onResetFilters()
-                  setPage(1)
-                }}
-              >
-                XÓA LỌC
-              </button>
-            )}
-            {onRefresh && (
-              <button
-                type="button"
-                className="admin-order-btn-refresh-sm"
-                onClick={onRefresh}
-              >
-                LÀM MỚI
-              </button>
-            )}
-          </div>
-        </div>
-
         <div className="admin-order-table-scroll">
           <table className="admin-order-table">
             <colgroup>
@@ -114,217 +73,91 @@ function OrderTable({
             </colgroup>
             <thead>
               <tr>
-                <th>MÃ ĐƠN</th>
+                <th>Mã đơn</th>
                 <th>
-                  <button
-                    type="button"
-                    className={`admin-order-th-action${
-                      dateRange?.start || dateRange?.end ? ' is-filtered' : ''
-                    }`}
-                    onClick={onOpenDateFilter}
-                    aria-haspopup="dialog"
-                  >
-                    NGÀY LẬP <OrderIcon name="calendar" />
+                  <button type="button" className={`admin-order-th-action${dateRange?.start || dateRange?.end ? ' is-filtered' : ''}`} onClick={onOpenDateFilter} aria-haspopup="dialog">
+                    Ngày lập <OrderIcon name="calendar" />
                   </button>
                 </th>
-                <th>KHÁCH HÀNG</th>
+                <th>Khách hàng</th>
                 <th>
-                  <button
-                    type="button"
-                    className={`admin-order-th-action${
-                      selectedProvinces.length < provinceCount ? ' is-filtered' : ''
-                    }`}
-                    onClick={onOpenAddressFilter}
-                    aria-haspopup="dialog"
-                  >
-                    ĐỊA CHỈ GIAO <OrderIcon name="filter" />
+                  <button type="button" className={`admin-order-th-action${selectedProvinces.length < provinceCount ? ' is-filtered' : ''}`} onClick={onOpenAddressFilter} aria-haspopup="dialog">
+                    Địa chỉ giao <OrderIcon name="filter" />
                   </button>
                 </th>
                 <th>
-                  <button
-                    type="button"
-                    className={`admin-order-th-action${
-                      paymentFilter.length < 2 ? ' is-filtered' : ''
-                    }`}
-                    onClick={onOpenPaymentFilter}
-                    aria-haspopup="dialog"
-                  >
-                    THANH TOÁN <OrderIcon name="filter" />
+                  <button type="button" className={`admin-order-th-action${paymentFilter.length < 2 ? ' is-filtered' : ''}`} onClick={onOpenPaymentFilter} aria-haspopup="dialog">
+                    Thanh toán <OrderIcon name="filter" />
                   </button>
                 </th>
                 <th className="is-right">
-                  <button
-                    type="button"
-                    className="admin-order-th-action"
-                    onClick={() => onSort('total')}
-                  >
-                    THÀNH TIỀN{' '}
-                    <OrderIcon
-                      name={
-                        sort?.key === 'total'
-                          ? sort.direction > 0
-                            ? 'sort-asc'
-                            : 'sort-desc'
-                          : 'sort'
-                      }
-                    />
+                  <button type="button" className="admin-order-th-action" onClick={() => onSort('total')}>
+                    Thành tiền <OrderIcon name={sort?.key === 'total' ? (sort.direction > 0 ? 'sort-asc' : 'sort-desc') : 'sort'} />
                   </button>
                 </th>
                 <th>
                   <button
                     type="button"
-                    className={`admin-order-th-action${
-                      selectedStatuses.length < ORDER_FILTER_STATUSES.length ? ' is-filtered' : ''
-                    }`}
+                    className={`admin-order-th-action${selectedStatuses.length < ORDER_FILTER_STATUSES.length ? ' is-filtered' : ''}`}
                     onClick={onOpenStatusFilter}
                     aria-haspopup="dialog"
                   >
-                    TRẠNG THÁI <OrderIcon name="filter" />
+                    Trạng thái <OrderIcon name="filter" />
                   </button>
                 </th>
-                <th className="is-right">THAO TÁC</th>
+                <th aria-label="Thao tác" />
               </tr>
             </thead>
             <tbody>
-              {pageOrders.length ? (
-                pageOrders.map((order) => (
-                  <tr key={order.id}>
-                    <td>
-                      <button
-                        className="admin-order-id"
-                        type="button"
-                        onClick={() => onOpenOrder(order.id)}
-                      >
-                        #{order.id}
-                      </button>
-                    </td>
-                    <td>{DATE.format(new Date(`${order.date}T00:00:00`))}</td>
-                    <td>
-                      <div className="admin-order-customer">
-                        <span className="admin-order-customer-avatar">{initials(order.name)}</span>
-                        <span>
-                          <strong>{order.name}</strong>
-                          <small>{order.phone}</small>
-                        </span>
-                      </div>
-                    </td>
-                    <td>
-                      <div
-                        className="admin-order-addr-tooltip-wrap"
-                        data-tooltip={order.addr || 'Chưa cập nhật địa chỉ'}
-                      >
-                        <span className="admin-order-address">{order.addr}</span>
-                      </div>
-                    </td>
-                    <td>
-                      <span
-                        className={`admin-order-payment ${
-                          order.paid ? 'is-paid' : 'is-unpaid'
-                        }`}
-                      >
-                        {order.paid ? 'Đã thanh toán' : 'Chưa thanh toán'}
-                      </span>
-                    </td>
-                    <td className="is-right admin-order-money">
-                      {MONEY.format(getOrderTotal(order))}
-                    </td>
-                    <td>
-                      <span
-                        className={`admin-order-status-pill ${
-                          order.status === 'Đã hủy'
-                            ? 'status-huy'
-                            : `status-${ORDER_STATUSES.indexOf(order.status) + 1}`
-                        }`}
-                      >
-                        {order.status}
-                      </span>
-                    </td>
-                    <td>
+              {pageOrders.length ? pageOrders.map((order) => (
+                <tr key={order.id}>
+                  <td><button className="admin-order-id" type="button" onClick={() => onOpenOrder(order.id)}>#{order.id}</button></td>
+                  <td>{DATE.format(new Date(`${order.date}T00:00:00`))}</td>
+                  <td>
+                    <div className="admin-order-customer">
+                      <span className="admin-order-customer-avatar" style={{ backgroundColor: AVATAR_COLORS[order.id % AVATAR_COLORS.length] }}>{initials(order.name)}</span>
+                      <span><strong>{order.name}</strong><small>{order.phone}</small></span>
+                    </div>
+                  </td>
+                  <td><span className="admin-order-address" title={order.addr}>{order.addr}</span></td>
+                  <td><span className={`admin-order-payment ${order.paid ? 'is-paid' : 'is-unpaid'}`}>{order.paid ? 'Đã thanh toán' : 'Chưa thanh toán'}</span></td>
+                  <td className="is-right admin-order-money">{MONEY.format(getOrderTotal(order))}</td>
+                  <td><span className={`admin-order-status-pill ${order.status === 'Đã hủy' ? 'status-huy' : `status-${ORDER_STATUSES.indexOf(order.status) + 1}`}`}>{order.status}</span></td>
+                  <td>
+                    {order.status === ORDER_STATUSES[0] ? (
                       <div className="admin-order-row-actions">
-                        <button
-                          type="button"
-                          className="admin-order-view-action"
-                          onClick={() => onOpenOrder(order.id)}
-                          title="Xem chi tiết đơn hàng"
-                        >
-                          XEM
-                        </button>
-                        {order.status === ORDER_STATUSES[0] && (
-                          <>
-                            <button
-                              type="button"
-                              className="admin-order-approve"
-                              onClick={() => onApprove(order.id)}
-                              aria-label={`Duyệt đơn ${order.id}`}
-                              title="Duyệt đơn"
-                            >
-                              DUYỆT
-                            </button>
-                            <button
-                              type="button"
-                              className="admin-order-delete"
-                              onClick={() => onDelete(order.id)}
-                              aria-label={`Xóa đơn ${order.id}`}
-                              title="Xóa đơn"
-                            >
-                              XÓA
-                            </button>
-                          </>
-                        )}
+                        <button type="button" className="admin-order-approve" onClick={() => onApprove(order.id)} aria-label={`Duyệt đơn ${order.id}`} title="Duyệt đơn"><OrderIcon name="check" /></button>
+                        <button type="button" className="admin-order-delete" onClick={() => onDelete(order.id)} aria-label={`Xóa đơn ${order.id}`} title="Xóa đơn"><OrderIcon name="trash" /></button>
                       </div>
-                    </td>
-                  </tr>
-                ))
-              ) : (
-                <tr>
-                  <td className="admin-order-empty" colSpan="8">
-                    {emptyMessage}
+                    ) : <button type="button" className="admin-order-view-action" onClick={() => onOpenOrder(order.id)}>Xem</button>}
                   </td>
                 </tr>
+              )) : (
+                <tr><td className="admin-order-empty" colSpan="8">{emptyMessage}</td></tr>
               )}
             </tbody>
           </table>
         </div>
         <footer className="admin-order-pagination">
           <div className="admin-order-pagination-summary">
-            <span>
-              Hiển thị <strong>{visibleStart} - {visibleEnd}</strong> trên tổng số{' '}
-              <strong>{totalOrders}</strong> đơn hàng
-            </span>
+            <span>Tổng số {totalOrders} đơn hàng</span>
+            <span>Đang hiển thị {visibleStart}–{visibleEnd} trong {orders.length} đơn hàng</span>
           </div>
-          <div className="admin-order-page-right">
-            <select
-              className="admin-order-page-select"
-              value={pageSize}
-              onChange={(event) => {
-                setPageSize(Number(event.target.value))
-                setPage(1)
-              }}
-            >
-              <option value={10}>10 / trang</option>
-              <option value={25}>25 / trang</option>
-              <option value={50}>50 / trang</option>
+          <label className="admin-order-page-size">
+            Số đơn mỗi trang
+            <select value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1) }}>
+              <option value={10}>10 đơn/trang</option>
+              <option value={25}>25 đơn/trang</option>
+              <option value={50}>50 đơn/trang</option>
             </select>
-            <nav className="admin-order-page-controls" aria-label="Phân trang đơn hàng">
-              <button
-                type="button"
-                disabled={currentPage === 1}
-                onClick={() => setPage((value) => Math.max(1, value - 1))}
-              >
-                ‹ TRƯỚC
-              </button>
-              <span className="admin-order-page-num">
-                Trang {currentPage} / {pageCount}
-              </span>
-              <button
-                type="button"
-                disabled={currentPage === pageCount}
-                onClick={() => setPage((value) => Math.min(pageCount, value + 1))}
-              >
-                SAU ›
-              </button>
-            </nav>
-          </div>
+          </label>
+          <nav className="admin-order-page-controls" aria-label="Phân trang đơn hàng">
+            <button type="button" aria-label="Trang đầu" disabled={currentPage === 1} onClick={() => setPage(1)}>«</button>
+            <button type="button" aria-label="Trang trước" disabled={currentPage === 1} onClick={() => setPage((value) => Math.max(1, value - 1))}>‹</button>
+            <span>Trang {currentPage} / {pageCount}</span>
+            <button type="button" aria-label="Trang sau" disabled={currentPage === pageCount} onClick={() => setPage((value) => Math.min(pageCount, value + 1))}>›</button>
+            <button type="button" aria-label="Trang cuối" disabled={currentPage === pageCount} onClick={() => setPage(pageCount)}>»</button>
+          </nav>
         </footer>
       </div>
     </section>

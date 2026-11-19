@@ -138,25 +138,73 @@ function SavedProductList({
   return (
     <section className="sp-list-section" aria-label="Danh sách sản phẩm quản trị">
       <div className="sp-kpi-grid">
-        <div className="sp-kpi-card">
-          <span className="sp-kpi-label">TỔNG SẢN PHẨM</span>
-          <span className="sp-kpi-value">{totalProducts.toLocaleString('vi-VN')}</span>
-          <span className="sp-kpi-hint">Đã khởi tạo trong hệ thống</span>
-        </div>
-        <div className="sp-kpi-card sp-kpi-card-success">
-          <span className="sp-kpi-label">ĐANG BÁN</span>
-          <span className="sp-kpi-value">{activeProducts.toLocaleString('vi-VN')}</span>
-          <span className="sp-kpi-hint">Sản phẩm đang hiển thị</span>
-        </div>
-        <div className="sp-kpi-card sp-kpi-card-danger">
-          <span className="sp-kpi-label">NGỪNG KINH DOANH</span>
-          <span className="sp-kpi-value">{inactiveProducts.toLocaleString('vi-VN')}</span>
-          <span className="sp-kpi-hint">Đang tạm ngưng bán</span>
-        </div>
-        <div className="sp-kpi-card sp-kpi-card-info">
-          <span className="sp-kpi-label">TỔNG BIẾN THỂ & KHO</span>
-          <span className="sp-kpi-value">{totalVariants.toLocaleString('vi-VN')} biến thể</span>
-          <span className="sp-kpi-hint">{totalStock.toLocaleString('vi-VN')} sản phẩm trong kho</span>
+        <button
+          type="button"
+          className={`sp-kpi-card sp-kpi-card-1 ${statusFilter === 'ALL' ? 'is-active' : ''}`}
+          onClick={() => {
+            setStatusFilter('ALL')
+            setCurrentPage(1)
+          }}
+        >
+          <span className="sp-kpi-icon">
+            <Icon name="grid" />
+          </span>
+          <span className="sp-kpi-copy">
+            <span className="sp-kpi-label">Tổng sản phẩm</span>
+            <strong className="sp-kpi-value">{totalProducts.toLocaleString('vi-VN')}</strong>
+            <span className="sp-kpi-hint">Đã khởi tạo trong hệ thống</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`sp-kpi-card sp-kpi-card-2 ${statusFilter === 'DANG_BAN' ? 'is-active' : ''}`}
+          onClick={() => {
+            setStatusFilter((prev) => (prev === 'DANG_BAN' ? 'ALL' : 'DANG_BAN'))
+            setCurrentPage(1)
+          }}
+        >
+          <span className="sp-kpi-icon">
+            <Icon name="bag" />
+          </span>
+          <span className="sp-kpi-copy">
+            <span className="sp-kpi-label">Đang bán</span>
+            <strong className="sp-kpi-value">{activeProducts.toLocaleString('vi-VN')}</strong>
+            <span className="sp-kpi-hint">Sản phẩm đang hiển thị</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`sp-kpi-card sp-kpi-card-3 ${
+            statusFilter === 'NGUNG_KINH_DOANH' ? 'is-active' : ''
+          }`}
+          onClick={() => {
+            setStatusFilter((prev) =>
+              prev === 'NGUNG_KINH_DOANH' ? 'ALL' : 'NGUNG_KINH_DOANH'
+            )
+            setCurrentPage(1)
+          }}
+        >
+          <span className="sp-kpi-icon">
+            <Icon name="close" />
+          </span>
+          <span className="sp-kpi-copy">
+            <span className="sp-kpi-label">Ngừng kinh doanh</span>
+            <strong className="sp-kpi-value">{inactiveProducts.toLocaleString('vi-VN')}</strong>
+            <span className="sp-kpi-hint">Đang tạm ngưng bán</span>
+          </span>
+        </button>
+
+        <div className="sp-kpi-card sp-kpi-card-4">
+          <span className="sp-kpi-icon">
+            <Icon name="store" />
+          </span>
+          <span className="sp-kpi-copy">
+            <span className="sp-kpi-label">Tổng biến thể &amp; kho</span>
+            <strong className="sp-kpi-value">{totalVariants.toLocaleString('vi-VN')}</strong>
+            <span className="sp-kpi-hint">{totalStock.toLocaleString('vi-VN')} sản phẩm trong kho</span>
+          </span>
         </div>
       </div>
 

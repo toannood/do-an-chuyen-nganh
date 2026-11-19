@@ -49,6 +49,11 @@ function SanPhamPage() {
     return chiTietSanPhams.filter((ct) => ct.maSanPham === viewingProduct.maSanPham)
   }, [viewingProduct, chiTietSanPhams])
 
+  const editingProductVariants = useMemo(() => {
+    if (!editingProduct) return []
+    return chiTietSanPhams.filter((ct) => ct.maSanPham === editingProduct.maSanPham)
+  }, [editingProduct, chiTietSanPhams])
+
   const [loading, setLoading] = useState(false)
   const [importingExcel, setImportingExcel] = useState(false)
   const [parsingExcel, setParsingExcel] = useState(false)
@@ -360,14 +365,38 @@ function SanPhamPage() {
     setEditingProduct(null)
   }
 
-  const handleSaveEditProduct = async (maSanPham, payload) => {
+  const handleSaveEditProduct = async (maSanPham, payload, variantUpdates = []) => {
     setModalActionLoading(true)
     try {
       await sanPhamApi.update(maSanPham, payload)
+
+      if (Array.isArray(variantUpdates) && variantUpdates.length > 0) {
+        const variantTasks = variantUpdates.map((v) => {
+          if (v.isNew) {
+            return sanPhamApi.createChiTiet({
+              maSanPham,
+              maMau: v.maMau,
+              maKichThuoc: v.maKichThuoc,
+              soLuongTon: v.soLuongTon,
+              donGia: v.donGia,
+            })
+          }
+          return sanPhamApi.updateChiTiet(v.id, {
+            maSanPham,
+            maMau: v.maMau,
+            maKichThuoc: v.maKichThuoc,
+            soLuongTon: v.soLuongTon,
+            donGia: v.donGia,
+            tinhTrang: v.tinhTrang,
+          })
+        })
+        await Promise.all(variantTasks)
+      }
+
       notify(
         'success',
-        'CẬP NHẬT THÀNH CÔNG',
-        `Đã lưu thay đổi cho sản phẩm "${payload.tenSanPham}" (#${maSanPham}).`
+        'CẬP NHẬT SẢN PHẨM THÀNH CÔNG',
+        'Cập nhật sản phẩm thành công'
       )
       setEditingProduct(null)
       await fetchAllData()
@@ -647,7 +676,10 @@ function SanPhamPage() {
       <EditProductModal
         isOpen={Boolean(editingProduct)}
         product={editingProduct}
+        variants={editingProductVariants}
         danhMucs={danhMucs}
+        maus={maus}
+        kichThuocs={kichThuocs}
         onClose={handleCloseEditProduct}
         onSave={handleSaveEditProduct}
         loading={modalActionLoading}
@@ -703,6 +735,9 @@ function SanPhamPage() {
       />
 
       <div className="sp-header">
+        <div>
+          <h1>Quản lý sản phẩm</h1>
+        </div>
         <div className="sp-header-actions">
           <button
             type="button"

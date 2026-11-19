@@ -338,9 +338,91 @@ function MauPage() {
         </div>
       )}
 
+      <header className="adm-mau-page-header">
+        <div>
+          <h1>Quản lý màu sắc</h1>
+        </div>
+        <button type="button" className="adm-mau-btn-refresh" onClick={fetchData}>
+          Làm mới
+        </button>
+      </header>
+
+      <div className="adm-mau-kpi-grid">
+        <button
+          type="button"
+          className={`adm-mau-kpi-card adm-mau-kpi-1 ${usageFilter === 'ALL' ? 'is-active' : ''}`}
+          onClick={() => {
+            setUsageFilter('ALL')
+            setCurrentPage(1)
+          }}
+        >
+          <span className="adm-mau-kpi-icon">
+            <Icon name="grid" />
+          </span>
+          <span className="adm-mau-kpi-copy">
+            <span className="adm-mau-kpi-label">Tổng màu sắc</span>
+            <strong className="adm-mau-kpi-value">{maus.length.toLocaleString('vi-VN')}</strong>
+            <span className="adm-mau-kpi-hint">Màu sắc trong hệ thống</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`adm-mau-kpi-card adm-mau-kpi-2 ${
+            usageFilter === 'IN_USE' ? 'is-active' : ''
+          }`}
+          onClick={() => {
+            setUsageFilter((prev) => (prev === 'IN_USE' ? 'ALL' : 'IN_USE'))
+            setCurrentPage(1)
+          }}
+        >
+          <span className="adm-mau-kpi-icon">
+            <Icon name="bag" />
+          </span>
+          <span className="adm-mau-kpi-copy">
+            <span className="adm-mau-kpi-label">Đang sử dụng</span>
+            <strong className="adm-mau-kpi-value">{colorsInUse.toLocaleString('vi-VN')}</strong>
+            <span className="adm-mau-kpi-hint">Đã gắn với biến thể</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`adm-mau-kpi-card adm-mau-kpi-3 ${
+            usageFilter === 'UNUSED' ? 'is-active' : ''
+          }`}
+          onClick={() => {
+            setUsageFilter((prev) => (prev === 'UNUSED' ? 'ALL' : 'UNUSED'))
+            setCurrentPage(1)
+          }}
+        >
+          <span className="adm-mau-kpi-icon">
+            <Icon name="close" />
+          </span>
+          <span className="adm-mau-kpi-copy">
+            <span className="adm-mau-kpi-label">Chưa sử dụng</span>
+            <strong className="adm-mau-kpi-value">{unusedColors.toLocaleString('vi-VN')}</strong>
+            <span className="adm-mau-kpi-hint">Màu chưa gắn sản phẩm</span>
+          </span>
+        </button>
+
+        <div className="adm-mau-kpi-card adm-mau-kpi-4">
+          <span className="adm-mau-kpi-icon">
+            <Icon name="store" />
+          </span>
+          <span className="adm-mau-kpi-copy">
+            <span className="adm-mau-kpi-label">Tổng biến thể</span>
+            <strong className="adm-mau-kpi-value">
+              {chiTietSanPhams.length.toLocaleString('vi-VN')}
+            </strong>
+            <span className="adm-mau-kpi-hint">Biến thể phân theo màu</span>
+          </span>
+        </div>
+      </div>
+
       <div className="adm-mau-top-bar">
         <form className="adm-mau-create-bar" onSubmit={handleCreate}>
-          <span className="adm-mau-create-label">THÊM MÀU SẮC MỚI</span>
+          <span className="adm-mau-create-label">Thêm màu sắc mới</span>
           <input
             type="text"
             placeholder="VD: Đen, Trắng, Xanh Navy, Xám nhạt..."
@@ -349,41 +431,12 @@ function MauPage() {
             disabled={creating}
           />
           <button type="submit" className="adm-mau-btn-primary" disabled={creating}>
-            {creating ? 'ĐANG THÊM...' : '+ THÊM MÀU SẮC'}
+            {creating ? 'Đang thêm...' : '+ Thêm màu sắc'}
           </button>
         </form>
-
-        <button type="button" className="adm-mau-btn-refresh" onClick={fetchData}>
-          LÀM MỚI
-        </button>
       </div>
 
       {errorMsg && <div className="adm-mau-alert-error">{errorMsg}</div>}
-
-      <div className="adm-mau-kpi-grid">
-        <div className="adm-mau-kpi-card">
-          <span className="adm-mau-kpi-label">TỔNG MÀU SẮC</span>
-          <span className="adm-mau-kpi-value">{maus.length.toLocaleString('vi-VN')}</span>
-          <span className="adm-mau-kpi-hint">Màu sắc trong hệ thống</span>
-        </div>
-        <div className="adm-mau-kpi-card adm-mau-kpi-success">
-          <span className="adm-mau-kpi-label">ĐANG SỬ DỤNG</span>
-          <span className="adm-mau-kpi-value">{colorsInUse.toLocaleString('vi-VN')}</span>
-          <span className="adm-mau-kpi-hint">Đã gắn với biến thể</span>
-        </div>
-        <div className="adm-mau-kpi-card adm-mau-kpi-muted">
-          <span className="adm-mau-kpi-label">CHƯA SỬ DỤNG</span>
-          <span className="adm-mau-kpi-value">{unusedColors.toLocaleString('vi-VN')}</span>
-          <span className="adm-mau-kpi-hint">Màu chưa gắn sản phẩm</span>
-        </div>
-        <div className="adm-mau-kpi-card adm-mau-kpi-info">
-          <span className="adm-mau-kpi-label">TỔNG BIẾN THỂ</span>
-          <span className="adm-mau-kpi-value">
-            {chiTietSanPhams.length.toLocaleString('vi-VN')}
-          </span>
-          <span className="adm-mau-kpi-hint">Biến thể phân theo màu</span>
-        </div>
-      </div>
 
       <div className="adm-mau-panel">
         <div className="adm-mau-toolbar">

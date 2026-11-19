@@ -339,9 +339,93 @@ function KichThuocPage() {
         </div>
       )}
 
+      <header className="adm-size-page-header">
+        <div>
+          <h1>Quản lý kích thước</h1>
+        </div>
+        <button type="button" className="adm-size-btn-refresh" onClick={fetchData}>
+          Làm mới
+        </button>
+      </header>
+
+      <div className="adm-size-kpi-grid">
+        <button
+          type="button"
+          className={`adm-size-kpi-card adm-size-kpi-1 ${usageFilter === 'ALL' ? 'is-active' : ''}`}
+          onClick={() => {
+            setUsageFilter('ALL')
+            setCurrentPage(1)
+          }}
+        >
+          <span className="adm-size-kpi-icon">
+            <Icon name="grid" />
+          </span>
+          <span className="adm-size-kpi-copy">
+            <span className="adm-size-kpi-label">Tổng kích thước</span>
+            <strong className="adm-size-kpi-value">
+              {kichThuocs.length.toLocaleString('vi-VN')}
+            </strong>
+            <span className="adm-size-kpi-hint">Kích cỡ trong hệ thống</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`adm-size-kpi-card adm-size-kpi-2 ${
+            usageFilter === 'IN_USE' ? 'is-active' : ''
+          }`}
+          onClick={() => {
+            setUsageFilter((prev) => (prev === 'IN_USE' ? 'ALL' : 'IN_USE'))
+            setCurrentPage(1)
+          }}
+        >
+          <span className="adm-size-kpi-icon">
+            <Icon name="bag" />
+          </span>
+          <span className="adm-size-kpi-copy">
+            <span className="adm-size-kpi-label">Đang sử dụng</span>
+            <strong className="adm-size-kpi-value">{sizesInUse.toLocaleString('vi-VN')}</strong>
+            <span className="adm-size-kpi-hint">Đã gắn với biến thể</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`adm-size-kpi-card adm-size-kpi-3 ${
+            usageFilter === 'UNUSED' ? 'is-active' : ''
+          }`}
+          onClick={() => {
+            setUsageFilter((prev) => (prev === 'UNUSED' ? 'ALL' : 'UNUSED'))
+            setCurrentPage(1)
+          }}
+        >
+          <span className="adm-size-kpi-icon">
+            <Icon name="close" />
+          </span>
+          <span className="adm-size-kpi-copy">
+            <span className="adm-size-kpi-label">Chưa sử dụng</span>
+            <strong className="adm-size-kpi-value">{unusedSizes.toLocaleString('vi-VN')}</strong>
+            <span className="adm-size-kpi-hint">Size chưa gắn sản phẩm</span>
+          </span>
+        </button>
+
+        <div className="adm-size-kpi-card adm-size-kpi-4">
+          <span className="adm-size-kpi-icon">
+            <Icon name="store" />
+          </span>
+          <span className="adm-size-kpi-copy">
+            <span className="adm-size-kpi-label">Tổng biến thể</span>
+            <strong className="adm-size-kpi-value">
+              {chiTietSanPhams.length.toLocaleString('vi-VN')}
+            </strong>
+            <span className="adm-size-kpi-hint">Biến thể phân theo size</span>
+          </span>
+        </div>
+      </div>
+
       <div className="adm-size-top-bar">
         <form className="adm-size-create-bar" onSubmit={handleCreate}>
-          <span className="adm-size-create-label">THÊM KÍCH THƯỚC MỚI</span>
+          <span className="adm-size-create-label">Thêm kích thước mới</span>
           <input
             type="text"
             placeholder="VD: S, M, L, XL, XXL, 29, 30, 31, 32..."
@@ -350,41 +434,12 @@ function KichThuocPage() {
             disabled={creating}
           />
           <button type="submit" className="adm-size-btn-primary" disabled={creating}>
-            {creating ? 'ĐANG THÊM...' : '+ THÊM KÍCH THƯỚC'}
+            {creating ? 'Đang thêm...' : '+ Thêm kích thước'}
           </button>
         </form>
-
-        <button type="button" className="adm-size-btn-refresh" onClick={fetchData}>
-          LÀM MỚI
-        </button>
       </div>
 
       {errorMsg && <div className="adm-size-alert-error">{errorMsg}</div>}
-
-      <div className="adm-size-kpi-grid">
-        <div className="adm-size-kpi-card">
-          <span className="adm-size-kpi-label">TỔNG KÍCH THƯỚC</span>
-          <span className="adm-size-kpi-value">{kichThuocs.length.toLocaleString('vi-VN')}</span>
-          <span className="adm-size-kpi-hint">Kích cỡ trong hệ thống</span>
-        </div>
-        <div className="adm-size-kpi-card adm-size-kpi-success">
-          <span className="adm-size-kpi-label">ĐANG SỬ DỤNG</span>
-          <span className="adm-size-kpi-value">{sizesInUse.toLocaleString('vi-VN')}</span>
-          <span className="adm-size-kpi-hint">Đã gắn với biến thể</span>
-        </div>
-        <div className="adm-size-kpi-card adm-size-kpi-muted">
-          <span className="adm-size-kpi-label">CHƯA SỬ DỤNG</span>
-          <span className="adm-size-kpi-value">{unusedSizes.toLocaleString('vi-VN')}</span>
-          <span className="adm-size-kpi-hint">Size chưa gắn sản phẩm</span>
-        </div>
-        <div className="adm-size-kpi-card adm-size-kpi-info">
-          <span className="adm-size-kpi-label">TỔNG BIẾN THỂ</span>
-          <span className="adm-size-kpi-value">
-            {chiTietSanPhams.length.toLocaleString('vi-VN')}
-          </span>
-          <span className="adm-size-kpi-hint">Biến thể phân theo size</span>
-        </div>
-      </div>
 
       <div className="adm-size-panel">
         <div className="adm-size-toolbar">

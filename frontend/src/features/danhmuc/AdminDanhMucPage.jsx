@@ -308,9 +308,89 @@ function AdminDanhMucPage() {
         </div>
       )}
 
+      <header className="adm-attr-page-header">
+        <div>
+          <h1>Quản lý danh mục</h1>
+        </div>
+        <button type="button" className="adm-attr-btn-refresh" onClick={fetchData}>
+          Làm mới
+        </button>
+      </header>
+
+      <div className="adm-attr-kpi-grid">
+        <button
+          type="button"
+          className={`adm-attr-kpi-card adm-attr-kpi-1 ${usageFilter === 'ALL' ? 'is-active' : ''}`}
+          onClick={() => {
+            setUsageFilter('ALL')
+            setCurrentPage(1)
+          }}
+        >
+          <span className="adm-attr-kpi-icon">
+            <Icon name="grid" />
+          </span>
+          <span className="adm-attr-kpi-copy">
+            <span className="adm-attr-kpi-label">Tổng danh mục</span>
+            <strong className="adm-attr-kpi-value">{danhMucs.length.toLocaleString('vi-VN')}</strong>
+            <span className="adm-attr-kpi-hint">Danh mục trong hệ thống</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`adm-attr-kpi-card adm-attr-kpi-2 ${
+            usageFilter === 'HAS_PRODUCTS' ? 'is-active' : ''
+          }`}
+          onClick={() => {
+            setUsageFilter((prev) => (prev === 'HAS_PRODUCTS' ? 'ALL' : 'HAS_PRODUCTS'))
+            setCurrentPage(1)
+          }}
+        >
+          <span className="adm-attr-kpi-icon">
+            <Icon name="bag" />
+          </span>
+          <span className="adm-attr-kpi-copy">
+            <span className="adm-attr-kpi-label">Đang có sản phẩm</span>
+            <strong className="adm-attr-kpi-value">
+              {categoriesWithProducts.toLocaleString('vi-VN')}
+            </strong>
+            <span className="adm-attr-kpi-hint">Danh mục đã gắn sản phẩm</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          className={`adm-attr-kpi-card adm-attr-kpi-3 ${usageFilter === 'EMPTY' ? 'is-active' : ''}`}
+          onClick={() => {
+            setUsageFilter((prev) => (prev === 'EMPTY' ? 'ALL' : 'EMPTY'))
+            setCurrentPage(1)
+          }}
+        >
+          <span className="adm-attr-kpi-icon">
+            <Icon name="close" />
+          </span>
+          <span className="adm-attr-kpi-copy">
+            <span className="adm-attr-kpi-label">Chưa có sản phẩm</span>
+            <strong className="adm-attr-kpi-value">{emptyCategories.toLocaleString('vi-VN')}</strong>
+            <span className="adm-attr-kpi-hint">Danh mục trống</span>
+          </span>
+        </button>
+
+        <div className="adm-attr-kpi-card adm-attr-kpi-4">
+          <span className="adm-attr-kpi-icon">
+            <Icon name="store" />
+          </span>
+          <span className="adm-attr-kpi-copy">
+            <span className="adm-attr-kpi-label">Tổng sản phẩm</span>
+            <strong className="adm-attr-kpi-value">{sanPhams.length.toLocaleString('vi-VN')}</strong>
+            <span className="adm-attr-kpi-hint">Sản phẩm đã phân loại</span>
+          </span>
+        </div>
+      </div>
+
       <div className="adm-attr-top-bar">
         <form className="adm-attr-create-bar" onSubmit={handleCreate}>
-          <span className="adm-attr-create-label">THÊM DANH MỤC MỚI</span>
+          <span className="adm-attr-create-label">Thêm danh mục mới</span>
           <input
             type="text"
             placeholder="VD: Áo Sơ Mi, Áo Polo, Quần Âu..."
@@ -319,39 +399,12 @@ function AdminDanhMucPage() {
             disabled={creating}
           />
           <button type="submit" className="adm-attr-btn-primary" disabled={creating}>
-            {creating ? 'ĐANG THÊM...' : '+ THÊM DANH MỤC'}
+            {creating ? 'Đang thêm...' : '+ Thêm danh mục'}
           </button>
         </form>
-
-        <button type="button" className="adm-attr-btn-refresh" onClick={fetchData}>
-          LÀM MỚI
-        </button>
       </div>
 
       {errorMsg && <div className="adm-attr-alert-error">{errorMsg}</div>}
-
-      <div className="adm-attr-kpi-grid">
-        <div className="adm-attr-kpi-card">
-          <span className="adm-attr-kpi-label">TỔNG DANH MỤC</span>
-          <span className="adm-attr-kpi-value">{danhMucs.length.toLocaleString('vi-VN')}</span>
-          <span className="adm-attr-kpi-hint">Danh mục trong hệ thống</span>
-        </div>
-        <div className="adm-attr-kpi-card adm-attr-kpi-success">
-          <span className="adm-attr-kpi-label">ĐANG CÓ SẢN PHẨM</span>
-          <span className="adm-attr-kpi-value">{categoriesWithProducts.toLocaleString('vi-VN')}</span>
-          <span className="adm-attr-kpi-hint">Danh mục đã gắn sản phẩm</span>
-        </div>
-        <div className="adm-attr-kpi-card adm-attr-kpi-muted">
-          <span className="adm-attr-kpi-label">CHƯA CÓ SẢN PHẨM</span>
-          <span className="adm-attr-kpi-value">{emptyCategories.toLocaleString('vi-VN')}</span>
-          <span className="adm-attr-kpi-hint">Danh mục trống</span>
-        </div>
-        <div className="adm-attr-kpi-card adm-attr-kpi-info">
-          <span className="adm-attr-kpi-label">TỔNG SẢN PHẨM</span>
-          <span className="adm-attr-kpi-value">{sanPhams.length.toLocaleString('vi-VN')}</span>
-          <span className="adm-attr-kpi-hint">Sản phẩm đã phân loại</span>
-        </div>
-      </div>
 
       <div className="adm-attr-panel">
         <div className="adm-attr-toolbar">

@@ -35,7 +35,7 @@ function OrderSummary({
         disabled={totalCount === 0}
         onClick={onCheckout}
       >
-        TIẾN HÀNH THANH TOÁN
+        THANH TOÁN
       </button>
 
       <div className="owen-trust-list">

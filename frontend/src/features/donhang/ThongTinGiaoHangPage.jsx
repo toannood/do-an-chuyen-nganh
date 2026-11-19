@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import ClientLink from '../../components/ClientLink'
-import { VIETNAM_PROVINCES } from '../../data/vietnamAdministrativeData'
+import { loadVietnamProvinces, resolveMergedProvinceAlias } from '../../data/vietnamAdministrativeData'
 import { donHangApi } from './donHangApi'
 import { gioHangApi } from '../giohang/gioHangApi'
 import { useToast } from '../../context/ToastContext'
@@ -10,11 +10,12 @@ import './ThongTinGiaoHangPage.css'
 
 export default function ThongTinGiaoHangPage() {
   const { showToast } = useToast()
-  const { user: authUser } = useAuth()
+  const { user: authUser, isAuthenticated } = useAuth()
   const [checkoutData, setCheckoutData] = useState(null)
   const [shippingMethods, setShippingMethods] = useState([])
   const [paymentMethods, setPaymentMethods] = useState([])
   const [vouchers, setVouchers] = useState([])
+  const [provinces, setProvinces] = useState([])
   const [loading, setLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
 
@@ -84,13 +85,24 @@ export default function ThongTinGiaoHangPage() {
       if (user.email) setEmail(user.email)
     }
 
+    let isMounted = true
+
     const initData = async () => {
+      const provPromise = loadVietnamProvinces()
+        .then((provList) => {
+          if (isMounted && Array.isArray(provList)) {
+            setProvinces(provList)
+          }
+        })
+        .catch(() => {})
+
       try {
         const [shipRes, payRes, discRes] = await Promise.all([
           donHangApi.getShippingMethods(),
           donHangApi.getPaymentMethods(),
           donHangApi.getDiscounts()
         ])
+        if (!isMounted) return
         if (shipRes?.data) setShippingMethods(shipRes.data)
         if (payRes?.data) setPaymentMethods(payRes.data)
         if (discRes?.data) setVouchers(discRes.data)
@@ -99,29 +111,38 @@ export default function ThongTinGiaoHangPage() {
         if (resolvedMaTaiKhoan) {
           try {
             const recRes = await donHangApi.getAddressRecommendations(resolvedMaTaiKhoan)
-            if (recRes?.data && Array.isArray(recRes.data)) {
+            if (isMounted && recRes?.data && Array.isArray(recRes.data)) {
               setAddressRecommendations(recRes.data)
             }
           } catch {}
         }
       } catch {
-        setShippingMethods([
-          { maPhuongThucVanChuyen: 1, tenPhuongThucVanChuyen: 'Giao hàng - Tiêu chuẩn', phiVanChuyen: 15000 },
-          { maPhuongThucVanChuyen: 2, tenPhuongThucVanChuyen: 'Giao hàng - Hỏa tốc', phiVanChuyen: 35000 }
-        ])
-        setPaymentMethods([
-          { maPhuongThucThanhToan: 1, tenPhuongThucThanhToan: 'Thanh toán khi nhận hàng (COD)' },
-          { maPhuongThucThanhToan: 2, tenPhuongThucThanhToan: 'Thanh toán thẻ VNPAY (ATM, VISA, MasterCard)' }
-        ])
+        if (isMounted) {
+          setShippingMethods([
+            { maPhuongThucVanChuyen: 1, tenPhuongThucVanChuyen: 'Giao hàng - Tiêu chuẩn', phiVanChuyen: 15000 },
+            { maPhuongThucVanChuyen: 2, tenPhuongThucVanChuyen: 'Giao hàng - Hỏa tốc', phiVanChuyen: 35000 }
+          ])
+          setPaymentMethods([
+            { maPhuongThucThanhToan: 1, tenPhuongThucThanhToan: 'Thanh toán khi nhận hàng (COD)' },
+            { maPhuongThucThanhToan: 2, tenPhuongThucThanhToan: 'Thanh toán thẻ VNPAY (ATM, VISA, MasterCard)' }
+          ])
+        }
       } finally {
-        setLoading(false)
+        await provPromise
+        if (isMounted) {
+          setLoading(false)
+        }
       }
     }
 
     initData()
+
+    return () => {
+      isMounted = false
+    }
   }, [])
 
-  const currentProvinceData = VIETNAM_PROVINCES.find((p) => p.name === selectedProvince)
+  const currentProvinceData = provinces.find((p) => p.name === selectedProvince)
   const districtList = currentProvinceData?.districts || []
   const currentDistrictData = districtList.find((d) => d.name === selectedDistrict)
   const wardList = currentDistrictData?.wards || []
@@ -195,10 +216,12 @@ export default function ThongTinGiaoHangPage() {
 
     const rawProv = (rec.tinhThanh || '').trim()
     const cleanProv = normalizeAdminName(rawProv)
-    const matchedProvince = VIETNAM_PROVINCES.find((p) => {
+    const legacyMergedProv = resolveMergedProvinceAlias(cleanProv)
+    const matchedProvince = provinces.find((p) => {
       return p.name.toLowerCase() === rawProv.toLowerCase() ||
-        normalizeAdminName(p.name) === cleanProv
-    }) || VIETNAM_PROVINCES.find((p) => {
+        normalizeAdminName(p.name) === cleanProv ||
+        (legacyMergedProv && p.name === legacyMergedProv)
+    }) || provinces.find((p) => {
       const cleanP = normalizeAdminName(p.name)
       return (cleanProv && cleanP.includes(cleanProv)) || (cleanProv && cleanProv.includes(cleanP))
     })
@@ -212,7 +235,10 @@ export default function ThongTinGiaoHangPage() {
     const matchedDistrict = distList.find((d) => {
       return d.name.toLowerCase() === rawDist.toLowerCase() ||
         normalizeAdminName(d.name) === cleanDist
-    }) || distList.find((d) => {
+    }) || (cleanProv ? distList.find((d) => {
+      const cleanD = normalizeAdminName(d.name)
+      return cleanDist && cleanD.includes(cleanDist) && cleanD.includes(cleanProv)
+    }) : null) || distList.find((d) => {
       const cleanD = normalizeAdminName(d.name)
       return (cleanDist && cleanD.includes(cleanDist)) || (cleanDist && cleanDist.includes(cleanD))
     })
@@ -391,6 +417,11 @@ export default function ThongTinGiaoHangPage() {
   }
 
   const handleSubmitOrder = () => {
+    if (!isAuthenticated) {
+      showToast('Bạn cần đăng nhập để có thể mua hàng', 'warning')
+      return
+    }
+
     setTouched({
       fullName: true,
       phone: true,
@@ -493,6 +524,25 @@ export default function ThongTinGiaoHangPage() {
             <div className="owen-skeleton-box main" />
             <div className="owen-skeleton-box side" />
           </div>
+        </div>
+      </div>
+    )
+  }
+
+  if (!isAuthenticated) {
+    return (
+      <div className="owen-checkout-page">
+        <div className="owen-checkout-breadcrumb">
+          <ClientLink href="/">TRANG CHỦ</ClientLink>
+          <span>&gt;</span>
+          <span>THANH TOÁN</span>
+        </div>
+        <div className="owen-cart-error-card">
+          <h2 className="owen-error-title">YÊU CẦU ĐĂNG NHẬP</h2>
+          <p className="owen-error-desc">Bạn cần đăng nhập để có thể mua hàng.</p>
+          <ClientLink className="owen-error-btn" href="/dang-nhap">
+            ĐĂNG NHẬP NGAY
+          </ClientLink>
         </div>
       </div>
     )
@@ -796,7 +846,7 @@ export default function ThongTinGiaoHangPage() {
               onBlur={() => handleBlur('selectedProvince')}
             >
               <option value="">Chọn Tỉnh/Thành phố</option>
-              {VIETNAM_PROVINCES.map((p) => (
+              {provinces.map((p) => (
                 <option key={p.name} value={p.name}>
                   {p.name}
                 </option>

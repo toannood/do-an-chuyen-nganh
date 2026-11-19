@@ -17,16 +17,15 @@ function readStoredAuth() {
     const stored = localStorage.getItem(STORAGE_KEY)
     if (stored) {
       const parsed = JSON.parse(stored)
-      if (parsed.user && !localStorage.getItem(LEGACY_STORAGE_KEY)) {
-        localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(parsed.user))
+      if (parsed?.user && parsed?.token) {
+        if (!localStorage.getItem(LEGACY_STORAGE_KEY)) {
+          localStorage.setItem(LEGACY_STORAGE_KEY, JSON.stringify(parsed.user))
+        }
+        return parsed
       }
-      return parsed
     }
-    const legacy = localStorage.getItem(LEGACY_STORAGE_KEY)
-    if (legacy) {
-      const legacyUser = JSON.parse(legacy)
-      return { user: legacyUser, token: null }
-    }
+    localStorage.removeItem(STORAGE_KEY)
+    localStorage.removeItem(LEGACY_STORAGE_KEY)
     return { user: null, token: null }
   } catch {
     return { user: null, token: null }
@@ -39,7 +38,7 @@ export function AuthProvider({ children }) {
   const value = useMemo(() => ({
     user: auth.user,
     token: auth.token,
-    isAuthenticated: Boolean(auth.user),
+    isAuthenticated: Boolean(auth.user && auth.token),
     isAdmin: checkIsAdmin(auth.user),
     login(user, token) {
       const nextAuth = { user, token }

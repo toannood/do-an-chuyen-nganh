@@ -61,6 +61,13 @@ function GioHangPage({ onNavigate }) {
   const subtotal = items.reduce((acc, curr) => acc + (curr.donGia || 0) * (curr.soLuong || 1), 0)
 
   const handleUpdateQuantity = async (id, newQuantity) => {
+    const target = items.find((i) => i.id === id)
+    const maxStock = target?.tonKho != null ? target.tonKho : null
+    if (maxStock != null && newQuantity > maxStock) {
+      showToast(`Sản phẩm chỉ còn tối đa ${maxStock} sản phẩm trong kho`)
+      newQuantity = maxStock
+    }
+
     const user = getAuthUser()
     const maTaiKhoan = user?.maTaiKhoan || user?.id || null
 

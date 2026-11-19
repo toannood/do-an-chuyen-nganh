@@ -677,12 +677,6 @@ function SanPhamPage() {
       />
 
       <div className="sp-header">
-        <div>
-          <h1>QUẢN LÝ SẢN PHẨM & BIẾN THỂ</h1>
-          <p>
-            Hệ thống quản trị danh mục sản phẩm, biến thể tồn kho và giá bán đa kênh
-          </p>
-        </div>
         <div className="sp-header-actions">
           <button
             type="button"

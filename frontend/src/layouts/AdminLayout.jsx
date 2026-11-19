@@ -34,16 +34,8 @@ function AdminLayout({ activeMenu, onNavigate, children }) {
             type="button"
             className="owen-admin-back-store"
             onClick={() => onNavigate('storefront')}
-            style={{ marginBottom: '8px' }}
           >
             ← Về Cửa Hàng
-          </button>
-          <button
-            type="button"
-            className="owen-admin-back-store"
-            onClick={() => onNavigate('auth')}
-          >
-            ← Trang đăng nhập / Tài khoản
           </button>
         </div>
       </aside>
@@ -54,16 +46,6 @@ function AdminLayout({ activeMenu, onNavigate, children }) {
             <span className="owen-admin-bc-muted">HỆ THỐNG QUẢN TRỊ</span>
             <span className="owen-admin-bc-sep">/</span>
             <span className="owen-admin-bc-current">{activeMenu === 'admin-don-hang' ? 'QUẢN LÝ ĐƠN HÀNG' : 'QUẢN LÝ SẢN PHẨM & BIẾN THỂ'}</span>
-          </div>
-
-          <div className="owen-admin-topbar-right">
-            <button
-              type="button"
-              className="owen-admin-view-store-btn"
-              onClick={() => onNavigate('storefront')}
-            >
-              Trang đăng nhập / Đăng ký
-            </button>
           </div>
         </header>
 

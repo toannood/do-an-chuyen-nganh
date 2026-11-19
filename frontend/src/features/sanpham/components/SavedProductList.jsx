@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { Fragment, useState, useMemo } from 'react'
 import Icon from '../../../components/Icon'
 
 const formatTinhTrang = (tinhTrang) => {
@@ -24,7 +24,6 @@ function SavedProductList({
   const [categoryFilter, setCategoryFilter] = useState('ALL')
   const [statusFilter, setStatusFilter] = useState('ALL')
   const [sortOption, setSortOption] = useState('newest')
-  const [viewMode, setViewMode] = useState('table')
   const [currentPage, setCurrentPage] = useState(1)
   const [itemsPerPage, setItemsPerPage] = useState(10)
   const [expandedProductIds, setExpandedProductIds] = useState(new Set())
@@ -115,18 +114,6 @@ function SavedProductList({
       }
       return next
     })
-  }
-
-  const expandAllOnPage = () => {
-    const next = new Set(expandedProductIds)
-    paginatedProducts.forEach((p) => next.add(p.maSanPham))
-    setExpandedProductIds(next)
-  }
-
-  const collapseAllOnPage = () => {
-    const next = new Set(expandedProductIds)
-    paginatedProducts.forEach((p) => next.delete(p.maSanPham))
-    setExpandedProductIds(next)
   }
 
   const handleResetFilters = () => {
@@ -241,25 +228,6 @@ function SavedProductList({
             <option value="stock-asc">Tồn kho ít nhất</option>
             <option value="variants-desc">Nhiều biến thể nhất</option>
           </select>
-
-          <div className="sp-view-toggle">
-            <button
-              type="button"
-              className={`sp-btn-toggle ${viewMode === 'table' ? 'active' : ''}`}
-              onClick={() => setViewMode('table')}
-              title="Chế độ bảng dữ liệu cho danh sách lớn"
-            >
-              BẢNG
-            </button>
-            <button
-              type="button"
-              className={`sp-btn-toggle ${viewMode === 'cards' ? 'active' : ''}`}
-              onClick={() => setViewMode('cards')}
-              title="Chế độ thẻ chi tiết"
-            >
-              THẺ
-            </button>
-          </div>
         </div>
       </div>
 
@@ -278,40 +246,19 @@ function SavedProductList({
             </button>
           )}
         </div>
-
-        {viewMode === 'table' && paginatedProducts.length > 0 && (
-          <div className="sp-table-bulk-actions">
-            <button
-              type="button"
-              className="sp-btn-text"
-              onClick={expandAllOnPage}
-            >
-              Mở rộng tất cả biến thể trang này
-            </button>
-            <span className="sp-bulk-divider">|</span>
-            <button
-              type="button"
-              className="sp-btn-text"
-              onClick={collapseAllOnPage}
-            >
-              Thu gọn tất cả
-            </button>
-          </div>
-        )}
       </div>
 
       {filteredProducts.length === 0 ? (
         <div className="matrix-empty">
           Không tìm thấy sản phẩm nào phù hợp với bộ lọc tìm kiếm.
         </div>
-      ) : viewMode === 'table' ? (
+      ) : (
         <div className="sp-admin-table-wrapper">
           <table className="sp-admin-master-table">
             <thead>
               <tr>
-                <th className="th-expand"></th>
-                <th className="th-thumb">ẢNH</th>
                 <th className="th-id">MÃ</th>
+                <th className="th-thumb">HÌNH ẢNH</th>
                 <th className="th-name">TÊN SẢN PHẨM</th>
                 <th className="th-category">DANH MỤC</th>
                 <th className="th-brand">THƯƠNG HIỆU</th>
@@ -335,105 +282,90 @@ function SavedProductList({
                   sp.hinhAnh && sp.hinhAnh.length > 0 ? sp.hinhAnh[0] : null
 
                 return (
-                  <tr key={sp.maSanPham} className="sp-master-row-group">
-                    <td colSpan={11} className="sp-master-row-container">
-                      <div className={`sp-master-row ${isExpanded ? 'is-expanded' : ''}`}>
-                        <div className="td-cell td-expand">
-                          <button
-                            type="button"
-                            className="btn-row-expand"
-                            onClick={() => toggleExpand(sp.maSanPham)}
-                            title={isExpanded ? 'Thu gọn biến thể' : 'Mở rộng biến thể'}
-                          >
-                            {isExpanded ? '▼' : '▶'}
-                          </button>
-                        </div>
+                  <Fragment key={sp.maSanPham}>
+                    <tr className={`sp-master-tr ${isExpanded ? 'is-expanded' : ''}`}>
+                      <td className="cell-id">
+                        <span className="sp-code-badge">#{sp.maSanPham}</span>
+                      </td>
 
-                        <div className="td-cell td-thumb">
+                      <td className="cell-thumb">
+                        <button
+                          type="button"
+                          className="sp-btn-thumb-preview"
+                          onClick={() => onViewProduct(sp)}
+                          title="Xem chi tiết sản phẩm"
+                        >
+                          {primaryImage ? (
+                            <img
+                              src={primaryImage}
+                              alt={sp.tenSanPham}
+                              className="sp-row-thumb"
+                              loading="lazy"
+                            />
+                          ) : (
+                            <div className="sp-row-thumb-empty">NO</div>
+                          )}
+                        </button>
+                      </td>
+
+                      <td className="cell-name">
+                        <strong className="sp-row-title">
                           <button
                             type="button"
-                            className="sp-btn-thumb-preview"
+                            className="sp-btn-name-view"
                             onClick={() => onViewProduct(sp)}
                             title="Xem chi tiết sản phẩm"
                           >
-                            {primaryImage ? (
-                              <img
-                                src={primaryImage}
-                                alt={sp.tenSanPham}
-                                className="sp-row-thumb"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <div className="sp-row-thumb-empty">NO</div>
-                            )}
+                            {sp.tenSanPham}
                           </button>
-                        </div>
+                        </strong>
+                      </td>
 
-                        <div className="td-cell td-id">
-                          <span className="sp-code-badge">#{sp.maSanPham}</span>
-                        </div>
+                      <td className="cell-category">
+                        <span className="sp-category-pill">{sp.tenDanhMuc}</span>
+                      </td>
 
-                        <div className="td-cell td-name">
-                          <strong className="sp-row-title">
-                            <button
-                              type="button"
-                              className="sp-btn-name-view"
-                              onClick={() => onViewProduct(sp)}
-                              title="Xem chi tiết sản phẩm"
-                            >
-                              {sp.tenSanPham}
-                            </button>
-                          </strong>
-                          {sp.moTa && (
-                            <span className="sp-row-subtext" title={sp.moTa}>
-                              {sp.moTa}
-                            </span>
-                          )}
-                        </div>
+                      <td className="cell-brand">
+                        {sp.thuongHieu || 'TORANO'}
+                      </td>
 
-                        <div className="td-cell td-category">
-                          <span className="sp-category-pill">{sp.tenDanhMuc}</span>
-                        </div>
+                      <td className="cell-variants">
+                        <button
+                          type="button"
+                          className="sp-badge-variants-btn"
+                          onClick={() => toggleExpand(sp.maSanPham)}
+                          title={isExpanded ? 'Thu gọn danh sách biến thể' : 'Mở xem danh sách biến thể'}
+                        >
+                          {variants.length} biến thể
+                        </button>
+                      </td>
 
-                        <div className="td-cell td-brand">
-                          {sp.thuongHieu || 'TORANO'}
-                        </div>
+                      <td className="cell-stock">
+                        <span
+                          className={`sp-stock-badge ${
+                            totalSpStock === 0 ? 'out-of-stock' : ''
+                          }`}
+                        >
+                          {totalSpStock.toLocaleString('vi-VN')}
+                        </span>
+                      </td>
 
-                        <div className="td-cell td-variants">
-                          <button
-                            type="button"
-                            className="sp-badge-variants-btn"
-                            onClick={() => toggleExpand(sp.maSanPham)}
-                          >
-                            {variants.length} biến thể
-                          </button>
-                        </div>
+                      <td className="cell-price">
+                        {getPriceRangeString(variants)}
+                      </td>
 
-                        <div className="td-cell td-stock">
-                          <span
-                            className={`sp-stock-badge ${
-                              totalSpStock === 0 ? 'out-of-stock' : ''
-                            }`}
-                          >
-                            {totalSpStock.toLocaleString('vi-VN')}
-                          </span>
-                        </div>
+                      <td className="cell-status">
+                        <span
+                          className={`status-tag ${
+                            isProductActive ? 'active' : 'inactive'
+                          }`}
+                        >
+                          {formatTinhTrang(sp.tinhTrang)}
+                        </span>
+                      </td>
 
-                        <div className="td-cell td-price">
-                          {getPriceRangeString(variants)}
-                        </div>
-
-                        <div className="td-cell td-status">
-                          <span
-                            className={`status-tag ${
-                              isProductActive ? 'active' : 'inactive'
-                            }`}
-                          >
-                            {formatTinhTrang(sp.tinhTrang)}
-                          </span>
-                        </div>
-
-                        <div className="td-cell td-actions">
+                      <td className="cell-actions">
+                        <div className="sp-row-action-buttons">
                           <button
                             type="button"
                             className="btn-action-view"
@@ -450,15 +382,6 @@ function SavedProductList({
                             title="Sửa thông tin sản phẩm"
                           >
                             SỬA
-                          </button>
-
-                          <button
-                            type="button"
-                            className="btn-action-add-variant"
-                            onClick={() => onAddVariant(sp)}
-                            title="Thêm biến thể mới cho sản phẩm này"
-                          >
-                            + BIẾN THỂ
                           </button>
 
                           {isProductActive ? (
@@ -481,309 +404,124 @@ function SavedProductList({
                             </button>
                           )}
                         </div>
-                      </div>
+                      </td>
+                    </tr>
 
-                      {isExpanded && (
-                        <div className="sp-detail-row">
-                          <div className="sp-detail-header">
-                            <div className="sp-detail-title">
-                              DANH SÁCH BIẾN THỂ SẢN PHẨM #{sp.maSanPham} ({variants.length} BIẾN THỂ)
+                    {isExpanded && (
+                      <tr className="sp-detail-tr">
+                        <td colSpan={10} className="sp-detail-td">
+                          <div className="sp-detail-row">
+                            <div className="sp-detail-header">
+                              <div className="sp-detail-title">
+                                DANH SÁCH BIẾN THỂ SẢN PHẨM #{sp.maSanPham} ({variants.length} BIẾN THỂ)
+                              </div>
+                              <button
+                                type="button"
+                                className="btn-detail-add-variant"
+                                onClick={() => onAddVariant(sp)}
+                              >
+                                + THÊM BIẾN THỂ MỚI
+                              </button>
                             </div>
-                            <button
-                              type="button"
-                              className="btn-detail-add-variant"
-                              onClick={() => onAddVariant(sp)}
-                            >
-                              + THÊM BIẾN THỂ MỚI
-                            </button>
-                          </div>
 
-                          {variants.length === 0 ? (
-                            <div className="sp-detail-empty">
-                              Sản phẩm này chưa có biến thể nào được tạo.
-                            </div>
-                          ) : (
-                            <table className="sp-nested-variant-table">
-                              <thead>
-                                <tr>
-                                  <th>MÃ BIẾN THỂ</th>
-                                  <th>MÀU SẮC</th>
-                                  <th>KÍCH THƯỚC</th>
-                                  <th>TỒN KHO</th>
-                                  <th>ĐƠN GIÁ BÁN</th>
-                                  <th>TÌNH TRẠNG</th>
-                                  <th>THAO TÁC</th>
-                                </tr>
-                              </thead>
-                              <tbody>
-                                {variants.map((ct) => (
-                                  <tr key={ct.id}>
-                                    <td>
-                                      <span className="variant-sku-code">#{ct.id}</span>
-                                    </td>
-                                    <td>
-                                      <span className="variant-color-badge">
-                                        {ct.tenMau}
-                                      </span>
-                                    </td>
-                                    <td>
-                                      <span className="size-tag-inline">
-                                        {ct.tenKichThuoc}
-                                      </span>
-                                    </td>
-                                    <td>
-                                      <strong className={ct.soLuongTon === 0 ? 'text-danger' : ''}>
-                                        {ct.soLuongTon}
-                                      </strong>
-                                    </td>
-                                    <td className="price-cell">
-                                      {Number(ct.donGia).toLocaleString('vi-VN')} ₫
-                                    </td>
-                                    <td>
-                                      <span
-                                        className={`status-tag ${
-                                          ct.tinhTrang === 'DANG_BAN' ? 'active' : 'inactive'
-                                        }`}
-                                      >
-                                        {formatTinhTrang(ct.tinhTrang)}
-                                      </span>
-                                    </td>
-                                    <td>
-                                      <div className="variant-action-group">
-                                        <button
-                                          type="button"
-                                          className="btn-variant-edit"
-                                          onClick={() => onEditVariant(ct, sp)}
-                                          title="Chỉnh sửa biến thể này"
-                                        >
-                                          SỬA
-                                        </button>
-
-                                        {ct.tinhTrang === 'DANG_BAN' ? (
-                                          <button
-                                            type="button"
-                                            className="btn-stop-variant"
-                                            onClick={() =>
-                                              onRequestSoftDeleteVariant(ct, sp.tenSanPham)
-                                            }
-                                          >
-                                            NGỪNG BÁN
-                                          </button>
-                                        ) : (
-                                          <button
-                                            type="button"
-                                            className="btn-restore-variant"
-                                            onClick={() =>
-                                              onRequestRestoreVariant(ct, sp.tenSanPham)
-                                            }
-                                          >
-                                            MỞ BÁN
-                                          </button>
-                                        )}
-                                      </div>
-                                    </td>
+                            {variants.length === 0 ? (
+                              <div className="sp-detail-empty">
+                                Sản phẩm này chưa có biến thể nào được tạo.
+                              </div>
+                            ) : (
+                              <table className="sp-nested-variant-table">
+                                <thead>
+                                  <tr>
+                                    <th>MÃ BIẾN THỂ</th>
+                                    <th>MÀU SẮC</th>
+                                    <th>KÍCH THƯỚC</th>
+                                    <th>TỒN KHO</th>
+                                    <th>ĐƠN GIÁ BÁN</th>
+                                    <th>TÌNH TRẠNG</th>
+                                    <th>THAO TÁC</th>
                                   </tr>
-                                ))}
-                              </tbody>
-                            </table>
-                          )}
-                        </div>
-                      )}
-                    </td>
-                  </tr>
+                                </thead>
+                                <tbody>
+                                  {variants.map((ct) => (
+                                    <tr key={ct.id}>
+                                      <td>
+                                        <span className="variant-sku-code">#{ct.id}</span>
+                                      </td>
+                                      <td>
+                                        <span className="variant-color-badge">
+                                          {ct.tenMau}
+                                        </span>
+                                      </td>
+                                      <td>
+                                        <span className="size-tag-inline">
+                                          {ct.tenKichThuoc}
+                                        </span>
+                                      </td>
+                                      <td>
+                                        <strong className={ct.soLuongTon === 0 ? 'text-danger' : ''}>
+                                          {ct.soLuongTon}
+                                        </strong>
+                                      </td>
+                                      <td className="price-cell">
+                                        {Number(ct.donGia).toLocaleString('vi-VN')} ₫
+                                      </td>
+                                      <td>
+                                        <span
+                                          className={`status-tag ${
+                                            ct.tinhTrang === 'DANG_BAN' ? 'active' : 'inactive'
+                                          }`}
+                                        >
+                                          {formatTinhTrang(ct.tinhTrang)}
+                                        </span>
+                                      </td>
+                                      <td>
+                                        <div className="variant-action-group">
+                                          <button
+                                            type="button"
+                                            className="btn-variant-edit"
+                                            onClick={() => onEditVariant(ct, sp)}
+                                            title="Chỉnh sửa biến thể này"
+                                          >
+                                            SỬA
+                                          </button>
+
+                                          {ct.tinhTrang === 'DANG_BAN' ? (
+                                            <button
+                                              type="button"
+                                              className="btn-stop-variant"
+                                              onClick={() =>
+                                                onRequestSoftDeleteVariant(ct, sp.tenSanPham)
+                                              }
+                                            >
+                                              NGỪNG BÁN
+                                            </button>
+                                          ) : (
+                                            <button
+                                              type="button"
+                                              className="btn-restore-variant"
+                                              onClick={() =>
+                                                onRequestRestoreVariant(ct, sp.tenSanPham)
+                                              }
+                                            >
+                                              MỞ BÁN
+                                            </button>
+                                          )}
+                                        </div>
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </Fragment>
                 )
               })}
             </tbody>
           </table>
-        </div>
-      ) : (
-        <div className="sp-cards-grid">
-          {paginatedProducts.map((sp) => {
-            const variantsOfSp = productVariantMap.get(sp.maSanPham) || []
-            const isProductActive = sp.tinhTrang !== 'NGUNG_KINH_DOANH'
-
-            return (
-              <article key={sp.maSanPham} className="sp-item-card">
-                <div className="sp-item-top">
-                  <div
-                    className="sp-item-thumbs"
-                    onClick={() => onViewProduct(sp)}
-                    style={{ cursor: 'pointer' }}
-                    title="Xem chi tiết sản phẩm"
-                  >
-                    {sp.hinhAnh && sp.hinhAnh.length > 0 ? (
-                      sp.hinhAnh.map((imgUrl, i) => (
-                        <img key={i} src={imgUrl} alt={sp.tenSanPham} loading="lazy" />
-                      ))
-                    ) : (
-                      <div className="no-img">NO IMAGE</div>
-                    )}
-                  </div>
-
-                  <div className="sp-item-info">
-                    <div className="sp-item-title-row">
-                      <div className="sp-title-with-badge">
-                        <h3>
-                          #{sp.maSanPham} —{' '}
-                          <button
-                            type="button"
-                            className="sp-btn-name-view"
-                            onClick={() => onViewProduct(sp)}
-                            title="Xem chi tiết sản phẩm"
-                          >
-                            {sp.tenSanPham}
-                          </button>
-                        </h3>
-                        <span
-                          className={`status-tag ${isProductActive ? 'active' : 'inactive'}`}
-                        >
-                          {formatTinhTrang(sp.tinhTrang)}
-                        </span>
-                      </div>
-
-                      <div className="sp-item-action-group">
-                        <button
-                          type="button"
-                          className="btn-action-view"
-                          onClick={() => onViewProduct(sp)}
-                          title="Xem chi tiết sản phẩm & biến thể"
-                        >
-                          <Icon name="eye" className="btn-icon" />
-                          CHI TIẾT
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-action-edit"
-                          onClick={() => onEditProduct(sp)}
-                        >
-                          SỬA SẢN PHẨM
-                        </button>
-                        <button
-                          type="button"
-                          className="btn-action-add-variant"
-                          onClick={() => onAddVariant(sp)}
-                        >
-                          + BIẾN THỂ
-                        </button>
-                        {isProductActive ? (
-                          <button
-                            type="button"
-                            className="btn-stop-sp"
-                            onClick={() => onRequestStopSanPham(sp)}
-                          >
-                            NGỪNG KINH DOANH
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            className="btn-restore-sp"
-                            onClick={() => onRequestRestoreSanPham(sp)}
-                          >
-                            MỞ BÁN LẠI
-                          </button>
-                        )}
-                      </div>
-                    </div>
-
-                    <p className="sp-meta-line">
-                      <span>DANH MỤC: <strong>{sp.tenDanhMuc}</strong></span>
-                      <span>THƯƠNG HIỆU: <strong>{sp.thuongHieu || 'TORANO'}</strong></span>
-                      <span>TRẠNG THÁI: <strong>{formatTinhTrang(sp.tinhTrang)}</strong></span>
-                      <span>KHOẢNG GIÁ: <strong>{getPriceRangeString(variantsOfSp)}</strong></span>
-                    </p>
-                    {sp.moTa && <p className="sp-desc">{sp.moTa}</p>}
-                  </div>
-                </div>
-
-                <div className="sp-item-variants">
-                  <div className="sp-card-variants-head">
-                    <h4>DANH SÁCH BIẾN THỂ ({variantsOfSp.length})</h4>
-                    <button
-                      type="button"
-                      className="btn-card-add-variant"
-                      onClick={() => onAddVariant(sp)}
-                    >
-                      + THÊM BIẾN THỂ
-                    </button>
-                  </div>
-
-                  {variantsOfSp.length === 0 ? (
-                    <p className="empty-hint">Chưa có biến thể nào.</p>
-                  ) : (
-                    <div className="table-scroll">
-                      <table className="saved-variant-table">
-                        <thead>
-                          <tr>
-                            <th>MÃ BIẾN THỂ</th>
-                            <th>MÀU SẮC</th>
-                            <th>KÍCH THƯỚC</th>
-                            <th>TỒN KHO</th>
-                            <th>ĐƠN GIÁ BÁN</th>
-                            <th>TÌNH TRẠNG</th>
-                            <th>THAO TÁC</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {variantsOfSp.map((ct) => (
-                            <tr key={ct.id}>
-                              <td>#{ct.id}</td>
-                              <td><strong>{ct.tenMau}</strong></td>
-                              <td><span className="size-tag-inline">{ct.tenKichThuoc}</span></td>
-                              <td>{ct.soLuongTon}</td>
-                              <td className="price-cell">
-                                {Number(ct.donGia).toLocaleString('vi-VN')} ₫
-                              </td>
-                              <td>
-                                <span
-                                  className={`status-tag ${
-                                    ct.tinhTrang === 'DANG_BAN' ? 'active' : 'inactive'
-                                  }`}
-                                >
-                                  {formatTinhTrang(ct.tinhTrang)}
-                                </span>
-                              </td>
-                              <td>
-                                <div className="variant-action-group">
-                                  <button
-                                    type="button"
-                                    className="btn-variant-edit"
-                                    onClick={() => onEditVariant(ct, sp)}
-                                  >
-                                    SỬA
-                                  </button>
-                                  {ct.tinhTrang === 'DANG_BAN' ? (
-                                    <button
-                                      type="button"
-                                      className="btn-stop-variant"
-                                      onClick={() =>
-                                        onRequestSoftDeleteVariant(ct, sp.tenSanPham)
-                                      }
-                                    >
-                                      NGỪNG BÁN
-                                    </button>
-                                  ) : (
-                                    <button
-                                      type="button"
-                                      className="btn-restore-variant"
-                                      onClick={() =>
-                                        onRequestRestoreVariant(ct, sp.tenSanPham)
-                                      }
-                                    >
-                                      MỞ BÁN
-                                    </button>
-                                  )}
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  )}
-                </div>
-              </article>
-            )
-          })}
         </div>
       )}
 

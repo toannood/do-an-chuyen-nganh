@@ -327,6 +327,10 @@
   background: #FFFFFF;
 }
 
+.owen-qty-control:focus-within {
+  border-color: #000000;
+}
+
 .owen-qty-button {
   width: 44px;
   height: 100%;
@@ -347,7 +351,7 @@
 }
 
 .owen-qty-display {
-  width: 46px;
+  width: 52px;
   height: 100%;
   border: none;
   text-align: center;
@@ -355,6 +359,10 @@
   font-weight: 700;
   color: #000000;
   background: transparent;
+}
+
+.owen-qty-display:focus {
+  outline: none;
 }
 
 .owen-btn-add-cart-primary {

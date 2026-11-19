@@ -137,7 +137,9 @@ export default function ChiTietSanPhamPage({ id }) {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0)
   const [selectedColorId, setSelectedColorId] = useState(null)
   const [selectedSizeId, setSelectedSizeId] = useState(null)
-  const [quantity, setQuantity] = useState(1)
+  const [quantityInput, setQuantityInput] = useState('1')
+  const parsedQuantity = Number.parseInt(quantityInput, 10)
+  const quantity = Number.isFinite(parsedQuantity) && parsedQuantity >= 1 ? parsedQuantity : 1
   const [isWishlist, setIsWishlist] = useState(false)
   const [showSizeGuide, setShowSizeGuide] = useState(false)
   const [openAccordion, setOpenAccordion] = useState('mota')
@@ -407,12 +409,27 @@ export default function ChiTietSanPhamPage({ id }) {
   }
 
   const handleQuantityChange = (delta) => {
-    setQuantity((prev) => {
-      const next = prev + delta
-      if (next < 1) return 1
-      if (availableStock > 0 && next > availableStock) return availableStock
-      return next
-    })
+    const base = Number.isFinite(parsedQuantity) && parsedQuantity >= 1 ? parsedQuantity : 1
+    const next = Math.max(1, base + delta)
+    setQuantityInput(String(next))
+  }
+
+  const handleQuantityInputChange = (event) => {
+    const digits = event.target.value.replace(/\D/g, '')
+    if (digits === '') {
+      setQuantityInput('')
+      return
+    }
+    const parsed = Number.parseInt(digits, 10)
+    setQuantityInput(String(parsed))
+  }
+
+  const handleQuantityBlur = () => {
+    if (!Number.isFinite(parsedQuantity) || parsedQuantity < 1) {
+      setQuantityInput('1')
+      return
+    }
+    setQuantityInput(String(parsedQuantity))
   }
 
   const handleAddToCart = async () => {
@@ -424,6 +441,15 @@ export default function ChiTietSanPhamPage({ id }) {
       showToast('Sản phẩm với biến thể này hiện đã hết hàng')
       return
     }
+    if (!Number.isFinite(parsedQuantity) || parsedQuantity < 1) {
+      showToast('Vui lòng nhập số lượng tối thiểu là 1', 'warning')
+      setQuantityInput('1')
+      return
+    }
+    if (parsedQuantity > availableStock) {
+      showToast('Không đủ số lượng tồn kho', 'warning')
+      return
+    }
 
     try {
       const maTaiKhoan = isAuthenticated ? (user?.maTaiKhoan || user?.id || null) : null
@@ -431,10 +457,10 @@ export default function ChiTietSanPhamPage({ id }) {
       if (maTaiKhoan) {
         const res = await gioHangApi.themSanPham(maTaiKhoan, {
           chiTietSanPhamId: selectedVariant.id,
-          soLuong: quantity
+          soLuong: parsedQuantity
         })
         const updatedCart = res?.data || {}
-        const totalCount = updatedCart.tongSoLuong ?? (updatedCart.items ? updatedCart.items.reduce((acc, curr) => acc + (curr.soLuong || 0), 0) : quantity)
+        const totalCount = updatedCart.tongSoLuong ?? (updatedCart.items ? updatedCart.items.reduce((acc, curr) => acc + (curr.soLuong || 0), 0) : parsedQuantity)
         window.dispatchEvent(new CustomEvent('torano:cart-updated', {
           detail: { count: totalCount, items: updatedCart.items || [] }
         }))
@@ -442,8 +468,12 @@ export default function ChiTietSanPhamPage({ id }) {
         const localCartRaw = localStorage.getItem('torano_guest_cart')
         const localCart = localCartRaw ? JSON.parse(localCartRaw) : []
         const existingIndex = localCart.findIndex((i) => i.chiTietSanPhamId === selectedVariant.id)
+        if (existingIndex >= 0 && localCart[existingIndex].soLuong + parsedQuantity > availableStock) {
+          showToast('Không đủ số lượng tồn kho', 'warning')
+          return
+        }
         if (existingIndex >= 0) {
-          localCart[existingIndex].soLuong += quantity
+          localCart[existingIndex].soLuong += parsedQuantity
           localCart[existingIndex].donGia = currentPrice
           localCart[existingIndex].giaGoc = hasPromotion ? originalPrice : null
         } else {
@@ -457,7 +487,7 @@ export default function ChiTietSanPhamPage({ id }) {
             kichThuoc: selectedVariant.tenKichThuoc,
             donGia: currentPrice,
             giaGoc: hasPromotion ? originalPrice : null,
-            soLuong: quantity,
+            soLuong: parsedQuantity,
             tonKho: availableStock,
             selected: true
           })
@@ -487,6 +517,15 @@ export default function ChiTietSanPhamPage({ id }) {
       showToast('Sản phẩm với biến thể này hiện đã hết hàng')
       return
     }
+    if (!Number.isFinite(parsedQuantity) || parsedQuantity < 1) {
+      showToast('Vui lòng nhập số lượng tối thiểu là 1', 'warning')
+      setQuantityInput('1')
+      return
+    }
+    if (parsedQuantity > availableStock) {
+      showToast('Không đủ số lượng tồn kho', 'warning')
+      return
+    }
 
     const directItem = {
       id: `direct-${Date.now()}`,
@@ -498,7 +537,7 @@ export default function ChiTietSanPhamPage({ id }) {
       mauSacHex: resolveColorHex(activeColor?.name),
       kichThuoc: selectedVariant.tenKichThuoc,
       donGia: currentPrice,
-      soLuong: quantity,
+      soLuong: parsedQuantity,
       tonKho: availableStock,
       selected: true
     }
@@ -703,17 +742,20 @@ export default function ChiTietSanPhamPage({ id }) {
               </button>
               <input
                 type="text"
-                readOnly
-                value={quantity}
+                inputMode="numeric"
+                value={quantityInput}
+                onChange={handleQuantityInputChange}
+                onBlur={handleQuantityBlur}
+                disabled={isOutOfStock}
                 className="owen-qty-display"
                 aria-label="Số lượng sản phẩm"
-                style={{ width: '46px', height: '100%', border: 'none', textAlign: 'center', fontSize: '16px', fontWeight: 700, color: '#000000', background: 'transparent' }}
+                style={{ width: '52px', height: '100%', border: 'none', textAlign: 'center', fontSize: '16px', fontWeight: 700, color: '#000000', background: 'transparent', outline: 'none' }}
               />
               <button
                 type="button"
                 className="owen-qty-button"
                 onClick={() => handleQuantityChange(1)}
-                disabled={quantity >= availableStock || isOutOfStock}
+                disabled={isOutOfStock}
                 aria-label="Tăng số lượng"
                 style={{ width: '44px', height: '100%', background: 'transparent', border: 'none', fontSize: '18px', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >

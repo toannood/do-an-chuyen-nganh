@@ -109,7 +109,8 @@ public class GioHangService {
 
         int tonKho = chiTietSanPham.getSoLuongTon() != null ? chiTietSanPham.getSoLuongTon() : 0;
         if (tonKho <= 0 || soLuongThem > tonKho) {
-            throw new AppException(ErrorCode.SO_LUONG_TON_KHONG_DU);
+            throw new AppException(ErrorCode.SO_LUONG_TON_KHONG_DU,
+                    "Sản phẩm chỉ còn tối đa " + tonKho + " sản phẩm trong kho.");
         }
 
         GioHang gioHang = getOrCreateGioHangByTaiKhoan(maTaiKhoan);
@@ -121,7 +122,14 @@ public class GioHangService {
         if (item != null) {
             int soLuongMoi = item.getSoLuongMua() + soLuongThem;
             if (soLuongMoi > tonKho) {
-                throw new AppException(ErrorCode.VUOT_QUA_SO_LUONG_TON);
+                int conLai = Math.max(0, tonKho - item.getSoLuongMua());
+                if (conLai <= 0) {
+                    throw new AppException(ErrorCode.VUOT_QUA_SO_LUONG_TON,
+                            "Bạn đã có " + item.getSoLuongMua() + " sản phẩm này trong giỏ hàng. Trong kho chỉ còn " + tonKho + " sản phẩm, bạn không thể thêm nữa.");
+                } else {
+                    throw new AppException(ErrorCode.VUOT_QUA_SO_LUONG_TON,
+                            "Bạn đã có " + item.getSoLuongMua() + " sản phẩm này trong giỏ hàng. Trong kho chỉ còn " + tonKho + " sản phẩm, bạn chỉ có thể thêm tối đa " + conLai + " sản phẩm nữa.");
+                }
             }
             item.setSoLuongMua(soLuongMoi);
             chiTietGioHangRepository.save(item);
@@ -156,7 +164,8 @@ public class GioHangService {
         ChiTietSanPham chiTietSanPham = item.getChiTietSanPham();
         int tonKho = chiTietSanPham.getSoLuongTon() != null ? chiTietSanPham.getSoLuongTon() : 0;
         if (soLuongMoi > tonKho) {
-            throw new AppException(ErrorCode.VUOT_QUA_SO_LUONG_TON);
+            throw new AppException(ErrorCode.VUOT_QUA_SO_LUONG_TON,
+                    "Sản phẩm chỉ còn tối đa " + tonKho + " sản phẩm trong kho.");
         }
 
         item.setSoLuongMua(soLuongMoi);

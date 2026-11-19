@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react'
+import { useToast } from '../../../context/ToastContext'
+
 function formatCurrency(amount) {
   if (amount == null) return '0₫'
   return `${Number(amount).toLocaleString('vi-VN')}₫`
@@ -8,11 +11,18 @@ function CartItem({
   onUpdateQuantity,
   onRemove,
 }) {
+  const { showToast } = useToast()
   const isOutOfStock = (item.tonKho || 0) <= 0
   const lineTotal = (item.donGia || 0) * (item.soLuong || 1)
   const discountPercent = item.giaGoc && item.giaGoc > item.donGia
     ? Math.round(((item.giaGoc - item.donGia) / item.giaGoc) * 100)
     : 0
+
+  const [localQty, setLocalQty] = useState(item.soLuong)
+
+  useEffect(() => {
+    setLocalQty(item.soLuong)
+  }, [item.soLuong])
 
   const handleDecrease = () => {
     if (item.soLuong > 1) {
@@ -23,15 +33,37 @@ function CartItem({
   }
 
   const handleIncrease = () => {
-    if (item.soLuong < (item.tonKho || 99)) {
-      onUpdateQuantity(item.id, item.soLuong + 1)
+    onUpdateQuantity(item.id, item.soLuong + 1)
+  }
+
+  const handleQuantityChange = (event) => {
+    setLocalQty(event.target.value)
+  }
+
+  const handleQuantityBlurOrEnter = () => {
+    const parsed = parseInt(localQty, 10)
+    if (isNaN(parsed) || parsed <= 0) {
+      setLocalQty(item.soLuong)
+      showToast('Số lượng mua tối thiểu là 1. Nếu muốn bỏ sản phẩm, quý khách vui lòng bấm nút Xóa!')
+      return
+    }
+    const maxStock = item.tonKho != null ? item.tonKho : null
+    if (maxStock != null && parsed > maxStock) {
+      setLocalQty(maxStock)
+      showToast(`Sản phẩm chỉ còn tối đa ${maxStock} sản phẩm trong kho`)
+      if (item.soLuong !== maxStock) {
+        onUpdateQuantity(item.id, maxStock)
+      }
+      return
+    }
+    if (parsed !== item.soLuong) {
+      onUpdateQuantity(item.id, parsed)
     }
   }
 
-  const handleQuantityInput = (event) => {
-    const val = parseInt(event.target.value, 10)
-    if (!isNaN(val) && val >= 1) {
-      onUpdateQuantity(item.id, Math.min(val, item.tonKho || 99))
+  const handleKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      event.target.blur()
     }
   }
 
@@ -91,17 +123,19 @@ function CartItem({
             <input
               type="number"
               className="owen-qty-input"
-              value={item.soLuong}
+              value={localQty}
               min="1"
               max={item.tonKho || 99}
-              onChange={handleQuantityInput}
+              onChange={handleQuantityChange}
+              onBlur={handleQuantityBlurOrEnter}
+              onKeyDown={handleKeyDown}
               aria-label="Số lượng"
             />
             <button
               type="button"
               className="owen-qty-btn"
               onClick={handleIncrease}
-              disabled={item.soLuong >= (item.tonKho || 99)}
+              disabled={isOutOfStock}
               aria-label="Tăng số lượng"
             >
               +
@@ -132,17 +166,19 @@ function CartItem({
           <input
             type="number"
             className="owen-qty-input"
-            value={item.soLuong}
+            value={localQty}
             min="1"
             max={item.tonKho || 99}
-            onChange={handleQuantityInput}
+            onChange={handleQuantityChange}
+            onBlur={handleQuantityBlurOrEnter}
+            onKeyDown={handleKeyDown}
             aria-label="Số lượng"
           />
           <button
             type="button"
             className="owen-qty-btn"
             onClick={handleIncrease}
-            disabled={item.soLuong >= (item.tonKho || 99)}
+            disabled={isOutOfStock}
             aria-label="Tăng số lượng"
           >
             +

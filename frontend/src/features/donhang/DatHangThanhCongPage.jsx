@@ -75,7 +75,12 @@ export default function DatHangThanhCongPage() {
   const subtotal = Number(order.tongTienHang || order.tongTien || 0)
   const finalTotal = Number(order.thanhTien || order.tongTien || 0)
   const rawDiscount = Number(order.tienGiamGia || 0)
-  const diffDiscount = Math.max(0, subtotal + Number(order.phiVanChuyen || 0) - finalTotal)
+  const shippingFee = Number(
+    order.phiVanChuyen != null
+      ? order.phiVanChuyen
+      : Math.max(0, finalTotal - subtotal + rawDiscount)
+  )
+  const diffDiscount = Math.max(0, subtotal + shippingFee - finalTotal)
   const discountAmount = Math.min(rawDiscount > 0 ? rawDiscount : diffDiscount, subtotal)
   const voucherCode = order.maGiamGiaCode || ''
 
@@ -95,13 +100,6 @@ export default function DatHangThanhCongPage() {
       <div className="owen-success-card">
         <h2 className="owen-success-card-title">CHI TIẾT ĐƠN HÀNG:</h2>
         <div className="owen-success-info-list">
-          <div className="owen-success-info-row">
-            <span className="owen-success-info-label">Tổng tiền hàng</span>
-            <span className="owen-success-info-val bold">
-              {subtotal.toLocaleString('vi-VN')} đ
-            </span>
-          </div>
-
           <div className="owen-success-info-row">
             <span className="owen-success-info-label">Địa chỉ giao hàng</span>
             <span className="owen-success-info-val">
@@ -130,6 +128,20 @@ export default function DatHangThanhCongPage() {
             <span className="owen-success-info-label">Trạng thái đơn hàng</span>
             <span className="owen-success-info-val bold" style={{ color: '#D97706' }}>
               {order.trangThai === 'DANG_XU_LY' ? 'Chờ vận chuyển' : order.trangThai === 'DANG_GIAO' ? 'Đang giao' : order.trangThai === 'HOAN_THANH' ? 'Hoàn thành' : 'Chưa duyệt'}
+            </span>
+          </div>
+
+          <div className="owen-success-info-row">
+            <span className="owen-success-info-label">Tổng tiền hàng</span>
+            <span className="owen-success-info-val bold">
+              {subtotal.toLocaleString('vi-VN')} đ
+            </span>
+          </div>
+
+          <div className="owen-success-info-row">
+            <span className="owen-success-info-label">Phí vận chuyển</span>
+            <span className="owen-success-info-val bold">
+              {shippingFee.toLocaleString('vi-VN')} đ
             </span>
           </div>
 

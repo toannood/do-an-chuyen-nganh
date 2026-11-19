@@ -750,8 +750,8 @@ function SanPhamPage() {
             {parsingExcel
               ? 'ĐANG ĐỌC FILE...'
               : importingExcel
-                ? 'ĐANG NHẬP TỪ EXCEL...'
-                : 'NHẬP TỪ EXCEL'}
+                ? 'ĐANG NHẬP TỪ FILE...'
+                : 'NHẬP TỪ FILE'}
             <input
               ref={excelInputRef}
               type="file"

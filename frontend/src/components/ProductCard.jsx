@@ -3,7 +3,7 @@ import { useToast } from '../context/ToastContext'
 
 const formatPrice = (value) => value == null || value === '' ? '' : `${Number(value).toLocaleString('vi-VN')}₫`
 
-function ProductCard({ product = {}, compact = false }) {
+function ProductCard({ product = {}, compact = false, linkDetails = true }) {
   const [selectedSize, setSelectedSize] = useState('')
   const [selectedColor, setSelectedColor] = useState(product.colors?.[0] || null)
   const { showToast } = useToast()
@@ -38,6 +38,12 @@ function ProductCard({ product = {}, compact = false }) {
     window.location.assign(target)
   }
 
+  const handleCardClick = (event) => {
+    if (!linkDetails || event.target.closest('a, button')) return
+    openProduct(event)
+  }
+
+
   const handleSize = (size) => {
     setSelectedSize(size)
     if (!product.name) {
@@ -55,7 +61,10 @@ function ProductCard({ product = {}, compact = false }) {
   const productHref = product.id ? `/san-pham/${product.id}` : '#product'
 
   return (
-    <article className={`card${product.name ? '' : ' skeleton'}`}>
+    <article
+      className={`card${product.name ? '' : ' skeleton'}`}
+      onClick={linkDetails && product.name ? handleCardClick : undefined}
+    >
       <div className="media-wrap">
         <a className="media ph" href={productHref} onClick={(event) => openProduct(event)} aria-label={product.name ? `Xem ${product.name}` : undefined}>
           {product.img && <img src={product.img} alt={product.name || 'Sản phẩm TORANO'}/>}
@@ -64,7 +73,7 @@ function ProductCard({ product = {}, compact = false }) {
         <div className="quick-size-panel"><div className="quick-size-title">THÊM NHANH · CHỌN SIZE</div><div className="sizes-pop">{sizes.length > 0 ? sizes.map((size) => <button className={selectedSize === size ? 'sel' : ''} key={size} type="button" onClick={() => handleSize(size)}>{size}</button>) : Array.from({ length: 5 }, (_, index) => <span className="size-placeholder" key={index} aria-hidden="true"/>)}</div></div>
       </div>
       <div className="info">
-        <h3 className="name">{product.name ? <a className="product-detail-link" href={productHref} onClick={(event) => openProduct(event)}>{product.name}</a> : (compact ? '' : ' ')}</h3>
+        <h3 className="name">{product.name ? (linkDetails ? <a className="product-detail-link" href={productHref} onClick={(event) => openProduct(event)}>{product.name}</a> : product.name) : (compact ? '' : ' ')}</h3>
         <div className="colors" aria-label="Chọn màu sản phẩm">{colors.map((color, index) => {
           const isSelected = selectedColor === color
           return <button
@@ -79,7 +88,7 @@ function ProductCard({ product = {}, compact = false }) {
             onClick={() => setSelectedColor(color)}
           />
         })}</div>
-        <div className={`price${product.oldPrice ? ' sale' : ''}`}>{product.name ? <a className="product-detail-link" href={productHref} onClick={(event) => openProduct(event)}><b>{formatPrice(product.price)}</b><s>{formatPrice(product.oldPrice)}</s></a> : <><b>{formatPrice(product.price)}</b><s>{formatPrice(product.oldPrice)}</s></>}</div>
+        <div className={`price${product.oldPrice ? ' sale' : ''}`}>{linkDetails && product.name ? <a className="product-detail-link" href={productHref} onClick={(event) => openProduct(event)}><b>{formatPrice(product.price)}</b><s>{formatPrice(product.oldPrice)}</s></a> : <><b>{formatPrice(product.price)}</b><s>{formatPrice(product.oldPrice)}</s></>}</div>
         <div className="note">{product.note || ''}</div>
       </div>
     </article>

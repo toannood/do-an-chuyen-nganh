@@ -128,7 +128,9 @@
 
 .owen-modal-btn-confirm {
   min-height: 42px;
-  border: 1px solid transparent;
+  background-color: #000000;
+  color: #fff;
+  border: 1px solid #000000;
   border-radius: 8px;
   font-size: 12px;
   font-weight: 700;
@@ -136,26 +138,22 @@
   transition: all 0.15s ease;
 }
 
-.owen-modal-btn-confirm.btn-danger {
-  background-color: #b64236;
-  color: #fff;
-}
-
-.owen-modal-btn-confirm.btn-danger:hover {
-  background-color: #9e372c;
-}
-
-.owen-modal-btn-confirm.btn-warning,
-.owen-modal-btn-confirm.btn-restore,
-.owen-modal-btn-confirm.btn-default {
-  background-color: #c8963e;
-  color: #fff;
-}
-
+.owen-modal-btn-confirm:hover,
+.owen-modal-btn-confirm.btn-danger:hover,
 .owen-modal-btn-confirm.btn-warning:hover,
 .owen-modal-btn-confirm.btn-restore:hover,
 .owen-modal-btn-confirm.btn-default:hover {
-  background-color: #b58431;
+  background-color: #242424;
+  border-color: #242424;
+}
+
+.owen-modal-btn-confirm.btn-danger,
+.owen-modal-btn-confirm.btn-warning,
+.owen-modal-btn-confirm.btn-restore,
+.owen-modal-btn-confirm.btn-default {
+  background-color: #000000;
+  color: #fff;
+  border-color: #000000;
 }
 
 .owen-modal-btn-confirm:disabled,

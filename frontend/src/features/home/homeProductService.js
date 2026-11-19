@@ -53,7 +53,7 @@ const COLOR_HEX_BY_ID = {
   34: 'linear-gradient(135deg, #b49a7d 0 48%, #202124 52% 100%)',
 }
 
-function getColorHex(name, id) {
+export function getColorHex(name, id) {
   if (COLOR_HEX_BY_ID[id]) return COLOR_HEX_BY_ID[id]
 
   const normalizedName = String(name || '')

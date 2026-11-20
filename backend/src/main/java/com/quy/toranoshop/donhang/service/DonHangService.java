@@ -332,7 +332,7 @@ public class DonHangService {
 
     @Transactional
     public DonHangResponse duyetDonHangAdmin(Long maDonHang) {
-        DonHang donHang = donHangRepository.findById(maDonHang)
+        DonHang donHang = donHangRepository.findByIdForUpdate(maDonHang)
                 .orElseThrow(() -> new AppException(ErrorCode.DON_HANG_NOT_FOUND));
         if (donHang.getTrangThai() != TrangThaiDonHang.CHO_XAC_NHAN) {
             throw new AppException(ErrorCode.DON_HANG_STATE_CONFLICT,
@@ -345,7 +345,7 @@ public class DonHangService {
 
     @Transactional
     public DonHangResponse huyDonHang(Long maDonHang) {
-        DonHang donHang = donHangRepository.findById(maDonHang)
+        DonHang donHang = donHangRepository.findByIdForUpdate(maDonHang)
                 .orElseThrow(() -> new AppException(ErrorCode.DON_HANG_NOT_FOUND));
 
         if (donHang.getTrangThai() != TrangThaiDonHang.CHO_XAC_NHAN && donHang.getTrangThai() != TrangThaiDonHang.DANG_XU_LY) {
@@ -393,15 +393,19 @@ public class DonHangService {
 
     @Transactional
     public void xoaDonHangAdmin(Long maDonHang) {
-        DonHang donHang = donHangRepository.findById(maDonHang)
+        DonHang donHang = donHangRepository.findByIdForUpdate(maDonHang)
                 .orElseThrow(() -> new AppException(ErrorCode.DON_HANG_NOT_FOUND));
+        boolean duocPhepXoa = donHang.getTrangThai() == TrangThaiDonHang.CHO_XAC_NHAN;
+        if (!duocPhepXoa) {
+            throw new AppException(ErrorCode.DON_HANG_STATE_CONFLICT,
+                    "Chỉ được xóa đơn hàng ở trạng thái Chưa duyệt.");
+        }
+
         List<ChiTietDonHang> chiTietDonHang = chiTietDonHangRepository.findByDonHang_MaDonHang(maDonHang);
 
-        boolean chuaXuatKho = donHang.getTrangThai() == TrangThaiDonHang.CHO_XAC_NHAN
-                || donHang.getTrangThai() == TrangThaiDonHang.DANG_XU_LY;
-        if (chuaXuatKho) {
-            for (ChiTietDonHang chiTiet : chiTietDonHang) {
-                ChiTietSanPham bienThe = chiTiet.getChiTietSanPham();
+        for (ChiTietDonHang chiTiet : chiTietDonHang) {
+            ChiTietSanPham bienThe = chiTiet.getChiTietSanPham();
+            if (bienThe != null) {
                 bienThe.setSoLuongTon(bienThe.getSoLuongTon() + chiTiet.getSoLuong());
                 chiTietSanPhamRepository.save(bienThe);
             }

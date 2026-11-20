@@ -110,7 +110,20 @@ function OrderTable({
             </thead>
             <tbody>
               {pageOrders.length ? pageOrders.map((order) => (
-                <tr key={order.id}>
+                <tr
+                  key={order.id}
+                  className="admin-order-row-clickable"
+                  tabIndex={0}
+                  aria-label={`Mở chi tiết đơn hàng ${order.id}`}
+                  onClick={() => onOpenOrder(order.id)}
+                  onKeyDown={(event) => {
+                    if (event.target !== event.currentTarget) return
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault()
+                      onOpenOrder(order.id)
+                    }
+                  }}
+                >
                   <td><button className="admin-order-id" type="button" onClick={() => onOpenOrder(order.id)}>#{order.id}</button></td>
                   <td>{DATE.format(new Date(`${order.date}T00:00:00`))}</td>
                   <td>
@@ -123,13 +136,17 @@ function OrderTable({
                   <td><span className={`admin-order-payment ${order.paid ? 'is-paid' : 'is-unpaid'}`}>{order.paid ? 'Đã thanh toán' : 'Chưa thanh toán'}</span></td>
                   <td className="is-right admin-order-money">{MONEY.format(getOrderTotal(order))}</td>
                   <td><span className={`admin-order-status-pill ${order.status === 'Đã hủy' ? 'status-huy' : `status-${ORDER_STATUSES.indexOf(order.status) + 1}`}`}>{order.status}</span></td>
-                  <td>
+                  <td onClick={(event) => event.stopPropagation()}>
                     {order.status === ORDER_STATUSES[0] ? (
                       <div className="admin-order-row-actions">
-                        <button type="button" className="admin-order-approve" onClick={() => onApprove(order.id)} aria-label={`Duyệt đơn ${order.id}`} title="Duyệt đơn"><OrderIcon name="check" /></button>
-                        <button type="button" className="admin-order-delete" onClick={() => onDelete(order.id)} aria-label={`Xóa đơn ${order.id}`} title="Xóa đơn"><OrderIcon name="trash" /></button>
+                        <button type="button" className="admin-order-approve" onClick={() => onApprove(order.id)} aria-label={`Duyệt đơn ${order.id}`} title={`Duyệt đơn ${order.id}`}>Duyệt đơn</button>
+                        <button type="button" className="admin-order-delete" onClick={() => onDelete(order.id)} aria-label={`Xóa đơn ${order.id}`} title={`Xóa đơn ${order.id}`}>Xóa</button>
                       </div>
-                    ) : <button type="button" className="admin-order-view-action" onClick={() => onOpenOrder(order.id)}>Xem</button>}
+                    ) : (
+                      <div className="admin-order-row-actions">
+                        <button type="button" className="admin-order-view-action" onClick={() => onOpenOrder(order.id)}>Xem</button>
+                      </div>
+                    )}
                   </td>
                 </tr>
               )) : (

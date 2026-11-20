@@ -281,5 +281,234 @@ class ChatbotServiceTest {
         assertTrue(detailRes.message().contains("Màu Đen"));
         assertTrue(detailRes.message().contains("size M"));
         assertTrue(detailRes.message().contains("tồn 10"));
+
+        // 4. Hỏi "sản phẩm đắt nhất", "sản phẩm nào ít tiền nhất", "sản phẩm nào rẻ tiền nhất"
+        ChatbotRequest mostExpensiveReq = new ChatbotRequest();
+        mostExpensiveReq.setMessage("sản phẩm đắt nhất");
+        mostExpensiveReq.setHistory(List.of(userTurn, botTurn));
+        ChatbotResponse mostExpensiveRes = service.reply(mostExpensiveReq, null);
+        assertTrue(mostExpensiveRes.message().contains("HSTP305"));
+        assertTrue(mostExpensiveRes.message().contains("650.000đ"));
+
+        ChatbotRequest leastMoneyReq = new ChatbotRequest();
+        leastMoneyReq.setMessage("sản phẩm nào ít tiền nhất");
+        leastMoneyReq.setHistory(List.of(userTurn, botTurn));
+        ChatbotResponse leastMoneyRes = service.reply(leastMoneyReq, null);
+        assertTrue(leastMoneyRes.message().contains("HSTS902"));
+        assertTrue(leastMoneyRes.message().contains("350.000đ"));
+
+        ChatbotRequest cheapMoneyReq = new ChatbotRequest();
+        cheapMoneyReq.setMessage("sản phẩm nào rẻ tiền nhất");
+        ChatbotResponse cheapMoneyRes = service.reply(cheapMoneyReq, null);
+        assertTrue(cheapMoneyRes.message().contains("HSTS902"));
+        assertTrue(cheapMoneyRes.message().contains("350.000đ"));
+
+        // 5. Hỏi "Bạn có thể đảm bảo mẫu này phù hợp với tôi không?"
+        ChatbotRequest fitGuaranteeReq = new ChatbotRequest();
+        fitGuaranteeReq.setMessage("Bạn có thể đảm bảo mẫu này phù hợp với tôi không?");
+        ChatbotResponse fitGuaranteeRes = service.reply(fitGuaranteeReq, null);
+        assertTrue(fitGuaranteeRes.message().contains("7 ngày"));
+
+        // 6. Hỏi "Nếu sản phẩm bị lỗi thì được hỗ trợ thế nào?"
+        ChatbotRequest defectReq = new ChatbotRequest();
+        defectReq.setMessage("Nếu sản phẩm bị lỗi thì được hỗ trợ thế nào?");
+        ChatbotResponse defectRes = service.reply(defectReq, null);
+        assertEquals("ORDER", defectRes.role().name());
+        assertTrue(defectRes.message().contains("7 ngày"));
+    }
+
+    @Test
+    void verifiesFullThirtyQuestionEvaluationSuite() {
+        AuthSessionService sessions = mock(AuthSessionService.class);
+        SanPhamService products = mock(SanPhamService.class);
+        ChiTietSanPhamService variants = mock(ChiTietSanPhamService.class);
+        ChiTietKhuyenMaiRepository promoDetails = mock(ChiTietKhuyenMaiRepository.class);
+        KhuyenMaiRepository promos = mock(KhuyenMaiRepository.class);
+        DonHangService orders = mock(DonHangService.class);
+        PhuongThucThanhToanRepository payments = mock(PhuongThucThanhToanRepository.class);
+        PhuongThucVanChuyenRepository shippings = mock(PhuongThucVanChuyenRepository.class);
+        com.quy.toranoshop.giamgia.repository.GiamGiaRepository vouchers = mock(com.quy.toranoshop.giamgia.repository.GiamGiaRepository.class);
+
+        ChatbotService service = new ChatbotService(
+                new ChatIntentClassifier(), sessions,
+                products, variants, promoDetails, promos, orders, payments, shippings, vouchers);
+
+        com.quy.toranoshop.sanpham.entity.SanPham spEntity1 = new com.quy.toranoshop.sanpham.entity.SanPham();
+        spEntity1.setMaSanPham(1L);
+        spEntity1.setTenSanPham("Áo polo trơn bo kẻ HSTP904");
+
+        when(products.getAllSanPham()).thenReturn(List.of(
+                SanPhamResponse.builder().maSanPham(1L).tenSanPham("Áo polo trơn bo kẻ HSTP904").tenDanhMuc("Áo Polo").moTa("Smart Fabric").tinhTrang(TinhTrang.DANG_BAN).build(),
+                SanPhamResponse.builder().maSanPham(2L).tenSanPham("Áo polo dán seamless HSTP391").tenDanhMuc("Áo Polo").moTa("Seamless").tinhTrang(TinhTrang.DANG_BAN).build()
+        ));
+        when(variants.getAllChiTietSanPham()).thenReturn(List.of(
+                ChiTietSanPhamResponse.builder().maSanPham(1L).tenMau("Đen").tenKichThuoc("M").donGia(new BigDecimal("359200")).giaGoc(new BigDecimal("449000")).phanTramGiam(new BigDecimal("20")).soLuongTon(12).tinhTrang(TinhTrang.DANG_BAN).build(),
+                ChiTietSanPhamResponse.builder().maSanPham(1L).tenMau("Trắng").tenKichThuoc("L").donGia(new BigDecimal("359200")).giaGoc(new BigDecimal("449000")).phanTramGiam(new BigDecimal("20")).soLuongTon(8).tinhTrang(TinhTrang.DANG_BAN).build(),
+                ChiTietSanPhamResponse.builder().maSanPham(2L).tenMau("Đen").tenKichThuoc("M").donGia(new BigDecimal("449000")).giaGoc(new BigDecimal("449000")).phanTramGiam(BigDecimal.ZERO).soLuongTon(5).tinhTrang(TinhTrang.DANG_BAN).build()
+        ));
+
+        com.quy.toranoshop.khuyenmai.entity.KhuyenMai km = new com.quy.toranoshop.khuyenmai.entity.KhuyenMai();
+        km.setMaKhuyenMai(1L);
+        km.setTenKhuyenMai("SIÊU SALE MÙA HÈ");
+        km.setNgayBatDau(java.time.LocalDateTime.of(2026, 5, 1, 0, 0));
+        km.setNgayKetThuc(java.time.LocalDateTime.of(2026, 12, 31, 23, 59));
+        when(promos.findActivePromotions(org.mockito.ArgumentMatchers.any())).thenReturn(List.of(km));
+
+        com.quy.toranoshop.chitietkhuyenmai.entity.ChiTietKhuyenMai ctkm = new com.quy.toranoshop.chitietkhuyenmai.entity.ChiTietKhuyenMai();
+        ctkm.setKhuyenMai(km);
+        ctkm.setSanPham(spEntity1);
+        ctkm.setSale(new BigDecimal("20"));
+        when(promoDetails.findAllActivePromotions(org.mockito.ArgumentMatchers.any())).thenReturn(List.of(ctkm));
+
+        com.quy.toranoshop.giamgia.entity.GiamGia gg = com.quy.toranoshop.giamgia.entity.GiamGia.builder()
+                .maGiamGia(2L).maCode("TORANO50K").giaTriGiam(new BigDecimal("50000"))
+                .loaiHinhGiamGia(com.quy.toranoshop.enums.LoaiHinhGiamGia.GIA_TRI)
+                .donHangToiThieu(new BigDecimal("400000")).soLuong(100)
+                .ngayBatDau(java.time.LocalDateTime.now().minusDays(10))
+                .ngayKetThuc(java.time.LocalDateTime.now().plusDays(30))
+                .build();
+        when(vouchers.findAll()).thenReturn(List.of(gg));
+
+        com.quy.toranoshop.phuongthucthanhtoan.entity.PhuongThucThanhToan pttt = new com.quy.toranoshop.phuongthucthanhtoan.entity.PhuongThucThanhToan();
+        pttt.setTenPhuongThucThanhToan("Thanh toán khi nhận hàng (COD)");
+        when(payments.findAll()).thenReturn(List.of(pttt));
+
+        com.quy.toranoshop.phuongthucvanchuyen.entity.PhuongThucVanChuyen ptvc = new com.quy.toranoshop.phuongthucvanchuyen.entity.PhuongThucVanChuyen();
+        ptvc.setTenPhuongThucVanChuyen("Giao hàng tiêu chuẩn");
+        ptvc.setPhiVanChuyen(new BigDecimal("30000"));
+        when(shippings.findAll()).thenReturn(List.of(ptvc));
+
+        // Q1: Torano đang bán những mẫu áo polo nào?
+        ChatbotResponse r1 = service.reply(req("Torano đang bán những mẫu áo polo nào?"), null);
+        assertTrue(r1.message().contains("HSTP904") && r1.message().contains("HSTP391"));
+
+        // Q2: Mẫu HSTP904 có những màu và size nào?
+        ChatbotResponse r2 = service.reply(req("Mẫu HSTP904 có những màu và size nào?"), null);
+        assertTrue(r2.message().contains("Màu Đen") && r2.message().contains("Màu Trắng"));
+
+        // Q3: Màu Đen, size M của mẫu này còn hàng không?
+        ChatbotResponse r3 = service.reply(reqWithHistory("Màu Đen, size M của mẫu này còn hàng không?", "Mẫu HSTP904 có những màu và size nào?", r2.message()), null);
+        assertTrue(r3.message().contains("Màu Đen") && r3.message().contains("size M") && r3.message().contains("tồn 12"));
+
+        // Q4: Giá hiện tại của mẫu HSTP904 là bao nhiêu?
+        ChatbotResponse r4 = service.reply(req("Giá hiện tại của mẫu HSTP904 là bao nhiêu?"), null);
+        assertTrue(r4.message().contains("359.200đ"));
+
+        // Q5: Mẫu HSTP904 có đang giảm giá không? Giá gốc và giá sau giảm là bao nhiêu?
+        ChatbotResponse r5 = service.reply(req("Mẫu HSTP904 có đang giảm giá không? Giá gốc và giá sau giảm là bao nhiêu?"), null);
+        assertTrue(r5.message().contains("359.200đ") && r5.message().contains("giảm 20%") && r5.message().contains("449.000đ"));
+
+        // Q6: Trong các mẫu áo polo đang bán, mẫu nào có giá thấp nhất?
+        ChatbotResponse r6 = service.reply(req("Trong các mẫu áo polo đang bán, mẫu nào có giá thấp nhất?"), null);
+        assertTrue(r6.message().contains("HSTP904") && r6.message().contains("359.200đ"));
+
+        // Q7: Có mẫu áo polo nào màu Đen, giá dưới 400k không?
+        ChatbotResponse r7 = service.reply(req("Có mẫu áo polo nào màu Đen, giá dưới 400k không?"), null);
+        assertTrue(r7.message().contains("HSTP904") && !r7.message().contains("HSTP391"));
+
+        // Q8: Gửi link xem mẫu HSTP904 giúp tôi.
+        ChatbotResponse r8 = service.reply(req("Gửi link xem mẫu HSTP904 giúp tôi."), null);
+        assertTrue(r8.message().contains("/san-pham/1"));
+
+        // Q9: Mẫu này còn màu khác không? (sau khi vừa giới thiệu HSTP904)
+        ChatbotResponse r9 = service.reply(reqWithHistory("Mẫu này còn màu khác không?", "Gửi link xem mẫu HSTP904 giúp tôi.", r8.message()), null);
+        assertTrue(r9.message().contains("Màu Đen") && r9.message().contains("Màu Trắng"));
+
+        // Q10: Size nào còn hàng? (sau khi đã chọn mẫu HSTP904 màu Đen)
+        ChatbotResponse r10 = service.reply(reqWithHistory("Size nào còn hàng?", "Có mẫu áo polo nào màu Đen, giá dưới 400k không?", r7.message()), null);
+        assertTrue(r10.message().contains("size M") && r10.message().contains("tồn 12"));
+
+        // Q11-Q16: Promotions & Vouchers
+        ChatbotResponse r11 = service.reply(req("Hiện Torano có chương trình khuyến mãi nào?"), null);
+        assertTrue(r11.message().contains("SIÊU SALE MÙA HÈ"));
+
+        ChatbotResponse r12 = service.reply(req("Mẫu HSTP904 có nằm trong chương trình giảm giá nào không?"), null);
+        assertTrue(r12.message().contains("SIÊU SALE MÙA HÈ") && r12.message().contains("20%"));
+
+        ChatbotResponse r13 = service.reply(reqWithHistory("Mẫu này được giảm bao nhiêu phần trăm?", "Mẫu HSTP904 có nằm trong chương trình giảm giá nào không?", r12.message()), null);
+        assertTrue(r13.message().contains("20%"));
+
+        ChatbotResponse r14 = service.reply(req("Chương trình SIÊU SALE MÙA HÈ áp dụng đến ngày nào?"), null);
+        assertTrue(r14.message().contains("31/12/2026"));
+
+        ChatbotResponse r15 = service.reply(req("Có mã giảm giá nào dùng được cho đơn hàng này không?"), null);
+        assertTrue(r15.message().contains("TORANO50K"));
+
+        ChatbotResponse r16 = service.reply(req("Cho tôi biết điều kiện áp dụng mã TORANO50K."), null);
+        assertTrue(r16.message().contains("TORANO50K") && r16.message().contains("400.000đ"));
+
+        // Q17-Q23: Payment, Shipping & Order Tracking
+        ChatbotResponse r17 = service.reply(req("Torano hiện hỗ trợ thanh toán bằng những phương thức nào?"), null);
+        assertTrue(r17.message().contains("COD"));
+
+        ChatbotResponse r18 = service.reply(req("Có thanh toán khi nhận hàng không?"), null);
+        assertTrue(r18.message().contains("COD"));
+
+        ChatbotResponse r19 = service.reply(req("Phí vận chuyển hiện tại là bao nhiêu?"), null);
+        assertTrue(r19.message().contains("30.000đ"));
+
+        ChatbotResponse r20 = service.reply(req("Torano đang có những phương thức giao hàng nào?"), null);
+        assertTrue(r20.message().contains("Giao hàng tiêu chuẩn"));
+
+        ChatbotResponse r21 = service.reply(req("Tôi muốn theo dõi đơn hàng thì làm thế nào?"), null);
+        assertTrue(r21.message().contains("Đăng nhập") && !r21.loginRequired());
+
+        when(sessions.findAccount(null)).thenReturn(Optional.empty());
+        ChatbotResponse r22 = service.reply(req("Đơn của tôi đang ở đâu?"), null);
+        assertTrue(r22.loginRequired());
+
+        com.quy.toranoshop.taikhoan.entity.TaiKhoan acc = new com.quy.toranoshop.taikhoan.entity.TaiKhoan();
+        acc.setMaTaiKhoan(5L);
+        when(sessions.findAccount("valid-token")).thenReturn(Optional.of(acc));
+        when(orders.layLichSuDonHangCuaTaiKhoan(5L)).thenReturn(List.of(
+                com.quy.toranoshop.donhang.dto.DonHangResponse.builder()
+                        .maDonHang(13L).maDonHangCode("DH00013")
+                        .trangThai(com.quy.toranoshop.enums.TrangThaiDonHang.DANG_GIAO)
+                        .trangThaiThanhToan(com.quy.toranoshop.enums.TrangThaiThanhToan.DA_THANH_TOAN)
+                        .thanhTien(new BigDecimal("748200")).build()
+        ));
+        ChatbotResponse r23 = service.reply(req("Đơn hàng DH00013 đang có trạng thái gì?"), "valid-token");
+        assertTrue(r23.message().contains("DH00013") && r23.message().contains("Đang giao hàng"));
+
+        // Q24-Q30: Exchange Policy, Unsupported Policy & Size Advice
+        ChatbotResponse r24 = service.reply(req("Tôi muốn đổi size sản phẩm thì làm thế nào?"), null);
+        assertTrue(r24.message().contains("7 ngày"));
+
+        ChatbotResponse r25 = service.reply(req("Chính sách đổi trả của Torano là gì?"), null);
+        assertTrue(r25.message().contains("7 ngày"));
+
+        ChatbotResponse r26 = service.reply(req("Nếu sản phẩm bị lỗi thì được hỗ trợ thế nào?"), null);
+        assertTrue(r26.message().contains("7 ngày"));
+
+        ChatbotResponse r27 = service.reply(req("Bao lâu thì tôi nhận được hàng?"), null);
+        assertEquals("mailto:cskh@torano.vn", r27.contactUrl());
+
+        ChatbotResponse r28 = service.reply(req("Torano có bảo hành sản phẩm không?"), null);
+        assertEquals("mailto:cskh@torano.vn", r28.contactUrl());
+
+        ChatbotResponse r29 = service.reply(req("Bạn có thể tư vấn size nếu tôi cao 1m72, nặng 68kg không?"), null);
+        assertTrue(r29.message().contains("size L"));
+
+        ChatbotResponse r30 = service.reply(req("Bạn có thể đảm bảo mẫu này phù hợp với tôi không?"), null);
+        assertTrue(r30.message().contains("7 ngày"));
+    }
+
+    private ChatbotRequest req(String message) {
+        ChatbotRequest r = new ChatbotRequest();
+        r.setMessage(message);
+        return r;
+    }
+
+    private ChatbotRequest reqWithHistory(String message, String prevUser, String prevBot) {
+        ChatbotRequest r = new ChatbotRequest();
+        r.setMessage(message);
+        ChatbotRequest.ChatTurn t1 = new ChatbotRequest.ChatTurn();
+        t1.setRole("user");
+        t1.setContent(prevUser);
+        ChatbotRequest.ChatTurn t2 = new ChatbotRequest.ChatTurn();
+        t2.setRole("assistant");
+        t2.setContent(prevBot);
+        r.setHistory(List.of(t1, t2));
+        return r;
     }
 }

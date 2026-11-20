@@ -18,21 +18,27 @@ public class ChatIntentClassifier {
                 "phoi", "mix do", "mac voi", "ket hop", "outfit", "bo do", "bo quan ao",
                 "phong cach", "di lam", "cong so", "di choi", "dao pho", "hen ho",
                 "cuoi tuan", "di tiec", "di dam cuoi", "dam cuoi", "di du lich", "du lich",
-                "di bien", "goi y mac", "mac gi", "set do", "phong cach nao", "hop voi", "mac di")) {
+                "di bien", "goi y mac", "mac gi", "set do", "phong cach nao", "mac di")
+                || (normalized.contains("hop voi") && !normalized.contains("phu hop voi toi"))) {
             return ChatRole.STYLING;
         }
         if (containsAny(normalized,
                 "khuyen mai", "voucher", "coupon", "ma giam", "ma nao", "uu dai",
                 "giam gia", "sale", "deal", "ap ma", "dung ma", "ap dung ma",
-                "code giam", "ma nay", "ma do", "code nay", "chuong trinh giam", "dang sale", "dang giam")) {
+                "code giam", "ma nay", "ma do", "code nay", "chuong trinh giam", "dang sale", "dang giam",
+                "giam bao nhieu", "phan tram", "chuong trinh")) {
+            if (containsAny(normalized, "gia goc", "gia sau giam", "hstp", "hstb", "hatb", "hsts", "habf", "habt", "habi", "gwcw", "gwbw", "gabj", "hssb", "gsbw", "fsbk", "gwcp", "gwcf", "gwcu", "gaal", "hsbk")
+                    && !containsAny(normalized, "chuong trinh", "voucher", "ma giam", "code")) {
+                return ChatRole.PRODUCT;
+            }
             return ChatRole.PROMOTION;
         }
         if (containsAny(normalized,
                 "don hang", "don cua", "don t", "don minh", "don toi", "don do", "don nay",
                 "don o dau", "dat hang", "vua dat", "theo doi", "giao hang", "van chuyen",
-                "thanh toan", "doi tra", "doi hang", "hoan tien", "ship", "phi ship",
-                "ma van don", "bao gio nhan", "khi nao nhan", "dang giao", "giao chua",
-                "cod", "chinh sach doi", "doi size", "doi mau", "bao hanh", "chuyen khoan", "vnpay", "kiem tra don")) {
+                "thanh toan", "nhan hang", "doi tra", "doi hang", "hoan tien", "ship", "phi ship",
+                "ma van don", "bao gio nhan", "khi nao nhan", "bao lau", "dang giao", "giao chua",
+                "cod", "chinh sach", "doi size", "doi mau", "bi loi", "hang loi", "san pham loi", "bao hanh", "chuyen khoan", "vnpay", "kiem tra don", "dh0", "dh1", "dh2")) {
             return ChatRole.ORDER;
         }
         if (containsAny(normalized,
@@ -41,12 +47,13 @@ public class ChatIntentClassifier {
                 "short", "shorts", "quan dui", "quan ngo", "khoac", "phao", "that lung", "day nit", "phu kien",
                 "size", "kich thuoc", "mau", "gia", "ton kho", "con hang", "chat lieu", "tu van",
                 "bao nhieu tien", "co mau", "co size", "mau khac", "cao ", "nang ", "kg", "m5", "m6", "m7", "m8",
-                "tim do", "mua do", "xem do", "chon do", "quan ao", "trang phuc",
+                "tim do", "mua do", "xem do", "chon do", "quan ao", "trang phuc", "dam bao", "phu hop voi toi", "hop voi toi",
                 "hstp", "hstb", "hatb", "hsts", "habf", "habt", "habi", "gwcw", "gwbw", "gabj", "hssb", "gsbw", "fsbk", "gwcp", "gwcf", "gwcu", "gaal", "hsbk")) {
             return ChatRole.PRODUCT;
         }
         if (normalized.equals("ao") || normalized.equals("quan") || containsAny(normalized,
-                "re nhat", "gia thap nhat", "gia mem nhat", "dat nhat", "cao cap", "gia cao nhat",
+                "re nhat", "re tien", "it tien", "thap nhat", "mem nhat", "binh dan", "tiet kiem",
+                "dat nhat", "dat tien", "nhieu tien", "cao nhat", "cao cap", "xin nhat",
                 "mau nao", "size nao", "cai nay", "mau nay", "mau do", "no con", "cai re nhat",
                 "shop ban gi", "co do gi", "co mau gi", "goi y do", "tu van do", "duoi ", "tren ", "khoang ", "tam ")) {
             return ChatRole.PRODUCT;
@@ -59,7 +66,7 @@ public class ChatIntentClassifier {
         if (current != ChatRole.OUT_OF_SCOPE || history == null || history.isEmpty()) return current;
         String normalized = normalize(message);
         boolean contextualFollowUp = containsAny(normalized,
-                "re nhat", "gia thap nhat", "gia mem nhat", "dat nhat", "gia cao nhat",
+                "re nhat", "re tien", "it tien", "thap nhat", "mem nhat", "dat nhat", "dat tien", "nhieu tien", "cao nhat",
                 "cai nao", "mau nao", "size nao", "cai nay", "cai do", "mau nay", "mau do",
                 "mau thu", "so thu", "ma nay", "ma do", "don do", "don nay", "don o dau",
                 "no con", "con khong", "con mau", "con size", "bao nhieu", "the nao", "toi dau", "o dau",

@@ -68,7 +68,7 @@ public class ChatbotService {
             "Khi gợi ý sản phẩm/phối đồ: Chỉ liệt kê gọn gàng Tên sản phẩm, Giá bán và đường dẫn /san-pham/{maSanPham}. Không liệt kê chi tiết màu, size, tồn kho hay chất liệu trừ khi khách chủ động hỏi. " +
             "Nguyên tắc dữ liệu: Giá tiền ghi đúng con số đầy đủ trong dữ liệu, không viết tắt dạng 'k'. Chỉ dùng thông tin có trong JSON dữ liệu hệ thống, không tự suy đoán ngoài dữ liệu.";
 
-    private static final Set<String> STOP_WORDS = Set.of(
+    private static final Set<String> STOP_WORDS = new java.util.HashSet<>(java.util.Arrays.asList(
             "cho", "toi", "minh", "ban", "shop", "torano", "co", "khong", "la", "bao", "nhieu",
             "nao", "gi", "giup", "tu", "van", "xin", "hoi", "ve", "voi", "mot", "nhe", "nha",
             "a", "cac", "nhung", "dang", "con", "hay", "the", "thoi", "can", "tim", "muon",
@@ -79,8 +79,11 @@ public class ChatbotService {
             "trang", "phuc", "chon", "kiem", "sam", "bo", "set", "outfit", "mix", "ket", "hop", "nam", "dep",
             "chi", "tiet", "cu", "nay", "kia", "hon", "ro", "dac", "diem", "thong", "tin", "ton", "kho", "luong",
             "dat", "cao", "cap", "duoi", "tren", "khoang", "tam", "vua", "gu", "style", "phong", "cach",
-            "sang", "tram", "lich", "su", "lam", "tre", "trung", "nang", "dong", "thoai", "gon", "gang"
-    );
+            "sang", "tram", "lich", "su", "lam", "tre", "trung", "nang", "dong", "thoai", "gon", "gang",
+            "it", "binh", "dan", "tui", "mon",
+            "dieu", "kien", "dung", "duoc", "den", "ngay", "phan", "code", "coupon", "hien", "tai", "du",
+            "don", "biet", "ap", "trong"
+    ));
     private static final Pattern WORDS = Pattern.compile("[^a-z0-9 ]");
     private static final Pattern WEIGHT_PATTERN = Pattern.compile("(\\d{2,3})\\s*(?:kg|ki|ky|can)");
     private static final Pattern HEIGHT_CM_PATTERN = Pattern.compile("(1\\d{2})\\s*(?:cm)?");
@@ -89,6 +92,7 @@ public class ChatbotService {
     private static final Pattern PRICE_TRIEU_PATTERN = Pattern.compile("(\\d)\\s*(?:tr|trieu)(?:\\s*(\\d{1,2}))?");
     private static final Pattern PRICE_RAW_PATTERN = Pattern.compile("(\\d{3,7})\\s*(?:d|dong|vnd)");
     private static final Pattern PRODUCT_CODE_PATTERN = Pattern.compile("\\b(hstp\\d+|hstb\\d+|hatb\\d+|hsts\\d+|habf\\d+|habt\\d+|habi\\d+|gwcw\\d+|gwbw\\d+|gabj\\d+|hssb\\d+|gsbw\\d+|fsbk\\d+|gwcp\\d+|gwcf\\d+|gwcu\\d+|gaal\\d+|hsbk\\d+)\\b");
+    private static final Pattern ORDER_CODE_PATTERN = Pattern.compile("\\b(?:dh0*)?(\\d+)\\b");
 
     private final ChatIntentClassifier classifier;
     private final AuthSessionService authSessionService;
@@ -158,6 +162,16 @@ public class ChatbotService {
         }
 
         Optional<TaiKhoan> account = authSessionService.findAccount(token);
+        if (asksForFitGuarantee(message)) {
+            return new ChatbotResponse(
+                    "Dạ mình chưa thể cam kết chắc chắn 100% mẫu này sẽ vừa hoàn toàn vì còn tùy thuộc vào phom dáng cơ thể và sở thích mặc ôm hay thoải mái của bạn.\n\nTuy nhiên bạn cứ nhắn chiều cao, cân nặng để mình đối chiếu bảng size chuẩn nhất nha. Ngoài ra Torano có hỗ trợ đổi size trong vòng 7 ngày kể từ khi nhận hàng nên bạn hoàn toàn yên tâm nhé! 😊",
+                    role, false);
+        }
+        if (asksForFitGuarantee(message)) {
+            return new ChatbotResponse(
+                    "Dạ mỗi người có phom dáng và gu mặc ôm vừa hay thoải mái khác nhau nên mình chưa thể cam kết chắc chắn 100% khi chưa thử thực tế ạ. Tuy nhiên, nếu bạn cho mình xin chiều cao và cân nặng, mình sẽ đối chiếu bảng thông số chuẩn của Torano để tư vấn size sát nhất. Ngoài ra Torano có hỗ trợ đổi size trong vòng 7 ngày kể từ khi nhận hàng nên bạn hoàn toàn yên tâm nha! 😊",
+                    role, false);
+        }
         Optional<ChatbotResponse> clarification = clarifyIfAmbiguous(role, message, history, account);
         if (clarification.isPresent()) {
             return clarification.get();
@@ -167,11 +181,11 @@ public class ChatbotService {
                     "Dạ để bảo mật thông tin, bạn vui lòng đăng nhập tài khoản Torano giúp mình nha. Sau khi đăng nhập xong, bạn nhắn lại là mình kiểm tra trạng thái đơn hàng cho bạn ngay ạ!",
                     role, true);
         }
-        if (role == ChatRole.ORDER && asksForExchangePolicy(message)) {
-            return new ChatbotResponse(renderExchangePolicy(), role, false);
-        }
         if (role == ChatRole.ORDER && mentionsUnsupportedPolicy(message)) {
             return new ChatbotResponse(CONTACT_REPLY, role, false, CONTACT_URL);
+        }
+        if (role == ChatRole.ORDER && asksForExchangePolicy(message)) {
+            return new ChatbotResponse(renderExchangePolicy(), role, false);
         }
 
         Object facts = loadFacts(role, message, history, account);
@@ -181,7 +195,7 @@ public class ChatbotService {
                 case ORDER -> CONTACT_REPLY;
                 case PRODUCT -> asksForSizeAdvice(message)
                         ? renderSizeAdviceFallback(message)
-                        : "Dạ mình chưa tìm thấy mẫu nào khớp với yêu cầu của bạn. Bạn thử đổi tông màu, kiểu dáng hoặc khoảng giá khác để mình tìm lại giúp bạn nha!";
+                        : "Dạ mình chưa tìm thấy mẫu hoặc màu, size nào đang còn hàng khớp với yêu cầu của bạn. Bạn thử chọn màu sắc, kích thước hoặc khoảng giá khác để mình kiểm tra lại giúp bạn nha!";
                 case STYLING -> "Dạ bạn đang muốn tìm đồ mặc đi đâu và thích phong cách, màu sắc thế nào để mình phối đồ chuẩn nhất cho bạn nha?";
                 case OUT_OF_SCOPE -> "Dạ bạn chia sẻ thêm một chút về nhu cầu để mình hỗ trợ bạn chu đáo hơn nha 😊";
             };
@@ -189,26 +203,23 @@ public class ChatbotService {
         }
         if (facts instanceof List<?> rows && rows.isEmpty()) {
             return new ChatbotResponse(
-                    "Dạ mình vừa kiểm tra nhưng chưa thấy có đơn hàng nào dưới tài khoản của bạn. Bạn có muốn mình tư vấn mẫu đồ mới kèm mã giảm giá cho đơn đầu tiên không nè? 😊",
+                    "Dạ mình vừa kiểm tra nhưng chưa thấy có đơn hàng nào khớp dưới tài khoản của bạn. Bạn kiểm tra lại mã đơn hoặc nhắn mình tư vấn mẫu đồ mới nha! 😊",
                     role, false);
         }
         if ((role == ChatRole.PRODUCT || role == ChatRole.STYLING) && asksForProductLink(message)) {
             return new ChatbotResponse(renderProductLinks(facts), role, false);
         }
         if (role == ChatRole.PROMOTION) {
-            return new ChatbotResponse(renderPromotionFacts(facts, message), role, false);
+            return new ChatbotResponse(renderPromotionFacts(facts, message, history), role, false);
         }
         if (role == ChatRole.ORDER) {
             return renderOrderFacts(facts, message, role);
         }
-        if (apiKey == null || apiKey.isBlank()) {
-            if (role == ChatRole.PRODUCT) {
-                return new ChatbotResponse(renderProductFacts(facts, message, history), role, false);
-            }
-            if (role == ChatRole.STYLING) {
-                return new ChatbotResponse(renderStylingFacts(facts, message, history), role, false);
-            }
-            return new ChatbotResponse(BUSY_REPLY, role, false, CONTACT_URL);
+        if (role == ChatRole.PRODUCT) {
+            return new ChatbotResponse(renderProductFacts(facts, message, history), role, false);
+        }
+        if (role == ChatRole.STYLING && (apiKey == null || apiKey.isBlank())) {
+            return new ChatbotResponse(renderStylingFacts(facts, message, history), role, false);
         }
 
         try {
@@ -447,7 +458,7 @@ public class ChatbotService {
     private Object loadFacts(ChatRole role, String message, List<ChatTurn> history, Optional<TaiKhoan> account) {
         return switch (role) {
             case PRODUCT, STYLING -> productFacts(message, history, role == ChatRole.STYLING);
-            case PROMOTION -> promotionFacts(message);
+            case PROMOTION -> promotionFacts(message, history);
             case ORDER -> orderFacts(message, account);
             case OUT_OF_SCOPE -> null;
         };
@@ -462,23 +473,27 @@ public class ChatbotService {
                 .toList();
 
         String normalizedMsg = normalize(message);
+        boolean cheapest = asksForCheapest(message);
+        boolean mostExpensive = asksForMostExpensive(message);
         boolean hasOwnSubtype = hasSpecificProductType(normalizedMsg);
         String requestedGarment = requestedGarment(message);
-        String priorContext = (!hasOwnSubtype && requestedGarment == null) ? lastProductQuestion(history) : "";
+        boolean globalPriceSuperlative = (cheapest || mostExpensive)
+                && !hasOwnSubtype
+                && requestedGarment == null
+                && (normalizedMsg.contains("san pham") || normalizedMsg.contains("shop") || normalizedMsg.contains("cua hang") || normalizedMsg.contains("do nao") || normalizedMsg.contains("mon nao"));
+        String priorContext = (!hasOwnSubtype && requestedGarment == null && !globalPriceSuperlative) ? lastProductQuestion(history) : "";
         if (asksForProductDetails(message) && !hasOwnSubtype) {
             priorContext = priorContext + " " + extractProductCodes(lastAssistantMessage(history));
         }
         String searchContext = (message + " " + priorContext).trim();
-        String effectiveGarment = requestedGarment != null ? requestedGarment : requestedGarment(searchContext);
+        String effectiveGarment = requestedGarment != null ? requestedGarment : (globalPriceSuperlative ? null : requestedGarment(searchContext));
 
-        List<String> targetSubtypes = detectSubtypes(hasOwnSubtype ? normalizedMsg : normalize(searchContext));
+        List<String> targetSubtypes = detectSubtypes((hasOwnSubtype || globalPriceSuperlative) ? normalizedMsg : normalize(searchContext));
         List<String> targetColors = detectColors(normalizedMsg.isEmpty() ? normalize(searchContext) : normalizedMsg);
-        if (targetColors.isEmpty()) targetColors = detectColors(normalize(searchContext));
+        if (targetColors.isEmpty() && !globalPriceSuperlative) targetColors = detectColors(normalize(searchContext));
         String targetSize = detectRequestedSize(message, history);
-        BudgetFilter budget = parseBudget(searchContext);
-        Set<String> terms = terms(hasOwnSubtype ? message : searchContext);
-        boolean cheapest = asksForCheapest(message);
-        boolean mostExpensive = asksForMostExpensive(message);
+        BudgetFilter budget = parseBudget(globalPriceSuperlative ? message : searchContext);
+        Set<String> terms = terms((hasOwnSubtype || globalPriceSuperlative) ? message : searchContext);
 
         List<Map<String, Object>> facts = new ArrayList<>();
         for (SanPhamResponse product : products) {
@@ -694,6 +709,7 @@ public class ChatbotService {
                     ChatRole r = classifier.classify(turn.getContent());
                     return r == ChatRole.PRODUCT || r == ChatRole.STYLING;
                 })
+                .filter(turn -> hasSpecificProductType(normalize(turn.getContent())) || requestedGarment(turn.getContent()) != null)
                 .reduce((first, second) -> second)
                 .map(ChatTurn::getContent)
                 .orElse("");
@@ -777,13 +793,16 @@ public class ChatbotService {
 
     private boolean asksForCheapest(String message) {
         String normalized = normalize(message);
-        return normalized.contains("re nhat") || normalized.contains("gia thap nhat") ||
-                normalized.contains("gia mem nhat") || normalized.contains("cai re nhat") || normalized.contains("mau re nhat");
+        return containsAnyKeyword(normalized,
+                "re nhat", "re tien nhat", "it tien nhat", "gia thap nhat", "thap nhat",
+                "gia mem nhat", "mem nhat", "cai re nhat", "mau re nhat", "gia re", "re tien", "it tien", "binh dan", "tiet kiem");
     }
 
     private boolean asksForMostExpensive(String message) {
         String normalized = normalize(message);
-        return normalized.contains("dat nhat") || normalized.contains("gia cao nhat") || normalized.contains("xin nhat");
+        return containsAnyKeyword(normalized,
+                "dat nhat", "dat tien nhat", "nhieu tien nhat", "gia cao nhat", "cao nhat",
+                "xin nhat", "cao cap nhat", "mac nhat", "dat tien");
     }
 
     private boolean asksForSizeAdvice(String message) {
@@ -897,9 +916,9 @@ public class ChatbotService {
         Map<String, Object> fact = new LinkedHashMap<>();
         fact.put("mau", variant.getTenMau());
         fact.put("kichThuoc", variant.getTenKichThuoc());
-        fact.put("giaBanHienTai", variant.getDonGia());
-        fact.put("giaGoc", variant.getGiaGoc());
-        fact.put("phanTramGiam", variant.getPhanTramGiam());
+        fact.put("giaBanHienTai", toWholeVnd(variant.getDonGia()));
+        fact.put("giaGoc", toWholeVnd(variant.getGiaGoc()));
+        fact.put("phanTramGiam", toWholeVnd(variant.getPhanTramGiam()));
         fact.put("tonKho", variant.getSoLuongTon());
         return fact;
     }
@@ -908,12 +927,16 @@ public class ChatbotService {
         Map<String, Object> fact = new LinkedHashMap<>();
         fact.put("mau", variant.getTenMau());
         fact.put("kichThuoc", variant.getTenKichThuoc());
-        fact.put("giaBanHienTai", variant.getDonGia());
+        fact.put("giaBanHienTai", toWholeVnd(variant.getDonGia()));
         fact.put("tonKho", variant.getSoLuongTon());
         return fact;
     }
 
-    private Object promotionFacts(String message) {
+    private Long toWholeVnd(BigDecimal value) {
+        return value == null ? null : value.longValue();
+    }
+
+    private Object promotionFacts(String message, List<ChatTurn> history) {
         LocalDateTime now = LocalDateTime.now();
         List<KhuyenMai> campaigns = khuyenMaiRepository.findActivePromotions(now);
         List<ChiTietKhuyenMai> active = chiTietKhuyenMaiRepository.findAllActivePromotions(now);
@@ -926,8 +949,15 @@ public class ChatbotService {
         if (campaigns.isEmpty() && vouchers.isEmpty()) return null;
 
         Set<String> terms = terms(message);
+        if (terms.isEmpty() && history != null && !history.isEmpty()) {
+            String priorCodes = extractProductCodes(lastAssistantMessage(history) + " " + lastProductQuestion(history));
+            if (!priorCodes.isBlank()) {
+                terms = terms(priorCodes);
+            }
+        }
+        Set<String> searchTerms = terms;
         List<Map<String, Object>> facts = campaigns.stream()
-                .filter(campaign -> terms.isEmpty() || terms.stream().anyMatch(term -> normalize(campaign.getTenKhuyenMai()).contains(term)))
+                .filter(campaign -> searchTerms.isEmpty() || searchTerms.stream().anyMatch(term -> normalize(campaign.getTenKhuyenMai()).contains(term)))
                 .map(campaign -> {
                     Map<String, Object> fact = new LinkedHashMap<>();
                     fact.put("chuongTrinh", campaign.getTenKhuyenMai());
@@ -938,7 +968,7 @@ public class ChatbotService {
 
         List<Map<String, Object>> productDeals = active.stream()
                 .filter(detail -> detail.getKhuyenMai() != null && detail.getSanPham() != null)
-                .filter(detail -> terms.isEmpty() || terms.stream().anyMatch(term ->
+                .filter(detail -> searchTerms.isEmpty() || searchTerms.stream().anyMatch(term ->
                         normalize(detail.getKhuyenMai().getTenKhuyenMai() + " " + detail.getSanPham().getTenSanPham()).contains(term)))
                 .map(detail -> {
                     Map<String, Object> fact = new LinkedHashMap<>();
@@ -953,7 +983,7 @@ public class ChatbotService {
         facts.addAll(productDeals);
 
         List<Map<String, Object>> voucherFacts = vouchers.stream()
-                .filter(v -> terms.isEmpty() || terms.stream().anyMatch(term -> normalize(v.getMaCode()).contains(term)))
+                .filter(v -> searchTerms.isEmpty() || searchTerms.stream().anyMatch(term -> normalize(v.getMaCode()).contains(term)))
                 .map(v -> {
                     Map<String, Object> fact = new LinkedHashMap<>();
                     fact.put("loai", "VOUCHER");
@@ -967,7 +997,7 @@ public class ChatbotService {
                 }).toList();
         facts.addAll(voucherFacts);
 
-        if (facts.isEmpty() && !terms.isEmpty()) return null;
+        if (facts.isEmpty() && !searchTerms.isEmpty()) return null;
         return facts.isEmpty() ? null : facts;
     }
 
@@ -983,17 +1013,21 @@ public class ChatbotService {
         if (asksForPersonalOrder(message)) {
             if (account.isEmpty()) return null;
             List<DonHangResponse> orders = donHangService.layLichSuDonHangCuaTaiKhoan(account.get().getMaTaiKhoan());
-            return orders.stream().limit(8).map(order -> {
-                Map<String, Object> fact = new LinkedHashMap<>();
-                fact.put("maDon", order.getMaDonHangCode() != null ? order.getMaDonHangCode() : order.getMaDonHang());
-                fact.put("ngayDat", order.getNgayLap());
-                fact.put("trangThai", order.getTrangThai());
-                fact.put("trangThaiThanhToan", order.getTrangThaiThanhToan());
-                fact.put("tongTien", order.getThanhTien());
-                fact.put("vanChuyen", order.getTenPhuongThucVanChuyen());
-                fact.put("thanhToan", order.getTenPhuongThucThanhToan());
-                return fact;
-            }).toList();
+            String specificOrderNum = extractRequestedOrderNumber(normalized);
+            return orders.stream()
+                    .filter(order -> specificOrderNum == null || matchesOrderNumber(order, specificOrderNum))
+                    .limit(8)
+                    .map(order -> {
+                        Map<String, Object> fact = new LinkedHashMap<>();
+                        fact.put("maDon", order.getMaDonHangCode() != null ? order.getMaDonHangCode() : order.getMaDonHang());
+                        fact.put("ngayDat", order.getNgayLap());
+                        fact.put("trangThai", order.getTrangThai());
+                        fact.put("trangThaiThanhToan", order.getTrangThaiThanhToan());
+                        fact.put("tongTien", order.getThanhTien());
+                        fact.put("vanChuyen", order.getTenPhuongThucVanChuyen());
+                        fact.put("thanhToan", order.getTenPhuongThucThanhToan());
+                        return fact;
+                    }).toList();
         }
         if (mentionsUnsupportedPolicy(message)) return null;
         List<Map<String, Object>> payment = phuongThucThanhToanRepository.findAll().stream().map(method -> {
@@ -1090,30 +1124,53 @@ public class ChatbotService {
 
     private boolean asksForPersonalOrder(String message) {
         String text = normalize(message);
-        if (isGeneralTrackingQuestion(text)) return false;
+        if (isGeneralTrackingQuestion(text) || asksForExchangePolicy(message) || mentionsUnsupportedPolicy(message)) return false;
         return text.contains("cua toi") || text.contains("cua minh") || text.contains("cua em") ||
                 text.contains("cua t") || text.contains("don t") || text.contains("don minh") ||
                 text.contains("don cua") || text.contains("don toi") || text.contains("don do") ||
                 text.contains("don nay") || text.contains("ma van don") || text.contains("o dau") ||
                 text.contains("trang thai don") || text.contains("tra cuu don") || text.contains("theo doi don") ||
-                text.contains("ma don") || text.contains("lich su don") || text.contains("kiem tra don");
+                text.contains("ma don") || text.contains("lich su don") || text.contains("kiem tra don") ||
+                text.contains("dh0") || text.contains("dh1") || text.contains("dh2") ||
+                Pattern.compile("\\bdon\\s*(?:hang\\s*)?(?:so\\s*)?(?:dh0*)?\\d+\\b").matcher(text).find();
+    }
+
+    private boolean asksForFitGuarantee(String message) {
+        String text = normalize(message);
+        return text.contains("dam bao") || text.contains("chac chan vua") || text.contains("cam ket vua") ||
+                (text.contains("phu hop voi toi") && text.contains("khong"));
+    }
+
+    private boolean asksForDiscountDetails(String message) {
+        String text = normalize(message);
+        return text.contains("gia goc") || text.contains("gia sau giam") || text.contains("giam bao nhieu") ||
+                text.contains("dang giam gia") || text.contains("co giam gia") || text.contains("phan tram");
     }
 
     private boolean isGeneralTrackingQuestion(String normalized) {
-        return normalized.contains("cach theo doi don") || normalized.contains("huong dan theo doi don") ||
-                normalized.contains("cach xem trang thai don") || normalized.contains("huong dan xem trang thai don") ||
-                normalized.contains("ho tro theo doi don") || normalized.contains("co theo doi don") ||
-                normalized.contains("the nao de theo doi don") || normalized.contains("lam sao theo doi don") ||
-                normalized.contains("theo doi don hang nhu the nao") || normalized.contains("cach kiem tra don");
+        boolean mentionsTracking = normalized.contains("theo doi don") ||
+                normalized.contains("xem trang thai don") ||
+                normalized.contains("kiem tra don") ||
+                normalized.contains("tra cuu don");
+        boolean asksHowOrSupport = normalized.contains("cach") ||
+                normalized.contains("huong dan") ||
+                normalized.contains("lam the nao") ||
+                normalized.contains("nhu the nao") ||
+                normalized.contains("the nao") ||
+                normalized.contains("lam sao") ||
+                normalized.contains("ho tro theo doi don") ||
+                normalized.contains("co theo doi don");
+        return mentionsTracking && asksHowOrSupport;
     }
 
     private boolean asksForProductDetails(String message) {
         String normalized = normalize(message);
         return containsAnyKeyword(normalized,
                 "chi tiet", "cu the", "chat lieu", "mo ta", "dac diem", "thong tin",
-                "mau nao", "mau gi", "co mau", "con mau", "nhung mau",
+                "mau nao", "mau gi", "co mau", "con mau", "nhung mau", "mau khac",
                 "size nao", "size gi", "co size", "con size", "nhung size",
-                "ton kho", "con bao nhieu", "so luong", "con hang khong", "con khong");
+                "ton kho", "con bao nhieu", "so luong", "con hang khong", "con khong")
+                || asksForDiscountDetails(message);
     }
 
     private String renderProductFacts(Object rawFacts, String message, List<ChatTurn> history) {
@@ -1121,7 +1178,7 @@ public class ChatbotService {
         List<Map<String, Object>> products = (List<Map<String, Object>>) rawFacts;
         boolean cheapest = asksForCheapest(message);
         boolean mostExpensive = asksForMostExpensive(message);
-        boolean wantsDetails = asksForProductDetails(message) || cheapest || mostExpensive;
+        boolean wantsDetails = asksForProductDetails(message);
         String combinedContext = normalize(message + " " + recentUserContext(history, ChatRole.PRODUCT));
         String sizeAdvice = (asksForSizeAdvice(message) || hasBodyMeasurements(combinedContext))
                 ? suggestSizeFromMeasurements(combinedContext) : null;
@@ -1131,9 +1188,9 @@ public class ChatbotService {
             answer.append("Dạ ").append(sizeAdvice).append("\n\n");
         }
         if (cheapest) {
-            answer.append("Dạ đây là mẫu có mức giá mềm nhất theo nhu cầu của bạn:");
+            answer.append("Dạ đây là sản phẩm có mức giá mềm nhất hiện tại:");
         } else if (mostExpensive) {
-            answer.append("Dạ đây là mẫu cao cấp nhất theo nhu cầu của bạn:");
+            answer.append("Dạ đây là sản phẩm có mức giá cao nhất hiện tại:");
         } else if (wantsDetails && products.size() == 1) {
             answer.append("Dạ mình gửi bạn thông tin chi tiết của sản phẩm nha:");
         } else {
@@ -1145,8 +1202,11 @@ public class ChatbotService {
             List<Map<String, Object>> variants = (List<Map<String, Object>>) product.get("bienTheDangBan");
             if (!wantsDetails) {
                 BigDecimal minPrice = cheapestPrice(product);
-                answer.append("\n\n• ").append(product.get("ten"))
-                        .append(" — Giá: ").append(formatMoney(minPrice)).append("đ · Còn hàng");
+                answer.append("\n\n• ").append(product.get("ten"));
+                if ((cheapest || mostExpensive) && variants != null && variants.size() == 1 && variants.get(0).get("mau") != null) {
+                    answer.append(" · Màu ").append(variants.get(0).get("mau"));
+                }
+                answer.append(" — Giá: ").append(formatMoney(minPrice)).append("đ · Còn hàng");
                 if (product.get("maSanPham") != null) {
                     answer.append("\n  /san-pham/").append(product.get("maSanPham"));
                 }
@@ -1201,8 +1261,11 @@ public class ChatbotService {
             String sizes = colorVariants.stream()
                     .map(v -> v.get("kichThuoc") + " - tồn " + v.get("tonKho"))
                     .collect(Collectors.joining(", "));
-            String discount = first.get("phanTramGiam") != null && new BigDecimal(first.get("phanTramGiam").toString()).signum() > 0
-                    ? " · giảm " + first.get("phanTramGiam") + "%" : "";
+            boolean hasDiscount = first.get("phanTramGiam") != null && new BigDecimal(first.get("phanTramGiam").toString()).signum() > 0;
+            String discount = hasDiscount
+                    ? " · giảm " + first.get("phanTramGiam") + "%" +
+                      (first.get("giaGoc") != null ? ", giá gốc " + formatMoney(first.get("giaGoc")) + "đ" : "")
+                    : "";
             lines.add("  – Màu " + color + ": Giá " + formatMoney(first.get("giaBanHienTai")) + "đ" + discount + " · Size: " + sizes);
             shownColors++;
         }
@@ -1300,18 +1363,21 @@ public class ChatbotService {
     }
 
     private String formatVariant(Map<String, Object> variant) {
+        boolean hasDiscount = variant.get("phanTramGiam") != null && new BigDecimal(variant.get("phanTramGiam").toString()).signum() > 0;
+        String discountInfo = hasDiscount
+                ? " · giảm " + variant.get("phanTramGiam") + "%" +
+                  (variant.get("giaGoc") != null ? ", giá gốc " + formatMoney(variant.get("giaGoc")) + "đ" : "")
+                : "";
         return "Màu " + variant.get("mau") + " · size " + variant.get("kichThuoc") + " · Giá " +
-                formatMoney(variant.get("giaBanHienTai")) + "đ" +
-                (variant.get("phanTramGiam") != null && new BigDecimal(variant.get("phanTramGiam").toString()).signum() > 0
-                        ? " · giảm " + variant.get("phanTramGiam") + "%" : "") +
+                formatMoney(variant.get("giaBanHienTai")) + "đ" + discountInfo +
                 " · tồn " + variant.get("tonKho");
     }
 
-    private String renderPromotionFacts(Object rawFacts, String message) {
+    private String renderPromotionFacts(Object rawFacts, String message, List<ChatTurn> history) {
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> rows = (List<Map<String, Object>>) rawFacts;
         String normalized = normalize(message);
-        boolean wantsDetails = asksForProductDetails(message) || normalized.contains("san pham nao");
+        boolean wantsDetails = asksForProductDetails(message) || normalized.contains("san pham") || normalized.contains("mau ") || normalized.contains("bao nhieu phan tram") || !detectSubtypes(normalized).isEmpty();
 
         List<Map<String, Object>> campaignRows = rows.stream()
                 .filter(row -> !"VOUCHER".equals(row.get("loai")))
@@ -1349,7 +1415,13 @@ public class ChatbotService {
                         : "Giảm " + formatMoney(v.get("giaTriGiam")) + "đ";
                 answer.append("\n  • Mã ").append(v.get("maCode")).append(": ").append(discountText);
                 if (v.get("donHangToiThieu") != null && new BigDecimal(v.get("donHangToiThieu").toString()).signum() > 0) {
-                    answer.append(" cho đơn từ ").append(formatMoney(v.get("donHangToiThieu"))).append("đ");
+                    answer.append(" · Đơn tối thiểu: ").append(formatMoney(v.get("donHangToiThieu"))).append("đ");
+                }
+                if (v.get("ketThuc") != null) {
+                    answer.append(" · HSD: ").append(formatDate(v.get("ketThuc")));
+                }
+                if (v.get("soLuongCon") != null) {
+                    answer.append(" · Còn ").append(v.get("soLuongCon")).append(" lượt");
                 }
             });
         }
@@ -1408,7 +1480,25 @@ public class ChatbotService {
     private boolean asksForExchangePolicy(String message) {
         String text = normalize(message);
         return text.contains("doi tra") || text.contains("doi hang") || text.contains("doi size") ||
-                text.contains("doi mau") || text.contains("chinh sach doi");
+                text.contains("doi mau") || text.contains("chinh sach doi") ||
+                text.contains("bi loi") || text.contains("hang loi") || text.contains("san pham loi");
+    }
+
+    private String extractRequestedOrderNumber(String normalized) {
+        Matcher m = Pattern.compile("\\b(?:don\\s*(?:hang\\s*)?(?:so\\s*)?)?(?:dh0*)(\\d+)\\b").matcher(normalized);
+        if (m.find()) return m.group(1);
+        Matcher m2 = Pattern.compile("\\bdon\\s*(?:hang\\s*)?(?:so\\s*)?(\\d+)\\b").matcher(normalized);
+        if (m2.find()) return m2.group(1);
+        return null;
+    }
+
+    private boolean matchesOrderNumber(DonHangResponse order, String numberStr) {
+        if (order.getMaDonHang() != null && order.getMaDonHang().toString().equals(numberStr)) return true;
+        if (order.getMaDonHangCode() != null) {
+            String digits = order.getMaDonHangCode().replaceAll("\\D+", "").replaceFirst("^0+", "");
+            return digits.equals(numberStr.replaceFirst("^0+", ""));
+        }
+        return false;
     }
 
     private String renderExchangePolicy() {
@@ -1463,7 +1553,8 @@ public class ChatbotService {
 
     private boolean mentionsUnsupportedPolicy(String message) {
         String text = normalize(message);
-        return text.contains("hoan tien") || text.contains("chinh sach") ||
+        return text.contains("hoan tien") ||
+                (text.contains("chinh sach") && !asksForExchangePolicy(message)) ||
                 text.contains("bao hanh") || text.contains("bao lau") || text.contains("bao gio nhan") ||
                 text.contains("khi nao nhan") || text.contains("thoi gian giao");
     }

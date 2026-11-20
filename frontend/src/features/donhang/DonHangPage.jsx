@@ -573,7 +573,7 @@ export default function DonHangPage({ onNavigate }) {
             </div>
 
             {(() => {
-              const isCancelable = selectedOrder.trangThai === 'CHO_XAC_NHAN' || selectedOrder.trangThai === 'DANG_XU_LY' || selectedOrder.trangThai === 'DA_TIEP_NHAN' || selectedOrder.trangThai === 'CHO_LAY_HANG'
+              const isCancelable = selectedOrder.trangThai === 'CHO_XAC_NHAN' || selectedOrder.trangThai === 'DANG_XU_LY'
               const isCancelled = selectedOrder.trangThai === 'DA_HUY' || selectedOrder.trangThai === 'HUY'
               const isDeliveringOrCompleted = selectedOrder.trangThai === 'DANG_GIAO' || selectedOrder.trangThai === 'DANG_GIAO_HANG' || selectedOrder.trangThai === 'HOAN_THANH' || selectedOrder.trangThai === 'DA_GIAO'
 

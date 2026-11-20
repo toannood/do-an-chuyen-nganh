@@ -31,21 +31,44 @@
 .panel.right .btn{margin-top:20px;width:100%}
 .search button svg{font-size:16px}
 .actions button svg{font-size:22px}
-.chat-h button{display:grid;place-items:center;color:#fff}
+.chat{width:410px;height:540px;border-radius:16px;box-shadow:0 12px 38px rgba(0,0,0,.22)}
+.chat-h{background:linear-gradient(135deg,#216b50,#2f8f6b);padding:12px 14px}
+.chat-h-info{display:flex;align-items:center;gap:10px}
+.chat-avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.18);border:1.5px solid rgba(255,255,255,.5);flex-shrink:0}
+.chat-avatar .chatbot-logo-svg{width:100%;height:100%;display:block}
+.chat-title{font-size:14.5px;font-weight:700;line-height:1.25}
+.chat-status{display:flex;align-items:center;gap:5px;margin-top:2px;font-size:11.5px;opacity:.92}
+.chat-status-dot{width:7px;height:7px;border-radius:50%;background:#6ef3a5;box-shadow:0 0 6px #6ef3a5}
+.chat-h-actions{display:flex;align-items:center;gap:8px}
+.chat-h button{display:grid;place-items:center;color:#fff;cursor:pointer}
+.chat-h .chat-reset-btn{padding:4px 9px;border-radius:12px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);font-size:11.5px;font-weight:600;transition:background .15s}
+.chat-h .chat-reset-btn:hover{background:rgba(255,255,255,.28)}
 .chat-h button svg{font-size:20px}
-.float .chat-fab{border:0;cursor:pointer}
+.float .chat-fab{width:54px;height:54px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;overflow:hidden;box-shadow:0 6px 18px rgba(20,77,56,.38);transition:transform .2s,box-shadow .2s}
+.float .chat-fab .chatbot-logo-svg{width:100%;height:100%;display:block}
+.float .chat-fab:hover{transform:scale(1.07);box-shadow:0 8px 22px rgba(20,77,56,.5)}
 .chat-f button{font-size:18px;cursor:pointer}
 .chat-f button:disabled{opacity:.55;cursor:default}
-.chat-message-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
+.chat-b{gap:10px;padding:14px}
+.chat-message-wrap{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
 .chat-message-wrap:has(.msg.me){align-items:flex-end}
-.chat-suggestions{display:flex;flex-wrap:wrap;gap:7px;padding-top:4px}
-.chat-suggestions button,.chat-login-link{border:1px solid #2f8f6b;border-radius:16px;background:#fff;color:#216b50;padding:6px 10px;font:inherit;font-size:12px;line-height:1.25;cursor:pointer;text-align:left}
-.chat-suggestions button:hover,.chat-login-link:hover{background:#e8f3ee}
-.chat-login-link{border-radius:4px}
-.chat-contact-link{color:#216b50;text-decoration:underline;font-size:12px;margin-left:4px}
-.chat-product-link{display:inline-flex;align-items:center;min-height:36px;margin-top:3px;padding:0 12px;border:1px solid #2f8f6b;border-radius:18px;color:#216b50;font-size:14px;font-weight:600;text-decoration:none}
-.chat-product-link:hover{background:#e8f3ee}
-.chat-typing{font-style:italic;color:#555}
+.chat-msg-label{font-size:11px;font-weight:600;color:#626b78;margin-left:6px}
+.msg{font-size:14.5px;line-height:1.55;border-radius:14px 14px 14px 4px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.msg.me{border-radius:14px 14px 4px 14px}
+.chat-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
+.chat-suggestions button,.chat-login-link{border:1px solid #2f8f6b;border-radius:16px;background:#fff;color:#216b50;padding:6px 11px;font:inherit;font-size:12.5px;font-weight:500;line-height:1.3;cursor:pointer;text-align:left;transition:background .15s,transform .12s}
+.chat-suggestions button:hover,.chat-login-link:hover{background:#e8f3ee;transform:translateY(-1px)}
+.chat-login-link{border-radius:8px;font-weight:600;margin-top:2px}
+.chat-contact-link{display:inline-flex;align-items:center;gap:4px;color:#216b50;text-decoration:none;font-size:12.5px;font-weight:600;margin-top:2px;padding:5px 10px;border-radius:14px;background:#e8f3ee}
+.chat-contact-link:hover{background:#d4eae0}
+.chat-product-link{display:inline-flex;align-items:center;min-height:32px;margin-top:5px;padding:0 12px;border:1px solid #2f8f6b;border-radius:16px;background:#f2faf6;color:#216b50;font-size:13px;font-weight:600;text-decoration:none;transition:background .15s}
+.chat-product-link:hover{background:#dff2e9}
+.chat-typing{display:inline-flex;align-items:center;gap:8px;font-style:italic;color:#555;font-size:13.5px}
+.typing-dots{display:inline-flex;gap:3px;align-items:center}
+.typing-dots span{width:6px;height:6px;border-radius:50%;background:#2f8f6b;animation:toranoChatPulse 1.2s infinite ease-in-out}
+.typing-dots span:nth-child(2){animation-delay:.2s}
+.typing-dots span:nth-child(3){animation-delay:.4s}
+@keyframes toranoChatPulse{0%,80%,100%{opacity:.3;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
 @media(max-width:480px){.chat{right:8px;bottom:82px;width:calc(100vw - 16px);max-width:none;max-height:calc(100dvh - 96px)}.float{right:12px;bottom:12px}}
 .quick-size-panel{position:absolute;z-index:4;left:0;right:0;bottom:0;padding:10px 11px;background:rgba(23,24,28,.94);color:#fff;border-radius:0 0 10px 10px;opacity:0;transform:translateY(5px);transition:opacity .2s,transform .2s;pointer-events:none}
 .card:hover .quick-size-panel,.card:focus-within .quick-size-panel{opacity:1;transform:translateY(0);pointer-events:auto}

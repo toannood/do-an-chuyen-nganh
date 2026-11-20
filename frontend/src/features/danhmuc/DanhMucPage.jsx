@@ -1,7 +1,10 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import ClientLink from '../../components/ClientLink'
-import { api } from '../../services/api'
-import ProductImage from '../sanpham/components/ProductImage'
+import ProductCard from '../../components/ProductCard'
+import useSanPham from '../sanpham/useSanPham'
+import ProductRequestState from '../sanpham/components/ProductRequestState'
+import { sanPhamApi } from '../sanpham/sanPhamApi'
+import { getColorHex } from '../home/homeProductService'
 import {
   DANH_MUC_GROUPS,
   findGroupByCategoryId,
@@ -9,50 +12,93 @@ import {
 } from './danhmucData'
 import './DanhMucPage.css'
 
-function formatPrice(val) {
-  if (!val && val !== 0) return null
-  return `${Number(val).toLocaleString('vi-VN')}₫`
+const PRODUCTS_PER_PAGE = 12
+
+function FilterCloseIcon() {
+  return (
+    <svg className="catalog-filter-close-icon" viewBox="0 0 16 16" aria-hidden="true">
+      <path d="m4 4 8 8M12 4l-8 8" />
+    </svg>
+  )
 }
 
-function resolveColorHex(rawName) {
-  if (!rawName) return '#9e9e9e'
-  const name = rawName.toLowerCase()
-
-  if (name.includes('đen') || name.includes('black')) return '#1f1f1f'
-  if (name.includes('trắng kem') || name.includes('kem')) return '#f3ede2'
-  if (name.includes('trắng') || name.includes('white')) return '#ffffff'
-  if (name.includes('dark') || name.includes('navy')) return '#1a2744'
-  if (name.includes('xanh da trời') || name.includes('dusty blue')) return '#6897bb'
-  if (name.includes('xanh đá') || name.includes('xanh biển') || name.includes('blue')) return '#4a6b82'
-  if (name.includes('rêu')) return '#485542'
-  if (name.includes('hồng')) return '#c27d7d'
-  if (name.includes('nâu đậm')) return '#4a2f1b'
-  if (name.includes('nâu nhạt') || name.includes('sand') || name.includes('be')) return '#b59d7d'
-  if (name.includes('nâu') || name.includes('brown')) return '#7b5337'
-  if (name.includes('xám đậm') || name.includes('ghi đậm')) return '#555555'
-  if (name.includes('xám nhạt') || name.includes('cát nhạt')) return '#d6d6d6'
-  if (name.includes('xám') || name.includes('grey') || name.includes('gray') || name.includes('ghi')) return '#8c8c8c'
-  if (name.includes('đỏ') || name.includes('red') || name.includes('đô')) return '#a32020'
-  if (name.includes('vàng') || name.includes('yellow')) return '#d4af37'
-  if (name.includes('cam') || name.includes('orange')) return '#d35400'
-  if (name.includes('phối')) return '#333333'
-
-  return '#777777'
+function compareSizes(first, second) {
+  const commonSizes = [
+    'XS', 'S', 'M', 'L', 'XL', 'XXL', '2XL', '3XL', '4XL',
+    '28', '29', '30', '31', '32', '33', '34', '35', '36',
+    'F', 'FREESIZE'
+  ]
+  const a = String(first).trim().toUpperCase()
+  const b = String(second).trim().toUpperCase()
+  const aIndex = commonSizes.indexOf(a)
+  const bIndex = commonSizes.indexOf(b)
+  if (aIndex !== -1 || bIndex !== -1) {
+    if (aIndex === -1) return 1
+    if (bIndex === -1) return -1
+    return aIndex - bIndex
+  }
+  return a.localeCompare(b, 'vi', { numeric: true, sensitivity: 'base' })
 }
 
-const SIZE_SORT_ORDER = [
-  'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL',
-  '28', '29', '30', '31', '32', '33', '34', '35', '36',
-]
+function getCategoryBanner(groupKey, subCatId, isSale) {
+  if (isSale) {
+    return {
+      src: '/images/banners/banner_sale_pc.webp',
+      alt: 'Chương trình Ưu Đãi Giảm Giá Lớn TORANO - Sale Up To 50%',
+      title: 'DANH MỤC SALE',
+    }
+  }
+  if (subCatId === '8') {
+    return {
+      src: '/images/banners/4.png',
+      alt: 'Bộ sưu tập Áo khoác nam TORANO',
+      title: 'ÁO KHOÁC NAM',
+    }
+  }
+  if (subCatId === '1') {
+    return {
+      src: '/images/banners/5.png',
+      alt: 'Bộ sưu tập Áo Polo TORANO',
+      title: 'ÁO POLO NAM',
+    }
+  }
+  if (groupKey === 'ao-nam' || subCatId === '2' || subCatId === '3') {
+    return {
+      src: '/images/banners/1.webp',
+      alt: 'Bộ sưu tập Áo Nam TORANO',
+      title: 'BỘ SƯU TẬP ÁO NAM',
+    }
+  }
+  if (groupKey === 'quan-nam' || ['4', '5', '6', '7'].includes(subCatId)) {
+    return {
+      src: '/images/banners/3.webp',
+      alt: 'Bộ sưu tập Quần Nam TORANO',
+      title: 'BỘ SƯU TẬP QUẦN NAM',
+    }
+  }
+  if (groupKey === 'phu-kien' || subCatId === '9') {
+    return {
+      src: '/images/banners/3.webp',
+      alt: 'Phụ kiện thời trang nam TORANO',
+      title: 'PHỤ KIỆN NAM',
+    }
+  }
+  return {
+    src: '/images/banners/3.webp',
+    alt: 'Bộ sưu tập thời trang TORANO',
+    title: 'DANH MỤC SẢN PHẨM',
+  }
+}
 
 export default function DanhMucPage({ search = '' }) {
+  const { data, loading, error, retry } = useSanPham()
   const params = useMemo(() => new URLSearchParams(search), [search])
 
   const initialNhom = params.get('nhom') || ''
   const initialDanhMuc = params.get('danhMuc') || ''
   const isSaleOnly = params.get('sale') === 'true'
 
-  const defaultGroupKey = useMemo(() => {
+  const resolvedGroupKey = useMemo(() => {
     if (initialNhom && DANH_MUC_GROUPS[initialNhom]) return initialNhom
     if (initialDanhMuc) {
       const g = findGroupByCategoryId(initialDanhMuc)
@@ -61,148 +107,68 @@ export default function DanhMucPage({ search = '' }) {
     return ''
   }, [initialNhom, initialDanhMuc])
 
-  const [activeGroupKey, setActiveGroupKey] = useState(defaultGroupKey)
+  const [groupKey] = useState(resolvedGroupKey)
   const [selectedSubCatId, setSelectedSubCatId] = useState(initialDanhMuc)
-  const [selectedSize, setSelectedSize] = useState('')
-  const [sortOption, setSortOption] = useState('default')
-
-  const [products, setProducts] = useState([])
-  const [variantPrices, setVariantPrices] = useState({})
-  const [productColors, setProductColors] = useState({})
-  const [productSizes, setProductSizes] = useState({})
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [query, setQuery] = useState(params.get('q') || '')
+  const [size, setSize] = useState('')
+  const [color, setColor] = useState('')
+  const [priceRange, setPriceRange] = useState('')
+  const [sort, setSort] = useState(isSaleOnly ? 'discount' : 'newest')
+  const [currentPage, setCurrentPage] = useState(1)
+  const [variants, setVariants] = useState([])
 
   useEffect(() => {
-    const nextParams = new URLSearchParams(window.location.search)
-    const nhom = nextParams.get('nhom') || ''
-    const dm = nextParams.get('danhMuc') || ''
-
-    if (nhom && DANH_MUC_GROUPS[nhom]) {
-      setActiveGroupKey(nhom)
-    } else if (dm) {
-      const found = findGroupByCategoryId(dm)
-      if (found) setActiveGroupKey(found.key)
-    } else {
-      setActiveGroupKey('')
+    let active = true
+    sanPhamApi
+      .getAllChiTiet()
+      .then((response) => {
+        if (active) setVariants(response.data || [])
+      })
+      .catch(() => {})
+    return () => {
+      active = false
     }
-    setSelectedSubCatId(dm)
-    setSelectedSize('')
-  }, [search])
-
-  const fetchProductsData = () => {
-    setLoading(true)
-    setError('')
-
-    Promise.all([
-      api.get('/san-pham'),
-      api.get('/chi-tiet-san-pham').catch(() => ({ data: [] })),
-    ])
-      .then(([spRes, ctRes]) => {
-        const rawProducts = Array.isArray(spRes.data)
-          ? spRes.data.filter((p) => p.tinhTrang === 'DANG_BAN')
-          : []
-        setProducts(rawProducts)
-
-        const vars = ctRes?.data || []
-        const priceMap = {}
-        const colorMap = {}
-        const sizeMap = {}
-
-        vars.forEach((v) => {
-          if (!v.maSanPham) return
-
-          const current = priceMap[v.maSanPham]
-          const donGia = v.donGia ? Number(v.donGia) : null
-          const giaGoc = v.giaGoc ? Number(v.giaGoc) : null
-          const phanTramGiam = v.phanTramGiam ? Number(v.phanTramGiam) : 0
-          const coKhuyenMai = Boolean(v.coKhuyenMai) || phanTramGiam > 0 || (giaGoc > donGia)
-          const tenKhuyenMai = v.tenKhuyenMai || ''
-
-          if (donGia != null) {
-            if (!current || donGia < current.donGia) {
-              priceMap[v.maSanPham] = {
-                donGia,
-                giaGoc,
-                phanTramGiam,
-                coKhuyenMai,
-                tenKhuyenMai,
-              }
-            }
-          }
-
-          if (v.tenMau) {
-            if (!colorMap[v.maSanPham]) colorMap[v.maSanPham] = []
-            if (!colorMap[v.maSanPham].some((c) => c.name === v.tenMau)) {
-              colorMap[v.maSanPham].push({
-                name: v.tenMau,
-                hex: resolveColorHex(v.tenMau),
-              })
-            }
-          }
-
-          if (v.tenKichThuoc) {
-            if (!sizeMap[v.maSanPham]) sizeMap[v.maSanPham] = new Set()
-            sizeMap[v.maSanPham].add(v.tenKichThuoc.trim())
-          }
-        })
-
-        setVariantPrices(priceMap)
-        setProductColors(colorMap)
-        setProductSizes(sizeMap)
-        setLoading(false)
-      })
-      .catch((err) => {
-        setError(err.message || 'Không thể kết nối đến máy chủ.')
-        setLoading(false)
-      })
-  }
-
-  useEffect(() => {
-    fetchProductsData()
   }, [])
 
-  const currentGroup = activeGroupKey ? DANH_MUC_GROUPS[activeGroupKey] : null
+  const currentGroup = groupKey ? DANH_MUC_GROUPS[groupKey] : null
   const currentSubCat = selectedSubCatId ? findSubCategoryById(selectedSubCatId) : null
+  const bannerInfo = useMemo(
+    () => getCategoryBanner(groupKey, selectedSubCatId, isSaleOnly),
+    [groupKey, selectedSubCatId, isSaleOnly]
+  )
 
-  const categorySizes = useMemo(() => {
-    const sizeSet = new Set()
-    products.forEach((p) => {
-      let matchCat = true
-      if (selectedSubCatId) {
-        matchCat = String(p.maDanhMuc) === String(selectedSubCatId)
-      } else if (currentGroup) {
-        matchCat = currentGroup.categoryIds.includes(String(p.maDanhMuc))
-      }
+  const allProducts = useMemo(() => {
+    return Array.isArray(data)
+      ? data.filter((product) => product.tinhTrang === 'DANG_BAN')
+      : []
+  }, [data])
 
-      if (matchCat && productSizes[p.maSanPham]) {
-        productSizes[p.maSanPham].forEach((s) => sizeSet.add(s))
-      }
+  const activeProductIds = new Set(allProducts.map((product) => String(product.maSanPham)))
+  const activeVariants = variants.filter(
+    (variant) => activeProductIds.has(String(variant.maSanPham)) && variant.tinhTrang === 'DANG_BAN'
+  )
+
+  const variantMap = useMemo(() => {
+    const map = new Map()
+    activeVariants.forEach((variant) => {
+      const id = String(variant.maSanPham)
+      if (!map.has(id)) map.set(id, [])
+      map.get(id).push(variant)
     })
+    return map
+  }, [activeVariants])
 
-    const sorted = Array.from(sizeSet).sort((a, b) => {
-      const idxA = SIZE_SORT_ORDER.indexOf(a)
-      const idxB = SIZE_SORT_ORDER.indexOf(b)
-      if (idxA !== -1 && idxB !== -1) return idxA - idxB
-      if (idxA !== -1) return -1
-      if (idxB !== -1) return 1
-      return a.localeCompare(b, undefined, { numeric: true })
-    })
-
-    return sorted
-  }, [products, productSizes, selectedSubCatId, currentGroup])
-
-  const filteredProducts = useMemo(() => {
-    let list = products.filter((product) => {
-      const pInfo = variantPrices[product.maSanPham]
-
+  const baseCategoryFilteredProducts = useMemo(() => {
+    return allProducts.filter((product) => {
       if (isSaleOnly) {
-        const isPromo = Boolean(
-          pInfo?.coKhuyenMai ||
-          pInfo?.phanTramGiam > 0 ||
-          (pInfo?.giaGoc && pInfo.giaGoc > pInfo.donGia)
-        )
-        if (!isPromo) return false
+        const productVariants = variantMap.get(String(product.maSanPham)) || []
+        const hasSale = productVariants.some((v) => {
+          const donGia = Number(v.donGiaHienTai || v.donGia || 0)
+          const giaGoc = Number(v.giaGoc || 0)
+          const discount = Number(v.phanTramGiam || 0)
+          return Boolean(v.coKhuyenMai) || discount > 0 || (giaGoc > donGia && donGia > 0)
+        })
+        if (!hasSale) return false
       }
 
       if (selectedSubCatId) {
@@ -211,231 +177,480 @@ export default function DanhMucPage({ search = '' }) {
         if (!currentGroup.categoryIds.includes(String(product.maDanhMuc))) return false
       }
 
-      if (selectedSize) {
-        const pSizes = productSizes[product.maSanPham]
-        if (!pSizes || !pSizes.has(selectedSize)) return false
-      }
+      return true
+    })
+  }, [allProducts, isSaleOnly, selectedSubCatId, currentGroup, variantMap])
 
+  const availableSizes = useMemo(() => {
+    const pIds = new Set(baseCategoryFilteredProducts.map((p) => String(p.maSanPham)))
+    const relevantVariants = activeVariants.filter((v) => pIds.has(String(v.maSanPham)))
+    return [
+      ...new Set(
+        relevantVariants
+          .map((v) => String(v.tenKichThuoc || '').trim())
+          .filter(Boolean)
+      ),
+    ].sort(compareSizes)
+  }, [baseCategoryFilteredProducts, activeVariants])
+
+  const availableColors = useMemo(() => {
+    const pIds = new Set(baseCategoryFilteredProducts.map((p) => String(p.maSanPham)))
+    const relevantVariants = activeVariants.filter((v) => pIds.has(String(v.maSanPham)))
+    return [
+      ...new Map(
+        relevantVariants
+          .filter((v) => v.maMau != null && v.tenMau)
+          .map((v) => [String(v.maMau), { id: String(v.maMau), name: v.tenMau.trim() }])
+      ).values(),
+    ]
+  }, [baseCategoryFilteredProducts, activeVariants])
+
+  const categoryChecklist = useMemo(() => {
+    if (currentGroup) {
+      return currentGroup.subCategories.map((sub) => [String(sub.id), sub.name])
+    }
+    return [
+      ...new Map(
+        allProducts
+          .filter((p) => p.maDanhMuc != null)
+          .map((p) => [String(p.maDanhMuc), p.tenDanhMuc || 'Chưa đặt tên'])
+      ).entries(),
+    ]
+  }, [currentGroup, allProducts])
+
+  const filtered = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase('vi')
+    const list = baseCategoryFilteredProducts.filter((product) => {
+      const productVariants = variantMap.get(String(product.maSanPham)) || []
+      const name = `${product.tenSanPham || ''} ${product.thuongHieu || ''}`.toLocaleLowerCase('vi')
+      if (needle && !name.includes(needle)) return false
+      if (
+        size &&
+        !productVariants.some(
+          (v) =>
+            String(v.tenKichThuoc || '').trim().toLocaleUpperCase('vi') ===
+            size.trim().toLocaleUpperCase('vi')
+        )
+      ) {
+        return false
+      }
+      if (color && !productVariants.some((v) => String(v.maMau) === color)) return false
+      const price = Math.min(
+        ...productVariants.map((v) => Number(v.donGiaHienTai || v.donGia || Infinity))
+      )
+      if (priceRange === 'under' && price >= 500000) return false
+      if (priceRange === 'mid' && (price < 500000 || price > 900000)) return false
+      if (priceRange === 'high' && (price < 900000 || price > 1400000)) return false
+      if (priceRange === 'over' && price <= 1400000) return false
       return true
     })
 
-    if (sortOption === 'price-asc') {
-      list.sort(
-        (a, b) =>
-          (variantPrices[a.maSanPham]?.donGia || 0) -
-          (variantPrices[b.maSanPham]?.donGia || 0)
+    const priceOf = (product) =>
+      Math.min(
+        ...(variantMap.get(String(product.maSanPham)) || []).map(
+          (v) => Number(v.donGiaHienTai || v.donGia || Infinity)
+        )
       )
-    } else if (sortOption === 'price-desc') {
-      list.sort(
-        (a, b) =>
-          (variantPrices[b.maSanPham]?.donGia || 0) -
-          (variantPrices[a.maSanPham]?.donGia || 0)
+    const discountOf = (product) =>
+      Math.max(
+        0,
+        ...(variantMap.get(String(product.maSanPham)) || []).map((v) =>
+          Number(v.phanTramGiam || 0)
+        )
       )
-    } else if (sortOption === 'discount') {
-      list.sort(
-        (a, b) =>
-          (variantPrices[b.maSanPham]?.phanTramGiam || 0) -
-          (variantPrices[a.maSanPham]?.phanTramGiam || 0)
-      )
-    } else if (sortOption === 'newest') {
-      list.sort((a, b) => b.maSanPham - a.maSanPham)
-    }
+
+    if (sort === 'price-asc') list.sort((a, b) => priceOf(a) - priceOf(b))
+    if (sort === 'price-desc') list.sort((a, b) => priceOf(b) - priceOf(a))
+    if (sort === 'discount') list.sort((a, b) => discountOf(b) - discountOf(a))
+    if (sort === 'bestseller')
+      list.sort((a, b) => Number(b.soLuongDaBan || 0) - Number(a.soLuongDaBan || 0))
+    if (sort === 'featured')
+      list.sort((a, b) => Number(b.noiBat || 0) - Number(a.noiBat || 0))
+    if (sort === 'newest') list.sort((a, b) => Number(b.maSanPham) - Number(a.maSanPham))
 
     return list
-  }, [products, isSaleOnly, selectedSubCatId, currentGroup, selectedSize, sortOption, variantPrices, productSizes])
+  }, [baseCategoryFilteredProducts, query, size, color, priceRange, sort, variantMap])
 
-  let pageHeading = 'DANH MỤC SẢN PHẨM'
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PRODUCTS_PER_PAGE))
+  const visibleProducts = filtered.slice(
+    (currentPage - 1) * PRODUCTS_PER_PAGE,
+    currentPage * PRODUCTS_PER_PAGE
+  )
 
-  if (isSaleOnly) {
-    pageHeading = 'DANH MỤC SALE'
-  } else if (currentSubCat) {
-    pageHeading = currentSubCat.fullName || currentSubCat.name.toUpperCase()
-  } else if (currentGroup) {
-    pageHeading = currentGroup.title
+  useEffect(() => {
+    setCurrentPage(1)
+  }, [query, selectedSubCatId, size, color, priceRange, sort])
+
+  useEffect(() => {
+    if (currentPage > totalPages) setCurrentPage(totalPages)
+  }, [currentPage, totalPages])
+
+  const clearFilters = () => {
+    setQuery('')
+    setSelectedSubCatId('')
+    setSize('')
+    setColor('')
+    setPriceRange('')
   }
 
-  return (
-    <div className="owen-catalog-page">
-      <nav className="owen-breadcrumb" aria-label="Đường dẫn">
-        <ClientLink href="/">Trang chủ</ClientLink>
-        <span className="owen-sep">/</span>
+  const activeFilters = [
+    ...(selectedSubCatId
+      ? [
+          {
+            key: 'category',
+            label:
+              categoryChecklist.find(([id]) => id === selectedSubCatId)?.[1] ||
+              currentSubCat?.name ||
+              'Danh mục',
+            clear: () => setSelectedSubCatId(''),
+          },
+        ]
+      : []),
+    ...(size
+      ? [
+          {
+            key: 'size',
+            label: `Size ${size}`,
+            clear: () => setSize(''),
+          },
+        ]
+      : []),
+    ...(color
+      ? [
+          {
+            key: 'color',
+            label: availableColors.find((item) => item.id === color)?.name || 'Màu sắc',
+            clear: () => setColor(''),
+          },
+        ]
+      : []),
+    ...(priceRange
+      ? [
+          {
+            key: 'price',
+            label: {
+              under: 'Dưới 500,000₫',
+              mid: '500,000₫ - 900,000₫',
+              high: '900,000₫ - 1,400,000₫',
+              over: 'Trên 1,400,000₫',
+            }[priceRange],
+            clear: () => setPriceRange(''),
+          },
+        ]
+      : []),
+    ...(query.trim()
+      ? [
+          {
+            key: 'query',
+            label: `Tìm: ${query.trim()}`,
+            clear: () => setQuery(''),
+          },
+        ]
+      : []),
+  ]
 
+  return (
+    <div className="store-products category-store-products">
+      <section className="catalog-banner" aria-label={bannerInfo.alt}>
+        <img src={bannerInfo.src} alt={bannerInfo.alt} />
+      </section>
+
+      <h1 className="catalog-visually-hidden">{bannerInfo.title}</h1>
+
+      <nav className="store-breadcrumb" aria-label="Đường dẫn">
+        <ClientLink href="/">Trang chủ</ClientLink>
+        <span>›</span>
         {isSaleOnly ? (
-          <span className="owen-breadcrumb-curr">Danh mục Sale</span>
+          <span>Danh mục Sale</span>
         ) : currentSubCat ? (
           <>
             <ClientLink href={`/danh-muc?nhom=${currentSubCat.groupKey}`}>
               {currentSubCat.groupName}
             </ClientLink>
-            <span className="owen-sep">/</span>
-            <span className="owen-breadcrumb-curr">{currentSubCat.name}</span>
+            <span>›</span>
+            <span>{currentSubCat.name}</span>
           </>
         ) : currentGroup ? (
-          <span className="owen-breadcrumb-curr">{currentGroup.name}</span>
+          <span>{currentGroup.name}</span>
         ) : (
-          <span className="owen-breadcrumb-curr">Danh mục</span>
+          <span>Danh mục sản phẩm</span>
         )}
       </nav>
 
-      <div className="owen-catalog-header">
-        <h1 className="owen-catalog-title">{pageHeading}</h1>
+      <div className="catalog-layout">
+        <aside className="catalog-sidebar" aria-label="Bộ lọc sản phẩm">
+          <section className="catalog-filter-section">
+            <h2>{currentGroup ? currentGroup.name.toUpperCase() : 'DANH MỤC'}</h2>
+            <label className="catalog-search">
+              <span className="sr-only">Tìm sản phẩm</span>
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Tìm trong danh mục"
+              />
+              <span aria-hidden="true">⌕</span>
+            </label>
 
-        <div className="owen-toolbar">
-          {categorySizes.length > 0 && (
-            <div className="owen-size-bar">
-              <span className="owen-size-bar-label">Kích cỡ:</span>
-              <div className="owen-size-list">
-                <button
-                  type="button"
-                  className={`owen-size-btn ${!selectedSize ? 'active' : ''}`}
-                  onClick={() => setSelectedSize('')}
-                >
-                  Tất cả
-                </button>
-                {categorySizes.map((size) => (
+            <div className="catalog-category-list">
+              {categoryChecklist.map(([id, name]) => (
+                <label key={id}>
+                  <input
+                    type="checkbox"
+                    checked={selectedSubCatId === id}
+                    onChange={() =>
+                      setSelectedSubCatId(selectedSubCatId === id ? '' : id)
+                    }
+                  />
+                  {name}
+                </label>
+              ))}
+            </div>
+          </section>
+
+          {availableSizes.length > 0 && (
+            <section className="catalog-filter-section">
+              <h2>KÍCH CỠ</h2>
+              <div className="catalog-size-list">
+                {availableSizes.map((item) => (
                   <button
-                    key={size}
                     type="button"
-                    className={`owen-size-btn ${selectedSize === size ? 'active' : ''}`}
-                    onClick={() => setSelectedSize(selectedSize === size ? '' : size)}
+                    key={item}
+                    aria-pressed={size === item}
+                    onClick={() => setSize(size === item ? '' : item)}
                   >
-                    {size}
+                    {item}
                   </button>
                 ))}
               </div>
+            </section>
+          )}
+
+          {availableColors.length > 0 && (
+            <section className="catalog-filter-section">
+              <h2>MÀU SẮC</h2>
+              <div className="catalog-color-list">
+                {availableColors.map((item) => (
+                  <button
+                    type="button"
+                    key={item.id}
+                    aria-label={item.name}
+                    aria-pressed={color === item.id}
+                    title={item.name}
+                    onClick={() => setColor(color === item.id ? '' : item.id)}
+                    style={{ '--swatch': getColorHex(item.name, item.id) }}
+                  />
+                ))}
+              </div>
+            </section>
+          )}
+
+          <section className="catalog-filter-section">
+            <h2>KHOẢNG GIÁ</h2>
+            <div className="catalog-price-list">
+              {[
+                ['under', 'Dưới 500,000₫'],
+                ['mid', '500,000₫ - 900,000₫'],
+                ['high', '900,000₫ - 1,400,000₫'],
+                ['over', 'Trên 1,400,000₫'],
+              ].map(([value, label]) => (
+                <label key={value}>
+                  <input
+                    type="checkbox"
+                    checked={priceRange === value}
+                    onChange={() =>
+                      setPriceRange(priceRange === value ? '' : value)
+                    }
+                  />
+                  {label}
+                </label>
+              ))}
+            </div>
+          </section>
+        </aside>
+
+        <section className="catalog-results" aria-label="Danh sách sản phẩm">
+          <div className="catalog-toolbar">
+            <span role="status">
+              {loading ? 'Đang tải sản phẩm…' : `${filtered.length} sản phẩm`}
+            </span>
+            <label>
+              <span className="sr-only">Sắp xếp sản phẩm</span>
+              <select value={sort} onChange={(event) => setSort(event.target.value)}>
+                <option value="newest">Sắp xếp: Mới nhất</option>
+                {isSaleOnly && (
+                  <option value="discount">Sắp xếp: Giảm giá nhiều nhất</option>
+                )}
+                <option value="price-asc">Sắp xếp: Giá thấp đến cao</option>
+                <option value="price-desc">Sắp xếp: Giá cao đến thấp</option>
+                <option value="bestseller">Sắp xếp: Bán chạy nhất</option>
+                <option value="featured">Sắp xếp: Nổi bật</option>
+              </select>
+            </label>
+          </div>
+
+          {activeFilters.length > 0 && (
+            <div className="catalog-active-filters" aria-label="Bộ lọc đang áp dụng">
+              {activeFilters.map((filter) => (
+                <button
+                  type="button"
+                  className="catalog-filter-chip"
+                  key={filter.key}
+                  onClick={filter.clear}
+                >
+                  {filter.label}
+                  <FilterCloseIcon />
+                  <span className="catalog-visually-hidden">
+                    Bỏ bộ lọc {filter.label}
+                  </span>
+                </button>
+              ))}
+              <button
+                type="button"
+                className="catalog-filter-chip catalog-filter-chip-clear"
+                onClick={clearFilters}
+              >
+                Xóa tất cả <FilterCloseIcon />
+              </button>
             </div>
           )}
 
-          <div className="owen-toolbar-right">
-            <span className="owen-product-count">
-              {filteredProducts.length} sản phẩm
-            </span>
+          <ProductRequestState loading={loading} error={error} retry={retry} />
 
-            <div className="owen-sort-wrap">
-              <label htmlFor="owen-sort-select" className="owen-sort-label">Sắp xếp:</label>
-              <select
-                id="owen-sort-select"
-                className="owen-sort-select"
-                value={sortOption}
-                onChange={(e) => setSortOption(e.target.value)}
-              >
-                <option value="default">Mới nhất</option>
-                {isSaleOnly && <option value="discount">Giảm giá nhiều nhất</option>}
-                <option value="price-asc">Giá tăng dần</option>
-                <option value="price-desc">Giá giảm dần</option>
-              </select>
-            </div>
-          </div>
-        </div>
-      </div>
+          {!loading && !error && (
+            <div className="catalog-list-and-pagination">
+              {visibleProducts.length > 0 && (
+                <div className="store-product-grid grid c4">
+                  {visibleProducts.map((product) => {
+                    const productVariants = variantMap.get(String(product.maSanPham)) || []
+                    const pricedVariants = productVariants.filter(
+                      (variant) =>
+                        Number(variant.donGiaHienTai || variant.donGia) > 0
+                    )
+                    const cheapestVariant = pricedVariants.reduce(
+                      (cheapest, variant) => {
+                        const amount = Number(
+                          variant.donGiaHienTai || variant.donGia
+                        )
+                        return !cheapest ||
+                          amount < Number(cheapest.donGiaHienTai || cheapest.donGia)
+                          ? variant
+                          : cheapest
+                      },
+                      null
+                    )
+                    const price = cheapestVariant
+                      ? Number(
+                          cheapestVariant.donGiaHienTai || cheapestVariant.donGia
+                        )
+                      : null
+                    const oldPrice = Number(cheapestVariant?.giaGoc || 0)
+                    const discount = Math.max(
+                      0,
+                      ...productVariants.map((variant) =>
+                        Number(variant.phanTramGiam || 0)
+                      )
+                    )
+                    const productColors = [
+                      ...new Map(
+                        productVariants
+                          .filter(
+                            (variant) =>
+                              variant.maMau != null && variant.tenMau
+                          )
+                          .map((variant) => [
+                            String(variant.maMau),
+                            { id: variant.maMau, name: variant.tenMau },
+                          ])
+                      ).values(),
+                    ]
 
-      {loading && (
-        <div className="owen-catalog-state">
-          <p>Đang tải danh sách sản phẩm…</p>
-        </div>
-      )}
-
-      {error && !loading && (
-        <div className="owen-catalog-state owen-catalog-error">
-          <h2>Không thể kết nối đến máy chủ</h2>
-          <p>{error}</p>
-          <button type="button" className="owen-btn-action" onClick={fetchProductsData}>
-            Thử lại
-          </button>
-        </div>
-      )}
-
-      {!loading && !error && (
-        filteredProducts.length > 0 ? (
-          <div className="owen-product-grid">
-            {filteredProducts.map((product) => {
-              const pPrice = variantPrices[product.maSanPham]
-              const currentPrice = pPrice?.donGia
-              const originalPrice = pPrice?.giaGoc
-              const discount = pPrice?.phanTramGiam
-              const colors = productColors[product.maSanPham] || []
-
-              return (
-                <article className="owen-product-card" key={product.maSanPham}>
-                  <ClientLink href={`/san-pham/${product.maSanPham}`} className="owen-card-link">
-                    <div className="owen-card-media">
-                      <ProductImage
-                        src={product.hinhAnh?.[0]}
-                        name={product.tenSanPham}
-                        loading="lazy"
+                    return (
+                      <ProductCard
+                        key={product.maSanPham}
+                        product={{
+                          id: product.maSanPham,
+                          name: product.tenSanPham,
+                          img: product.hinhAnh?.[0],
+                          tag: '',
+                          discount,
+                          price,
+                          oldPrice: oldPrice > price ? oldPrice : null,
+                          colors: productColors.map((item) => ({
+                            ...item,
+                            hex: getColorHex(item.name, item.id),
+                          })),
+                          sizes: [
+                            ...new Set(
+                              productVariants
+                                .map((variant) => variant.tenKichThuoc)
+                                .filter(Boolean)
+                            ),
+                          ],
+                          variants: productVariants,
+                        }}
                       />
-                      {discount > 0 && (
-                        <span className="owen-badge-sale">-{discount}%</span>
-                      )}
-                    </div>
+                    )
+                  })}
+                </div>
+              )}
 
-                    <div className="owen-card-info">
-                      {colors.length > 0 && (
-                        <div className="owen-card-colors">
-                          {colors.slice(0, 4).map((c, idx) => (
-                            <span
-                              key={idx}
-                              className="owen-color-dot"
-                              style={{ backgroundColor: c.hex }}
-                              title={c.name}
-                            />
-                          ))}
-                          {colors.length > 4 && (
-                            <span className="owen-color-more">
-                              +{colors.length - 4}
-                            </span>
-                          )}
-                        </div>
-                      )}
+              {visibleProducts.length === 0 && (
+                <div className="store-state">
+                  <h2>
+                    {allProducts.length
+                      ? 'Không tìm thấy sản phẩm trong danh mục'
+                      : 'Chưa có sản phẩm'}
+                  </h2>
+                  <p>
+                    {allProducts.length
+                      ? 'Thử thay đổi bộ lọc hoặc chọn danh mục khác để xem thêm sản phẩm.'
+                      : 'Bạn vui lòng quay lại sau.'}
+                  </p>
+                  {allProducts.length > 0 && (
+                    <button className="store-button" onClick={clearFilters}>
+                      Xóa bộ lọc
+                    </button>
+                  )}
+                </div>
+              )}
 
-                      <h2 className="owen-card-name" title={product.tenSanPham}>
-                        {product.tenSanPham}
-                      </h2>
-
-                      <div className="owen-card-pricing">
-                        {currentPrice ? (
-                          <>
-                            <span className="owen-card-price">
-                              {formatPrice(currentPrice)}
-                            </span>
-                            {originalPrice && originalPrice > currentPrice && (
-                              <span className="owen-card-old-price">
-                                {formatPrice(originalPrice)}
-                              </span>
-                            )}
-                          </>
-                        ) : (
-                          <span className="owen-card-price">Xem giá chi tiết</span>
-                        )}
-                      </div>
-
-                      {pPrice?.tenKhuyenMai && (
-                        <p className="owen-card-promo-label">
-                          {pPrice.tenKhuyenMai}
-                        </p>
-                      )}
-                    </div>
-                  </ClientLink>
-                </article>
-              )
-            })}
-          </div>
-        ) : (
-          <div className="owen-catalog-state">
-            <h2>Chưa có sản phẩm phù hợp</h2>
-            <p>Vui lòng thử chọn kích cỡ khác hoặc quay lại sau.</p>
-            {selectedSize && (
-              <button
-                type="button"
-                className="owen-btn-action"
-                onClick={() => setSelectedSize('')}
-              >
-                Xem tất cả kích cỡ
-              </button>
-            )}
-          </div>
-        )
-      )}
+              {filtered.length > PRODUCTS_PER_PAGE && (
+                <nav className="catalog-pagination" aria-label="Phân trang sản phẩm">
+                  <button
+                    type="button"
+                    aria-label="Trang trước"
+                    disabled={currentPage === 1}
+                    onClick={() => setCurrentPage((page) => page - 1)}
+                  >
+                    ‹
+                  </button>
+                  {Array.from({ length: totalPages }, (_, index) => index + 1).map(
+                    (page) => (
+                      <button
+                        type="button"
+                        key={page}
+                        aria-current={currentPage === page ? 'page' : undefined}
+                        onClick={() => setCurrentPage(page)}
+                      >
+                        {page}
+                      </button>
+                    )
+                  )}
+                  <button
+                    type="button"
+                    aria-label="Trang tiếp theo"
+                    disabled={currentPage === totalPages}
+                    onClick={() => setCurrentPage((page) => page + 1)}
+                  >
+                    ›
+                  </button>
+                </nav>
+              )}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   )
 }

@@ -1,4 +1,3 @@
-/* React markup adjustments for the classes retained from the source HTML. */
 .mobile-bottom-nav{display:none}
 .announce{position:sticky;top:0;z-index:51}
 .header{position:sticky;top:var(--h-announce);z-index:50}
@@ -117,10 +116,6 @@
     --h-nav:clamp(34px,3.8vw,40px);
   }
   .nav{gap:clamp(14px,2.5vw,30px)}
-  .mega ul{width:calc(100% - clamp(40px,8vw,96px));margin:0 auto;justify-content:center;gap:clamp(8px,1.4vw,14px)}
-  .mega li{width:clamp(92px,10.5vw,120px);max-width:none;flex:0 0 clamp(92px,10.5vw,120px)}
-  .mega li>span{display:flex;min-height:2.8em;align-items:center;justify-content:center;line-height:1.35}
-  .mega .ph{width:100%}
   .burger{margin-right:clamp(18px,3vw,36px)}
   .logo{margin-right:clamp(14px,2.5vw,30px);font-size:clamp(19px,2.1vw,22px)}
   .search{width:clamp(280px,37vw,392px)}
@@ -270,7 +265,6 @@
   .toast{bottom:74px}
 }
 
-/* Voucher carousel: four cards per view on desktop, with responsive card counts. */
 .voucher-section .sec-head{align-items:center}
 .voucher-controls{display:flex;gap:8px}
 .voucher-controls button{display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid var(--c-line);border-radius:50%;background:#fff;color:var(--c-dark);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.1)}
@@ -338,11 +332,94 @@
   color: #e53935;
 }
 
-.mega li {
+.nav > li.has-mega {
+  position: relative;
+}
+
+.nav > li.has-mega .mega {
+  display: none;
+  position: absolute;
+  left: 50%;
+  right: auto;
+  transform: translateX(-50%);
+  top: 100%;
+  width: max-content;
+  max-width: min(94vw, 840px);
+  background: #ffffff;
+  border: 1px solid #e8e8e8;
+  border-radius: 8px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.12);
+  padding: 16px 20px;
+  z-index: 80;
+}
+
+.nav > li.has-mega .mega::before {
+  content: "";
+  position: absolute;
+  top: -12px;
+  left: 0;
+  right: 0;
+  height: 12px;
+}
+
+.nav > li.has-mega:hover .mega {
+  display: block;
+}
+
+.nav > li.has-mega .mega ul {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  width: auto;
+}
+
+.nav > li.has-mega .mega li {
+  width: 96px;
+  flex: 0 0 96px;
+  max-width: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
   cursor: pointer;
 }
 
-.mega li:hover span {
+.nav > li.has-mega .mega .ph {
+  width: 96px;
+  height: 112px;
+  aspect-ratio: auto;
+  border-radius: 6px;
+  background-color: #f7f7f8;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  margin-bottom: 6px;
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.nav > li.has-mega .mega li:hover .ph {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.nav > li.has-mega .mega li > span {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #242424;
+  line-height: 1.35;
+  min-height: auto;
+  text-align: center;
+  letter-spacing: 0.02em;
+  transition: color 0.2s ease;
+}
+
+.nav > li.has-mega .mega li:hover > span {
   color: #e53935;
 }
 

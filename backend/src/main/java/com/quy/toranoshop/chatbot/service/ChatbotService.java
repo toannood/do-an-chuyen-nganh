@@ -167,11 +167,6 @@ public class ChatbotService {
                     "Dạ mình chưa thể cam kết chắc chắn 100% mẫu này sẽ vừa hoàn toàn vì còn tùy thuộc vào phom dáng cơ thể và sở thích mặc ôm hay thoải mái của bạn.\n\nTuy nhiên bạn cứ nhắn chiều cao, cân nặng để mình đối chiếu bảng size chuẩn nhất nha. Ngoài ra Torano có hỗ trợ đổi size trong vòng 7 ngày kể từ khi nhận hàng nên bạn hoàn toàn yên tâm nhé! 😊",
                     role, false);
         }
-        if (asksForFitGuarantee(message)) {
-            return new ChatbotResponse(
-                    "Dạ mỗi người có phom dáng và gu mặc ôm vừa hay thoải mái khác nhau nên mình chưa thể cam kết chắc chắn 100% khi chưa thử thực tế ạ. Tuy nhiên, nếu bạn cho mình xin chiều cao và cân nặng, mình sẽ đối chiếu bảng thông số chuẩn của Torano để tư vấn size sát nhất. Ngoài ra Torano có hỗ trợ đổi size trong vòng 7 ngày kể từ khi nhận hàng nên bạn hoàn toàn yên tâm nha! 😊",
-                    role, false);
-        }
         Optional<ChatbotResponse> clarification = clarifyIfAmbiguous(role, message, history, account);
         if (clarification.isPresent()) {
             return clarification.get();
@@ -948,8 +943,11 @@ public class ChatbotService {
 
         if (campaigns.isEmpty() && vouchers.isEmpty()) return null;
 
-        Set<String> terms = terms(message);
-        if (terms.isEmpty() && history != null && !history.isEmpty()) {
+        String normalizedMsg = normalize(message);
+        boolean bestPromo = asksForMostExpensive(message) || containsAnyKeyword(normalizedMsg, "giam nhieu nhat", "giam sau nhat", "lon nhat", "tot nhat", "hoi nhat");
+        boolean leastPromo = asksForCheapest(message) || containsAnyKeyword(normalizedMsg, "giam it nhat", "nho nhat");
+        Set<String> terms = (bestPromo || leastPromo) ? Set.of() : terms(message);
+        if (terms.isEmpty() && !bestPromo && !leastPromo && history != null && !history.isEmpty()) {
             String priorCodes = extractProductCodes(lastAssistantMessage(history) + " " + lastProductQuestion(history));
             if (!priorCodes.isBlank()) {
                 terms = terms(priorCodes);
@@ -994,11 +992,40 @@ public class ChatbotService {
                     fact.put("soLuongCon", v.getSoLuong());
                     fact.put("ketThuc", v.getNgayKetThuc());
                     return fact;
-                }).toList();
+                }).collect(Collectors.toCollection(ArrayList::new));
+
+        boolean asksVoucherOnly = containsAnyKeyword(normalizedMsg, "voucher", "ma giam", "code", "coupon", "ma nao");
+        boolean asksProductPromoOnly = containsAnyKeyword(normalizedMsg, "san pham", "mau nao", "ao ", "quan ") && !asksVoucherOnly;
+        if (bestPromo || leastPromo) {
+            if (!productDeals.isEmpty() && !asksVoucherOnly) {
+                Comparator<Map<String, Object>> dealCmp = Comparator.comparing(row -> decimalOrZero(row.get("phanTramGiam")));
+                productDeals = productDeals.stream()
+                        .sorted(bestPromo ? dealCmp.reversed() : dealCmp)
+                        .limit(1)
+                        .toList();
+                facts.clear();
+                facts.addAll(productDeals);
+            } else if (asksVoucherOnly) {
+                facts.clear();
+            }
+            if (!voucherFacts.isEmpty() && !asksProductPromoOnly) {
+                Comparator<Map<String, Object>> voucherCmp = Comparator.comparing(row -> decimalOrZero(row.get("giaTriGiam")));
+                voucherFacts = voucherFacts.stream()
+                        .sorted(bestPromo ? voucherCmp.reversed() : voucherCmp)
+                        .limit(1)
+                        .collect(Collectors.toCollection(ArrayList::new));
+            } else if (asksProductPromoOnly) {
+                voucherFacts.clear();
+            }
+        }
         facts.addAll(voucherFacts);
 
         if (facts.isEmpty() && !searchTerms.isEmpty()) return null;
         return facts.isEmpty() ? null : facts;
+    }
+
+    private BigDecimal decimalOrZero(Object value) {
+        return value == null ? BigDecimal.ZERO : new BigDecimal(value.toString());
     }
 
     private Object orderFacts(String message, Optional<TaiKhoan> account) {
@@ -1012,22 +1039,61 @@ public class ChatbotService {
         }
         if (asksForPersonalOrder(message)) {
             if (account.isEmpty()) return null;
-            List<DonHangResponse> orders = donHangService.layLichSuDonHangCuaTaiKhoan(account.get().getMaTaiKhoan());
+            List<DonHangResponse> orders = new ArrayList<>(donHangService.layLichSuDonHangCuaTaiKhoan(account.get().getMaTaiKhoan()));
             String specificOrderNum = extractRequestedOrderNumber(normalized);
+            if (specificOrderNum != null) {
+                orders = orders.stream()
+                        .filter(order -> matchesOrderNumber(order, specificOrderNum))
+                        .collect(Collectors.toCollection(ArrayList::new));
+            } else {
+                String requestedOrderStatus = detectRequestedOrderStatus(normalized);
+                if (requestedOrderStatus != null) {
+                    orders = orders.stream()
+                            .filter(order -> order.getTrangThai() != null && requestedOrderStatus.equals(order.getTrangThai().name()))
+                            .collect(Collectors.toCollection(ArrayList::new));
+                }
+                String requestedPayStatus = detectRequestedPaymentStatus(normalized);
+                if (requestedPayStatus != null) {
+                    orders = orders.stream()
+                            .filter(order -> order.getTrangThaiThanhToan() != null && requestedPayStatus.equals(order.getTrangThaiThanhToan().name()))
+                            .collect(Collectors.toCollection(ArrayList::new));
+                }
+                BudgetFilter budget = parseBudget(normalized);
+                if (budget != null) {
+                    orders = orders.stream()
+                            .filter(order -> budget.matches(order.getThanhTien()))
+                            .collect(Collectors.toCollection(ArrayList::new));
+                }
+                if (asksForMostExpensiveOrder(message)) {
+                    orders.sort(Comparator.comparing((DonHangResponse o) -> o.getThanhTien() != null ? o.getThanhTien() : BigDecimal.ZERO).reversed());
+                    orders = orders.stream().limit(1).collect(Collectors.toCollection(ArrayList::new));
+                } else if (asksForCheapestOrder(message)) {
+                    orders.sort(Comparator.comparing((DonHangResponse o) -> o.getThanhTien() != null ? o.getThanhTien() : BigDecimal.valueOf(Long.MAX_VALUE)));
+                    orders = orders.stream().limit(1).collect(Collectors.toCollection(ArrayList::new));
+                } else if (asksForLatestOrder(normalized)) {
+                    orders.sort(Comparator.comparing((DonHangResponse o) -> o.getNgayLap() != null ? o.getNgayLap() : LocalDateTime.MIN).reversed());
+                    orders = orders.stream().limit(1).collect(Collectors.toCollection(ArrayList::new));
+                } else if (asksForOldestOrder(normalized)) {
+                    orders.sort(Comparator.comparing((DonHangResponse o) -> o.getNgayLap() != null ? o.getNgayLap() : LocalDateTime.MAX));
+                    orders = orders.stream().limit(1).collect(Collectors.toCollection(ArrayList::new));
+                }
+            }
+            if (asksForOrderCountOrSum(normalized)) {
+                BigDecimal totalSpent = orders.stream()
+                        .filter(o -> o.getTrangThai() != com.quy.toranoshop.enums.TrangThaiDonHang.DA_HUY)
+                        .map(o -> o.getThanhTien() != null ? o.getThanhTien() : BigDecimal.ZERO)
+                        .reduce(BigDecimal.ZERO, BigDecimal::add);
+                return Map.of(
+                        "thongKeDon", true,
+                        "soLuongDon", orders.size(),
+                        "tongChiTieu", totalSpent,
+                        "danhSachDon", orders.stream().limit(5).map(this::toOrderFactMap).toList()
+                );
+            }
             return orders.stream()
-                    .filter(order -> specificOrderNum == null || matchesOrderNumber(order, specificOrderNum))
                     .limit(8)
-                    .map(order -> {
-                        Map<String, Object> fact = new LinkedHashMap<>();
-                        fact.put("maDon", order.getMaDonHangCode() != null ? order.getMaDonHangCode() : order.getMaDonHang());
-                        fact.put("ngayDat", order.getNgayLap());
-                        fact.put("trangThai", order.getTrangThai());
-                        fact.put("trangThaiThanhToan", order.getTrangThaiThanhToan());
-                        fact.put("tongTien", order.getThanhTien());
-                        fact.put("vanChuyen", order.getTenPhuongThucVanChuyen());
-                        fact.put("thanhToan", order.getTenPhuongThucThanhToan());
-                        return fact;
-                    }).toList();
+                    .map(this::toOrderFactMap)
+                    .toList();
         }
         if (mentionsUnsupportedPolicy(message)) return null;
         List<Map<String, Object>> payment = phuongThucThanhToanRepository.findAll().stream().map(method -> {
@@ -1131,8 +1197,11 @@ public class ChatbotService {
                 text.contains("don nay") || text.contains("ma van don") || text.contains("o dau") ||
                 text.contains("trang thai don") || text.contains("tra cuu don") || text.contains("theo doi don") ||
                 text.contains("ma don") || text.contains("lich su don") || text.contains("kiem tra don") ||
-                text.contains("dh0") || text.contains("dh1") || text.contains("dh2") ||
-                Pattern.compile("\\bdon\\s*(?:hang\\s*)?(?:so\\s*)?(?:dh0*)?\\d+\\b").matcher(text).find();
+                text.contains("dh0") || text.contains("dh1") || text.contains("dh2") || text.contains("ow1") || text.contains("ow0") ||
+                asksForMostExpensiveOrder(message) || asksForCheapestOrder(message) ||
+                asksForLatestOrder(text) || asksForOldestOrder(text) || asksForOrderCountOrSum(text) ||
+                detectRequestedOrderStatus(text) != null || detectRequestedPaymentStatus(text) != null ||
+                Pattern.compile("\\bdon\\s*(?:hang\\s*)?(?:so\\s*)?(?:ow\\d*\\s*0*|dh0*)?\\d+\\b").matcher(text).find();
     }
 
     private boolean asksForFitGuarantee(String message) {
@@ -1377,7 +1446,9 @@ public class ChatbotService {
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> rows = (List<Map<String, Object>>) rawFacts;
         String normalized = normalize(message);
-        boolean wantsDetails = asksForProductDetails(message) || normalized.contains("san pham") || normalized.contains("mau ") || normalized.contains("bao nhieu phan tram") || !detectSubtypes(normalized).isEmpty();
+        boolean bestPromo = asksForMostExpensive(message) || containsAnyKeyword(normalized, "giam nhieu nhat", "giam sau nhat", "lon nhat", "tot nhat", "hoi nhat");
+        boolean leastPromo = asksForCheapest(message) || containsAnyKeyword(normalized, "giam it nhat", "nho nhat");
+        boolean wantsDetails = bestPromo || leastPromo || asksForProductDetails(message) || normalized.contains("san pham") || normalized.contains("mau ") || normalized.contains("bao nhieu phan tram") || !detectSubtypes(normalized).isEmpty();
 
         List<Map<String, Object>> campaignRows = rows.stream()
                 .filter(row -> !"VOUCHER".equals(row.get("loai")))
@@ -1432,7 +1503,22 @@ public class ChatbotService {
 
     private ChatbotResponse renderOrderFacts(Object rawFacts, String message, ChatRole role) {
         if (rawFacts instanceof List<?> rows) {
-            StringBuilder answer = new StringBuilder("Dạ mình gửi thông tin các đơn hàng gần đây của bạn tại Torano nè: 📦");
+            String normalized = normalize(message);
+            String intro;
+            if (asksForMostExpensiveOrder(message)) {
+                intro = "Dạ đây là đơn hàng có giá trị cao nhất của bạn tại Torano nè: 📦";
+            } else if (asksForCheapestOrder(message)) {
+                intro = "Dạ đây là đơn hàng có giá trị thấp nhất của bạn tại Torano nè: 📦";
+            } else if (asksForLatestOrder(normalized)) {
+                intro = "Dạ đây là đơn hàng mới nhất của bạn tại Torano nè: 📦";
+            } else if (asksForOldestOrder(normalized)) {
+                intro = "Dạ đây là đơn hàng đầu tiên của bạn tại Torano nè: 📦";
+            } else if (rows.size() == 1) {
+                intro = "Dạ mình gửi thông tin đơn hàng bạn cần tìm tại Torano nè: 📦";
+            } else {
+                intro = "Dạ mình gửi thông tin các đơn hàng gần đây của bạn tại Torano nè: 📦";
+            }
+            StringBuilder answer = new StringBuilder(intro);
             for (Object item : rows) {
                 @SuppressWarnings("unchecked")
                 Map<String, Object> order = (Map<String, Object>) item;
@@ -1448,6 +1534,30 @@ public class ChatbotService {
         }
         @SuppressWarnings("unchecked")
         Map<String, Object> facts = (Map<String, Object>) rawFacts;
+        if (Boolean.TRUE.equals(facts.get("thongKeDon"))) {
+            int count = ((Number) facts.get("soLuongDon")).intValue();
+            BigDecimal totalSpent = (BigDecimal) facts.get("tongChiTieu");
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> orders = (List<Map<String, Object>>) facts.get("danhSachDon");
+            StringBuilder answer = new StringBuilder("Dạ hiện tại tài khoản của bạn có tổng cộng ")
+                    .append(count).append(" đơn hàng");
+            if (totalSpent != null && totalSpent.signum() > 0) {
+                answer.append(" với tổng giá trị các đơn hợp lệ là ").append(formatMoney(totalSpent)).append("đ");
+            }
+            answer.append(" nha: 📦");
+            if (orders != null) {
+                for (Map<String, Object> order : orders) {
+                    answer.append("\n\n• Đơn #").append(order.get("maDon"))
+                            .append(" — ").append(formatOrderStatus(order.get("trangThai")))
+                            .append(" · ").append(formatPaymentStatus(order.get("trangThaiThanhToan")))
+                            .append(" · Tổng: ").append(formatMoney(order.get("tongTien"))).append("đ");
+                    if (order.get("ngayDat") != null) {
+                        answer.append(" · Ngày đặt: ").append(formatDateTime(order.get("ngayDat")));
+                    }
+                }
+            }
+            return new ChatbotResponse(answer.toString(), role, false);
+        }
         if (facts.containsKey("huongDan")) {
             return new ChatbotResponse(facts.get("huongDan").toString(), role, false);
         }
@@ -1485,7 +1595,7 @@ public class ChatbotService {
     }
 
     private String extractRequestedOrderNumber(String normalized) {
-        Matcher m = Pattern.compile("\\b(?:don\\s*(?:hang\\s*)?(?:so\\s*)?)?(?:dh0*)(\\d+)\\b").matcher(normalized);
+        Matcher m = Pattern.compile("\\b(?:don\\s*(?:hang\\s*)?(?:so\\s*)?)?(?:ow\\d*\\s*0*|dh0*)(\\d+)\\b").matcher(normalized);
         if (m.find()) return m.group(1);
         Matcher m2 = Pattern.compile("\\bdon\\s*(?:hang\\s*)?(?:so\\s*)?(\\d+)\\b").matcher(normalized);
         if (m2.find()) return m2.group(1);
@@ -1495,10 +1605,67 @@ public class ChatbotService {
     private boolean matchesOrderNumber(DonHangResponse order, String numberStr) {
         if (order.getMaDonHang() != null && order.getMaDonHang().toString().equals(numberStr)) return true;
         if (order.getMaDonHangCode() != null) {
-            String digits = order.getMaDonHangCode().replaceAll("\\D+", "").replaceFirst("^0+", "");
+            String code = order.getMaDonHangCode();
+            String tail = code.contains("-") ? code.substring(code.lastIndexOf('-') + 1) : code;
+            String digits = tail.replaceAll("\\D+", "").replaceFirst("^0+", "");
             return digits.equals(numberStr.replaceFirst("^0+", ""));
         }
         return false;
+    }
+
+    private Map<String, Object> toOrderFactMap(DonHangResponse order) {
+        Map<String, Object> fact = new LinkedHashMap<>();
+        fact.put("maDon", order.getMaDonHangCode() != null ? order.getMaDonHangCode() : order.getMaDonHang());
+        fact.put("ngayDat", order.getNgayLap());
+        fact.put("trangThai", order.getTrangThai());
+        fact.put("trangThaiThanhToan", order.getTrangThaiThanhToan());
+        fact.put("tongTien", order.getThanhTien());
+        fact.put("vanChuyen", order.getTenPhuongThucVanChuyen());
+        fact.put("thanhToan", order.getTenPhuongThucThanhToan());
+        return fact;
+    }
+
+    private boolean asksForOrderCountOrSum(String normalized) {
+        return containsAnyKeyword(normalized,
+                "bao nhieu don", "may don", "tong so don", "tong tien don", "tong chi tieu", "da mua bao nhieu");
+    }
+
+    private boolean asksForMostExpensiveOrder(String message) {
+        String normalized = normalize(message);
+        return asksForMostExpensive(message) || containsAnyKeyword(normalized,
+                "lon nhat", "to nhat", "gia tri cao nhat", "nhieu tien nhat");
+    }
+
+    private boolean asksForCheapestOrder(String message) {
+        String normalized = normalize(message);
+        return asksForCheapest(message) || containsAnyKeyword(normalized,
+                "nho nhat", "be nhat", "gia tri thap nhat", "it tien nhat");
+    }
+
+    private boolean asksForLatestOrder(String normalized) {
+        return containsAnyKeyword(normalized,
+                "moi nhat", "gan nhat", "vua dat", "moi dat", "cuoi cung", "gan day nhat");
+    }
+
+    private boolean asksForOldestOrder(String normalized) {
+        return containsAnyKeyword(normalized,
+                "cu nhat", "dau tien", "lau nhat", "som nhat");
+    }
+
+    private String detectRequestedOrderStatus(String normalized) {
+        if (containsAnyKeyword(normalized, "da huy", "bi huy", "don huy")) return "DA_HUY";
+        if (containsAnyKeyword(normalized, "dang giao", "dang van chuyen", "dang ship")) return "DANG_GIAO";
+        if (containsAnyKeyword(normalized, "hoan thanh", "giao thanh cong", "da giao", "da nhan")) return "HOAN_THANH";
+        if (containsAnyKeyword(normalized, "cho xac nhan", "chua xac nhan")) return "CHO_XAC_NHAN";
+        if (containsAnyKeyword(normalized, "dang chuan bi", "dang xu ly")) return "DANG_XU_LY";
+        return null;
+    }
+
+    private String detectRequestedPaymentStatus(String normalized) {
+        if (containsAnyKeyword(normalized, "chua thanh toan", "chua tra tien")) return "CHUA_THANH_TOAN";
+        if (containsAnyKeyword(normalized, "da thanh toan", "da tra tien")) return "DA_THANH_TOAN";
+        if (containsAnyKeyword(normalized, "da hoan tien", "hoan tien")) return "HOAN_TIEN";
+        return null;
     }
 
     private String renderExchangePolicy() {

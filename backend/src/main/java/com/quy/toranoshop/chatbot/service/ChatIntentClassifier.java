@@ -38,7 +38,8 @@ public class ChatIntentClassifier {
                 "don o dau", "dat hang", "vua dat", "theo doi", "giao hang", "van chuyen",
                 "thanh toan", "nhan hang", "doi tra", "doi hang", "hoan tien", "ship", "phi ship",
                 "ma van don", "bao gio nhan", "khi nao nhan", "bao lau", "dang giao", "giao chua",
-                "cod", "chinh sach", "doi size", "doi mau", "bi loi", "hang loi", "san pham loi", "bao hanh", "chuyen khoan", "vnpay", "kiem tra don", "dh0", "dh1", "dh2")) {
+                "cod", "chinh sach", "doi size", "doi mau", "bi loi", "hang loi", "san pham loi", "bao hanh", "chuyen khoan", "vnpay", "kiem tra don",
+                "dh0", "dh1", "dh2", "ow1", "ow0", "don dat nhat", "don re nhat", "don moi nhat", "don cu nhat", "don gan nhat", "don dau tien", "don da huy", "don bi huy", "don hoan thanh")) {
             return ChatRole.ORDER;
         }
         if (containsAny(normalized,

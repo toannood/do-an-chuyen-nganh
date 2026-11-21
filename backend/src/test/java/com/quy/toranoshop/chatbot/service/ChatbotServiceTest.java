@@ -462,13 +462,44 @@ class ChatbotServiceTest {
         when(sessions.findAccount("valid-token")).thenReturn(Optional.of(acc));
         when(orders.layLichSuDonHangCuaTaiKhoan(5L)).thenReturn(List.of(
                 com.quy.toranoshop.donhang.dto.DonHangResponse.builder()
+                        .maDonHang(25L).maDonHangCode("OW1-000025")
+                        .ngayLap(java.time.LocalDateTime.of(2026, 11, 12, 15, 30))
+                        .trangThai(com.quy.toranoshop.enums.TrangThaiDonHang.DA_HUY)
+                        .trangThaiThanhToan(com.quy.toranoshop.enums.TrangThaiThanhToan.HOAN_TIEN)
+                        .thanhTien(new BigDecimal("940000")).build(),
+                com.quy.toranoshop.donhang.dto.DonHangResponse.builder()
+                        .maDonHang(19L).maDonHangCode("OW1-000019")
+                        .ngayLap(java.time.LocalDateTime.of(2026, 11, 8, 9, 0))
+                        .trangThai(com.quy.toranoshop.enums.TrangThaiDonHang.DANG_XU_LY)
+                        .trangThaiThanhToan(com.quy.toranoshop.enums.TrangThaiThanhToan.DA_THANH_TOAN)
+                        .thanhTien(new BigDecimal("1040000")).build(),
+                com.quy.toranoshop.donhang.dto.DonHangResponse.builder()
                         .maDonHang(13L).maDonHangCode("DH00013")
+                        .ngayLap(java.time.LocalDateTime.of(2026, 11, 4, 10, 5))
                         .trangThai(com.quy.toranoshop.enums.TrangThaiDonHang.DANG_GIAO)
                         .trangThaiThanhToan(com.quy.toranoshop.enums.TrangThaiThanhToan.DA_THANH_TOAN)
                         .thanhTien(new BigDecimal("748200")).build()
         ));
         ChatbotResponse r23 = service.reply(req("Đơn hàng DH00013 đang có trạng thái gì?"), "valid-token");
-        assertTrue(r23.message().contains("DH00013") && r23.message().contains("Đang giao hàng"));
+        assertTrue(r23.message().contains("DH00013") && r23.message().contains("Đang giao hàng") && !r23.message().contains("OW1-000019"));
+
+        ChatbotResponse r23Expensive = service.reply(req("đơn hàng đắt nhất của tôi"), "valid-token");
+        assertTrue(r23Expensive.message().contains("OW1-000019") && r23Expensive.message().contains("1.040.000đ") && !r23Expensive.message().contains("DH00013"));
+
+        ChatbotResponse r23Cheap = service.reply(req("đơn hàng rẻ nhất của tôi"), "valid-token");
+        assertTrue(r23Cheap.message().contains("DH00013") && r23Cheap.message().contains("748.200đ") && !r23Cheap.message().contains("OW1-000019"));
+
+        ChatbotResponse r23Latest = service.reply(req("đơn hàng mới nhất của tôi"), "valid-token");
+        assertTrue(r23Latest.message().contains("OW1-000025") && !r23Latest.message().contains("DH00013"));
+
+        ChatbotResponse r23Cancelled = service.reply(req("đơn hàng đã hủy của tôi"), "valid-token");
+        assertTrue(r23Cancelled.message().contains("OW1-000025") && !r23Cancelled.message().contains("OW1-000019"));
+
+        ChatbotResponse r23OwCode = service.reply(req("kiểm tra đơn OW1-000019"), "valid-token");
+        assertTrue(r23OwCode.message().contains("OW1-000019") && !r23OwCode.message().contains("OW1-000025"));
+
+        ChatbotResponse r23Count = service.reply(req("tôi đã đặt bao nhiêu đơn hàng"), "valid-token");
+        assertTrue(r23Count.message().contains("3 đơn hàng"));
 
         // Q24-Q30: Exchange Policy, Unsupported Policy & Size Advice
         ChatbotResponse r24 = service.reply(req("Tôi muốn đổi size sản phẩm thì làm thế nào?"), null);

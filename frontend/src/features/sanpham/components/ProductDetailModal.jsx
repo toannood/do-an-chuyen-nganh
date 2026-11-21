@@ -60,12 +60,14 @@ function ProductDetailModal({
       >
         <div className="sp-modal-header">
           <div className="sp-detail-header-left">
-            <h3>CHI TIẾT SẢN PHẨM #{product.maSanPham}</h3>
+            <h3>
+              CHI TIẾT SẢN PHẨM <span className="sp-detail-code-accent">#{product.maSanPham}</span>
+            </h3>
             <span className={`status-tag ${isProductActive ? 'active' : 'inactive'}`}>
               {isProductActive ? 'Đang bán' : 'Ngừng kinh doanh'}
             </span>
           </div>
-          <button type="button" className="sp-modal-close" onClick={onClose} title="Đóng">
+          <button type="button" className="sp-modal-close-btn" onClick={onClose} title="Đóng">
             ×
           </button>
         </div>
@@ -111,7 +113,7 @@ function ProductDetailModal({
                 </div>
                 <div className="sp-detail-meta-item">
                   <span className="meta-label">MÃ QUẢN TRỊ:</span>
-                  <span className="meta-value">#{product.maSanPham}</span>
+                  <span className="meta-value meta-code">#{product.maSanPham}</span>
                 </div>
               </div>
 
@@ -124,7 +126,7 @@ function ProductDetailModal({
                   <span className="kpi-num">{totalStock.toLocaleString('vi-VN')}</span>
                   <span className="kpi-txt">Tổng sản phẩm tồn kho</span>
                 </div>
-                <div className="sp-detail-kpi-box">
+                <div className="sp-detail-kpi-box sp-detail-kpi-price-box">
                   <span className="kpi-num kpi-price">{priceRange}</span>
                   <span className="kpi-txt">Khoảng giá niêm yết</span>
                 </div>
@@ -166,7 +168,7 @@ function ProductDetailModal({
                       <th>TỒN KHO</th>
                       <th>ĐƠN GIÁ BÁN</th>
                       <th>TRẠNG THÁI</th>
-                      <th>THAO TÁC</th>
+                      <th className="th-var-actions">THAO TÁC</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -205,7 +207,7 @@ function ProductDetailModal({
                               {isVarActive ? 'Đang bán' : 'Ngừng bán'}
                             </span>
                           </td>
-                          <td>
+                          <td className="td-var-actions">
                             <button
                               type="button"
                               className="btn-action-var-edit"

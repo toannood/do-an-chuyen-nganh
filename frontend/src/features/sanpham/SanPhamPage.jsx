@@ -471,8 +471,7 @@ function SanPhamPage() {
       badgeText: 'NGỪNG KINH DOANH',
       title: 'XÁC NHẬN NGỪNG KINH DOANH SẢN PHẨM',
       message: `Bạn có chắc chắn muốn ngừng kinh doanh sản phẩm "${sp.tenSanPham}" (#${sp.maSanPham}) không?`,
-      subMessage:
-        'Sản phẩm sẽ được ẩn khỏi cửa hàng trực tuyến nhưng dữ liệu vẫn được lưu trữ nguyên vẹn.',
+      subMessage: '',
       confirmLabel: 'XÁC NHẬN NGỪNG BÁN',
       onConfirm: async () => {
         setModalLoading(true)
@@ -682,6 +681,7 @@ function SanPhamPage() {
         kichThuocs={kichThuocs}
         onClose={handleCloseEditProduct}
         onSave={handleSaveEditProduct}
+        onEditVariant={handleOpenEditVariant}
         loading={modalActionLoading}
       />
 

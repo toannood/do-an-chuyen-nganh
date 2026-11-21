@@ -10,6 +10,7 @@ function EditProductModal({
   kichThuocs = [],
   onClose,
   onSave,
+  onEditVariant,
   loading,
 }) {
   const [tenSanPham, setTenSanPham] = useState('')
@@ -38,17 +39,24 @@ function EditProductModal({
 
   useEffect(() => {
     if (product && isOpen) {
-      setDraftVariants(
-        variants.map((v) => ({
+      setDraftVariants((prev) => {
+        const unsavedNewRows = prev.filter(
+          (item) => item.isNew && item.maSanPham === product.maSanPham
+        )
+        const mappedExisting = variants.map((v) => ({
           id: v.id,
           isNew: false,
+          maSanPham: product.maSanPham,
           maMau: v.maMau ? String(v.maMau) : '',
           maKichThuoc: v.maKichThuoc ? String(v.maKichThuoc) : '',
           soLuongTon: v.soLuongTon !== undefined ? String(v.soLuongTon) : '0',
           donGia: v.donGia !== undefined ? String(v.donGia) : '0',
           tinhTrang: v.tinhTrang || 'DANG_BAN',
         }))
-      )
+        return [...mappedExisting, ...unsavedNewRows]
+      })
+    } else if (!isOpen) {
+      setDraftVariants([])
     }
   }, [product, isOpen, variants])
 
@@ -107,6 +115,7 @@ function EditProductModal({
       {
         id: `new-${Date.now()}-${prev.length}`,
         isNew: true,
+        maSanPham: product.maSanPham,
         maMau: defaultMau,
         maKichThuoc: defaultSize,
         soLuongTon: '50',
@@ -350,13 +359,13 @@ function EditProductModal({
                   <table className="sp-edit-variants-table">
                     <thead>
                       <tr>
-                        <th style={{ width: '90px' }}>MÃ BT</th>
-                        <th>MÀU SẮC</th>
-                        <th style={{ width: '130px' }}>KÍCH THƯỚC</th>
-                        <th style={{ width: '125px' }}>TỒN KHO</th>
-                        <th style={{ width: '150px' }}>ĐƠN GIÁ (VNĐ)</th>
-                        <th style={{ width: '140px' }}>TRẠNG THÁI</th>
-                        <th style={{ width: '125px', textAlign: 'right' }}>THAO TÁC</th>
+                        <th style={{ width: '76px' }}>MÃ BT</th>
+                        <th style={{ minWidth: '155px' }}>MÀU SẮC</th>
+                        <th style={{ width: '110px' }}>KÍCH THƯỚC</th>
+                        <th style={{ width: '110px' }}>TỒN KHO</th>
+                        <th style={{ width: '140px' }}>ĐƠN GIÁ (VNĐ)</th>
+                        <th style={{ width: '132px' }}>TRẠNG THÁI</th>
+                        <th style={{ width: '175px', textAlign: 'right' }}>THAO TÁC</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -446,17 +455,41 @@ function EditProductModal({
                                   XÓA DÒNG
                                 </button>
                               ) : (
-                                <button
-                                  type="button"
-                                  className={
-                                    isStopped
-                                      ? 'sp-edit-vbtn-restore'
-                                      : 'sp-edit-vbtn-stop'
-                                  }
-                                  onClick={() => handleToggleVariantStatus(idx)}
-                                >
-                                  {isStopped ? 'MỞ BÁN LẠI' : 'NGỪNG'}
-                                </button>
+                                <div className="sp-edit-vaction-group">
+                                  {onEditVariant && (
+                                    <button
+                                      type="button"
+                                      className="sp-edit-vbtn-edit"
+                                      onClick={() =>
+                                        onEditVariant(
+                                          {
+                                            id: v.id,
+                                            maSanPham: product.maSanPham,
+                                            maMau: Number(v.maMau),
+                                            maKichThuoc: Number(v.maKichThuoc),
+                                            soLuongTon: Number(v.soLuongTon),
+                                            donGia: Number(v.donGia),
+                                            tinhTrang: v.tinhTrang,
+                                          },
+                                          product
+                                        )
+                                      }
+                                    >
+                                      SỬA
+                                    </button>
+                                  )}
+                                  <button
+                                    type="button"
+                                    className={
+                                      isStopped
+                                        ? 'sp-edit-vbtn-restore'
+                                        : 'sp-edit-vbtn-stop'
+                                    }
+                                    onClick={() => handleToggleVariantStatus(idx)}
+                                  >
+                                    {isStopped ? 'MỞ BÁN LẠI' : 'NGỪNG'}
+                                  </button>
+                                </div>
                               )}
                             </td>
                           </tr>

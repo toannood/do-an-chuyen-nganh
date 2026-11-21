@@ -103,7 +103,7 @@ function ExcelPreviewModal({
                   <th>BIẾN THỂ</th>
                   <th>TỔNG TỒN</th>
                   <th>KHOẢNG GIÁ</th>
-                  <th>PHÂN LOẠI NHẬP</th>
+                  <th className="excel-th-import-type">PHÂN LOẠI NHẬP</th>
                 </tr>
               </thead>
               <tbody>
@@ -159,14 +159,15 @@ function ExcelPreviewModal({
                         <td className="excel-td-price">
                           {formatPriceRange(p.minPrice, p.maxPrice)}
                         </td>
-                        <td>
+                        <td className="excel-td-import-type">
                           {p.isExistingInDb ? (
                             <span className="excel-status-badge existing">
-                              ĐÃ CÓ • THÊM BIẾN THỂ
+                              <span className="excel-status-main">ĐÃ CÓ</span>
+                              <span className="excel-status-sub">THÊM BIẾN THỂ</span>
                             </span>
                           ) : (
                             <span className="excel-status-badge new">
-                              SẢN PHẨM MỚI
+                              <span className="excel-status-main">SẢN PHẨM MỚI</span>
                             </span>
                           )}
                         </td>

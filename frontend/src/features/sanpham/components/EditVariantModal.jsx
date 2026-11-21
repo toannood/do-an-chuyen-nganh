@@ -64,7 +64,12 @@ function EditVariantModal({
   }
 
   return (
-    <div className="sp-modal-overlay" onClick={onClose} role="dialog" aria-modal="true">
+    <div
+      className="sp-modal-overlay sp-submodal-overlay"
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+    >
       <div className="sp-modal-container" onClick={(e) => e.stopPropagation()}>
         <div className="sp-modal-header">
           <div className="sp-modal-title-group">

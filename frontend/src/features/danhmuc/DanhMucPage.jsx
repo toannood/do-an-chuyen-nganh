@@ -50,28 +50,70 @@ function getCategoryBanner(groupKey, subCatId, isSale) {
   }
   if (subCatId === '8') {
     return {
-      src: '/images/banners/4.png',
+      src: '/images/banners/ao_khoac.webp',
       alt: 'Bộ sưu tập Áo khoác nam TORANO',
       title: 'ÁO KHOÁC NAM',
     }
   }
   if (subCatId === '1') {
     return {
-      src: '/images/banners/5.png',
+      src: '/images/banners/ao_polo.webp',
       alt: 'Bộ sưu tập Áo Polo TORANO',
       title: 'ÁO POLO NAM',
     }
   }
+  if (subCatId === '2') {
+    return {
+      src: '/images/banners/ao_somi.webp',
+      alt: 'Bộ sưu tập Áo Sơ Mi TORANO',
+      title: 'ÁO SƠ MI NAM',
+    }
+  }
+  if (subCatId === '3') {
+    return {
+      src: '/images/banners/ao_thun.webp',
+      alt: 'Bộ sưu tập Áo Thun TORANO',
+      title: 'ÁO THUN NAM',
+    }
+  }
   if (groupKey === 'ao-nam' || subCatId === '2' || subCatId === '3') {
     return {
-      src: '/images/banners/1.webp',
+      src: '/images/banners/ao_nam.webp',
       alt: 'Bộ sưu tập Áo Nam TORANO',
       title: 'BỘ SƯU TẬP ÁO NAM',
     }
   }
+  if (subCatId === '7') {
+    return {
+      src: '/images/banners/quan_short.webp',
+      alt: 'Bộ sưu tập Quần Short nam TORANO',
+      title: 'QUẦN SHORT NAM',
+    }
+  }
+  if (subCatId === '4') {
+    return {
+      src: '/images/banners/quan_au.webp',
+      alt: 'Bộ sưu tập Quần Âu nam TORANO',
+      title: 'QUẦN ÂU NAM',
+    }
+  }
+  if (subCatId === '5') {
+    return {
+      src: '/images/banners/quan_kaki.webp',
+      alt: 'Bộ sưu tập Quần Kaki nam TORANO',
+      title: 'QUẦN KAKI NAM',
+    }
+  }
+  if (subCatId === '6') {
+    return {
+      src: '/images/banners/quan_jeans.webp',
+      alt: 'Bộ sưu tập Quần Jeans nam TORANO',
+      title: 'QUẦN JEANS NAM',
+    }
+  }
   if (groupKey === 'quan-nam' || ['4', '5', '6', '7'].includes(subCatId)) {
     return {
-      src: '/images/banners/3.webp',
+      src: '/images/banners/quan_nam.webp',
       alt: 'Bộ sưu tập Quần Nam TORANO',
       title: 'BỘ SƯU TẬP QUẦN NAM',
     }
@@ -351,7 +393,7 @@ export default function DanhMucPage({ search = '' }) {
 
   return (
     <div className="store-products category-store-products">
-      <section className="catalog-banner" aria-label={bannerInfo.alt}>
+      <section className={`catalog-banner${selectedSubCatId === '1' && !isSaleOnly ? ' catalog-banner-polo' : ''}`} aria-label={bannerInfo.alt}>
         <img src={bannerInfo.src} alt={bannerInfo.alt} />
       </section>
 

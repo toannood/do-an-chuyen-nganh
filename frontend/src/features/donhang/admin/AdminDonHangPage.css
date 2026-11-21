@@ -127,6 +127,8 @@
 .admin-order-table th:first-child, .admin-order-table td:first-child { padding-left: 12px; }
 .admin-order-table tbody tr:last-child td { border-bottom: 0; }
 .admin-order-table tbody tr:hover { background: #fdfcf9; }
+.admin-order-table tbody tr.admin-order-row-clickable { cursor: pointer; }
+.admin-order-table tbody tr.admin-order-row-clickable:focus-visible { outline: 2px solid var(--orders-gold); outline-offset: -2px; }
 .admin-order-table .is-right { text-align: right; }
 .admin-order-th-action.is-filtered { color: #a16d19; }
 .admin-order-filter-mark { color: var(--orders-gold); font-size: 20px; line-height: 8px; }
@@ -159,11 +161,14 @@
 .admin-order-table th:nth-child(8), .admin-order-table td:nth-child(8) { padding-inline: 8px; }
 .admin-order-th-action { display: inline-flex; align-items: center; gap: 5px; max-width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; font-weight: inherit; letter-spacing: inherit; line-height: 1.25; vertical-align: middle; white-space: nowrap; cursor: pointer; }
 .admin-order-th-action svg { display: block; width: 14px; height: 14px; flex: 0 0 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.admin-order-row-actions { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.admin-order-row-actions { display: flex; flex-direction: column; align-items: stretch; gap: 5px; width: 100%; max-width: 112px; margin-inline: auto; }
 .admin-order-approve, .admin-order-delete, .admin-order-view-action { display: inline-grid; width: 32px; height: 32px; flex: 0 0 auto; place-items: center; padding: 0; border: 1px solid transparent; border-radius: 8px; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+.admin-order-approve, .admin-order-delete, .admin-order-view-action { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 32px; height: 32px; padding: 0 8px; white-space: nowrap; transition: filter .15s ease, transform .15s ease; }
 .admin-order-approve { background: #c8963e; color: #fff; }
 .admin-order-delete { background: #fff0ee; color: #b64236; }
-.admin-order-view-action { width: 44px; border-color: var(--orders-line); background: #fff; color: #5e5a51; }
+.admin-order-approve:hover, .admin-order-delete:hover { filter: brightness(.96); transform: translateY(-1px); }
+.admin-order-view-action { border-color: var(--orders-line); background: #fff; color: #5e5a51; }
+.admin-order-view-action:hover { border-color: var(--orders-gold); color: #946517; }
 .admin-order-approve svg, .admin-order-delete svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .admin-order-empty { padding: 38px !important; color: var(--orders-muted); text-align: center; }
 .admin-order-pagination { display: flex; align-items: center; justify-content: space-between; gap: 18px; min-height: 62px; padding: 12px 16px; border-top: 1px solid var(--orders-line); background: #fff; color: #68645c; font-size: 12px; }

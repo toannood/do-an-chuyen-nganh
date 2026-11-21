@@ -25,14 +25,14 @@ function ConfirmOrderModal({ type, order, onClose, onConfirm, isBusy = false }) 
 
   let title = `Xóa đơn hàng #${order.id}?`
   let desc = 'Đơn hàng sẽ bị xóa khỏi danh sách. Thao tác này không thể hoàn tác.'
-  let confirmText = 'Xóa đơn'
+  let confirmText = 'Đồng ý'
   let iconName = 'trash'
   let modalClass = 'is-delete'
 
   if (approve) {
     title = `Duyệt đơn hàng #${order.id}?`
     desc = 'Đơn hàng sẽ được chuyển sang trạng thái “Chờ vận chuyển”.'
-    confirmText = 'Duyệt đơn'
+    confirmText = 'Duyệt'
     iconName = 'check'
     modalClass = 'is-approve'
   }

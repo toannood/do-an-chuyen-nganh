@@ -26,6 +26,5 @@ public class ChiTietSanPhamRequest {
     @NotNull
     @DecimalMin(value = "1000.0", message = "Vui lòng nhập số tiền hợp lệ")
     private BigDecimal donGia;
-    @NotNull
     private TinhTrang tinhTrang;
 }

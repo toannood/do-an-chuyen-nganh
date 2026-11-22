@@ -328,6 +328,7 @@ function SanPhamPage() {
           maKichThuoc: Number(v.maKichThuoc),
           soLuongTon: Number(v.soLuongTon),
           donGia: Number(v.donGia),
+          tinhTrang: tinhTrang || 'DANG_BAN',
         })
       )
 
@@ -379,6 +380,7 @@ function SanPhamPage() {
               maKichThuoc: v.maKichThuoc,
               soLuongTon: v.soLuongTon,
               donGia: v.donGia,
+              tinhTrang: v.tinhTrang || 'DANG_BAN',
             })
           }
           return sanPhamApi.updateChiTiet(v.id, {

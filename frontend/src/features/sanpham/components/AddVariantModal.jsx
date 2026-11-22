@@ -54,6 +54,7 @@ function AddVariantModal({
       maKichThuoc: Number(maKichThuoc),
       soLuongTon: parsedStock,
       donGia: parsedPrice,
+      tinhTrang: 'DANG_BAN',
     }
 
     onSave(payload)

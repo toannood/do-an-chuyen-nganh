@@ -3,39 +3,61 @@ import ClientLink from '../../components/ClientLink'
 import { donHangApi } from './donHangApi'
 import './DatHangThanhCongPage.css'
 
+function getOrderStatusInfo(status) {
+  switch (status) {
+    case 'DANG_XU_LY':
+      return { label: 'Chờ vận chuyển', color: '#0066CC' }
+    case 'DANG_GIAO':
+      return { label: 'Đang giao', color: '#2A7BE4' }
+    case 'HOAN_THANH':
+      return { label: 'Hoàn thành', color: '#108043' }
+    case 'DA_HUY':
+      return { label: 'Đã hủy', color: '#DB2C38' }
+    default:
+      return { label: 'Chưa duyệt', color: '#D97706' }
+  }
+}
+
+function readInitialOrderFromSession() {
+  const params = new URLSearchParams(window.location.search)
+  const id = params.get('maDonHang')
+  const rawOrder = sessionStorage.getItem('torano_last_order')
+  if (!id || !rawOrder) return null
+  try {
+    const storedOrder = JSON.parse(rawOrder)
+    const storedId = storedOrder.maDonHang || storedOrder.id
+    return String(storedId) === String(id) ? storedOrder : null
+  } catch {
+    return null
+  }
+}
+
 export default function DatHangThanhCongPage() {
-  const [order, setOrder] = useState(null)
-  const [loading, setLoading] = useState(true)
+  const [order, setOrder] = useState(readInitialOrderFromSession)
+  const [loading, setLoading] = useState(() => {
+    const id = new URLSearchParams(window.location.search).get('maDonHang')
+    return Boolean(id) && !readInitialOrderFromSession()
+  })
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const id = params.get('maDonHang')
-    const rawOrder = sessionStorage.getItem('torano_last_order')
-    if (rawOrder) {
-      try {
-        const storedOrder = JSON.parse(rawOrder)
-        const storedId = storedOrder.maDonHang || storedOrder.id
-        if (id && String(storedId) === String(id)) {
-          setOrder(storedOrder)
-          setLoading(false)
-          return
-        }
-      } catch {}
-    }
+    if (order) return
+    const id = new URLSearchParams(window.location.search).get('maDonHang')
+    if (!id) return
 
-    if (id) {
-      donHangApi.getOrderById(id)
-        .then((res) => {
-          setOrder(res?.data)
-        })
-        .catch(() => {})
-        .finally(() => {
-          setLoading(false)
-        })
-    } else {
-      setLoading(false)
+    let active = true
+    donHangApi.getOrderById(id)
+      .then((res) => {
+        if (active) setOrder(res?.data || null)
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
     }
-  }, [])
+  }, [order])
 
   if (loading) {
     return (
@@ -65,8 +87,8 @@ export default function DatHangThanhCongPage() {
   }
 
   const items = order.items || order.chiTietDonHang || []
-  const orderCode = order.maCode || order.maDonHang || `OW1-${order.id || '086255'}`
-  const shippingName = order.tenPhuongThucVanChuyen || 'Giao hàng - Tiêu chuẩn (+15.000 đ)'
+  const orderCode = order.maDonHangCode || order.maCode || (order.maDonHang ? `#${order.maDonHang}` : `OW1-${order.id || '086255'}`)
+  const shippingName = order.tenPhuongThucVanChuyen || 'Giao hàng tiêu chuẩn'
   const paymentName = order.tenPhuongThucThanhToan || 'Thanh toán khi nhận hàng'
   const recipientName = order.tenKhachHang || order.hoTenNguoiNhan || 'Khách hàng'
   const recipientPhone = order.soDienThoai || ''
@@ -83,136 +105,151 @@ export default function DatHangThanhCongPage() {
   const diffDiscount = Math.max(0, subtotal + shippingFee - finalTotal)
   const discountAmount = Math.min(rawDiscount > 0 ? rawDiscount : diffDiscount, subtotal)
   const voucherCode = order.maGiamGiaCode || ''
+  const statusInfo = getOrderStatusInfo(order.trangThai)
+  const isPaid = order.trangThaiThanhToan === 'DA_THANH_TOAN'
 
   return (
     <div className="owen-success-page">
-      <div className="owen-success-header">
-        <div className="owen-success-icon-wrap">✓</div>
-        <h1 className="owen-success-title">CẢM ƠN BẠN ĐÃ MUA HÀNG!</h1>
-        <div className="owen-success-order-code">
-          Mã số đơn hàng của bạn là: <strong>{orderCode}</strong>
-        </div>
-        <p className="owen-success-email-notice">
-          Vui lòng kiểm tra email để xem thông tin đơn hàng chi tiết.
-        </p>
-      </div>
-
       <div className="owen-success-card">
-        <h2 className="owen-success-card-title">CHI TIẾT ĐƠN HÀNG:</h2>
-        <div className="owen-success-info-list">
-          <div className="owen-success-info-row">
-            <span className="owen-success-info-label">Địa chỉ giao hàng</span>
-            <span className="owen-success-info-val">
-              {recipientName} | {recipientPhone} | {fullAddress}
-            </span>
-          </div>
+        <div className="owen-success-card-header">
+          <div className="owen-success-icon-wrap" aria-hidden="true">✓</div>
+          <h1 className="owen-success-title">ĐẶT HÀNG THÀNH CÔNG</h1>
+          <p className="owen-success-email-notice">
+            Vui lòng kiểm tra email để xem thông tin đơn hàng chi tiết.
+          </p>
+        </div>
 
-          <div className="owen-success-info-row">
-            <span className="owen-success-info-label">Vận chuyển</span>
-            <span className="owen-success-info-val">{shippingName}</span>
-          </div>
+        <div className="owen-success-layout-grid">
+          <div className="owen-success-left-col">
+            <div className="owen-success-meta-line">
+              <span className="owen-success-info-label">Thông Tin Đơn Hàng: </span>
+              <span className="owen-success-info-val bold">{orderCode}</span>
+            </div>
 
-          <div className="owen-success-info-row">
-            <span className="owen-success-info-label">Phương thức thanh toán</span>
-            <span className="owen-success-info-val">{paymentName}</span>
-          </div>
+            <div className="owen-success-meta-line">
+              <span className="owen-success-info-label">Tên KH: </span>
+              <span className="owen-success-info-val">{recipientName}</span>
+            </div>
 
-          <div className="owen-success-info-row">
-            <span className="owen-success-info-label">Trạng thái thanh toán</span>
-            <span className="owen-success-info-val bold" style={{ color: order.trangThaiThanhToan === 'DA_THANH_TOAN' ? '#108043' : '#D97706' }}>
-              {order.trangThaiThanhToan === 'DA_THANH_TOAN' ? 'Đã thanh toán' : 'Chưa thanh toán'}
-            </span>
-          </div>
+            {recipientPhone && (
+              <div className="owen-success-meta-line">
+                <span className="owen-success-info-label">SĐT: </span>
+                <span className="owen-success-info-val">{recipientPhone}</span>
+              </div>
+            )}
 
-          <div className="owen-success-info-row">
-            <span className="owen-success-info-label">Trạng thái đơn hàng</span>
-            <span className="owen-success-info-val bold" style={{ color: '#D97706' }}>
-              {order.trangThai === 'DANG_XU_LY' ? 'Chờ vận chuyển' : order.trangThai === 'DANG_GIAO' ? 'Đang giao' : order.trangThai === 'HOAN_THANH' ? 'Hoàn thành' : 'Chưa duyệt'}
-            </span>
-          </div>
+            <div className="owen-success-meta-line">
+              <span className="owen-success-info-label">Địa chỉ: </span>
+              <span className="owen-success-info-val">{fullAddress}</span>
+            </div>
 
-          <div className="owen-success-info-row">
-            <span className="owen-success-info-label">Tổng tiền hàng</span>
-            <span className="owen-success-info-val bold">
-              {subtotal.toLocaleString('vi-VN')} đ
-            </span>
-          </div>
+            <div className="owen-success-meta-line">
+              <span className="owen-success-info-label">Phương thức vận chuyển: </span>
+              <span className="owen-success-info-val">{shippingName}</span>
+            </div>
 
-          <div className="owen-success-info-row">
-            <span className="owen-success-info-label">Phí vận chuyển</span>
-            <span className="owen-success-info-val bold">
-              {shippingFee.toLocaleString('vi-VN')} đ
-            </span>
-          </div>
+            <div className="owen-success-meta-line">
+              <span className="owen-success-info-label">Phương thức thanh toán: </span>
+              <span className="owen-success-info-val">{paymentName}</span>
+            </div>
 
-          {discountAmount > 0 && (
-            <div className="owen-success-info-row">
-              <span className="owen-success-info-label">Giảm giá {voucherCode ? `(${voucherCode})` : ''}</span>
-              <span className="owen-success-info-val bold" style={{ color: '#DB2C38' }}>
-                -{discountAmount.toLocaleString('vi-VN')} đ
+            <div className="owen-success-meta-line">
+              <span className="owen-success-info-label">Trạng thái thanh toán: </span>
+              <span className="owen-success-info-val bold" style={{ color: isPaid ? '#108043' : '#D97706' }}>
+                {isPaid ? 'Đã thanh toán' : 'Chưa thanh toán'}
               </span>
             </div>
-          )}
 
-          <div className="owen-success-info-row">
-            <span className="owen-success-info-label">Tổng thanh toán</span>
-            <span className="owen-success-info-val highlight">
-              {finalTotal.toLocaleString('vi-VN')} đ
-            </span>
+            <div className="owen-success-meta-line">
+              <span className="owen-success-info-label">Trạng thái đơn hàng: </span>
+              <span className="owen-success-info-val bold" style={{ color: statusInfo.color }}>
+                {statusInfo.label}
+              </span>
+            </div>
+
+            <div className="owen-success-meta-line">
+              <span className="owen-success-info-label">Mã giảm giá: </span>
+              <span className="owen-success-info-val bold">
+                {voucherCode || 'Không áp dụng'}
+              </span>
+            </div>
           </div>
-        </div>
 
-        {items.length > 0 && (
-          <div className="owen-success-products-wrap">
-            <h3 className="owen-success-prods-title">Sản phẩm ({items.length})</h3>
-            <table className="owen-success-table">
-              <thead>
-                <tr>
-                  <th>Sản phẩm</th>
-                  <th style={{ textAlign: 'center' }}>Số lượng</th>
-                  <th style={{ textAlign: 'right' }}>Giá tiền</th>
-                  <th style={{ textAlign: 'right' }}>Tổng tiền</th>
-                </tr>
-              </thead>
-              <tbody>
+          <div className="owen-success-divider" aria-hidden="true" />
+
+          <div className="owen-success-right-col">
+            {items.length > 0 && (
+              <div className="owen-success-prod-list">
                 {items.map((item, idx) => {
-                  const lineTotal = (item.donGia || 0) * (item.soLuong || 1)
+                  const itemName = item.tenSp || item.tenSanPham || 'Sản phẩm'
+                  const itemQty = item.soLuong || 1
+                  const unitPrice = Number(item.donGia ?? item.giaBan ?? 0)
+                  const colorText = item.mauSac || item.tenMau || ''
+                  const sizeText = item.kichThuoc || item.tenKichThuoc || ''
+                  const variantText = [colorText, sizeText].filter(Boolean).join(' / ')
+
                   return (
-                    <tr key={`item-${idx}`}>
-                      <td>
-                        <div className="owen-success-prod-col">
-                          {item.hinhAnh && (
-                            <img
-                              src={item.hinhAnh}
-                              alt={item.tenSp || item.tenSanPham}
-                              className="owen-success-thumb"
-                            />
-                          )}
-                          <div>
-                            <div className="owen-success-prod-name">
-                              {item.tenSp || item.tenSanPham}
-                            </div>
-                            <div className="owen-success-prod-sub">
-                              {item.mauSac && <span>Màu sắc: {item.mauSac}</span>}
-                              {item.kichThuoc && <span> | Kích cỡ: {item.kichThuoc}</span>}
-                            </div>
-                          </div>
+                    <div key={`item-${idx}`} className="owen-success-prod-item">
+                      {item.hinhAnh ? (
+                        <img
+                          src={item.hinhAnh}
+                          alt={itemName}
+                          className="owen-success-thumb"
+                        />
+                      ) : (
+                        <div className="owen-success-thumb owen-success-thumb-placeholder" aria-hidden="true" />
+                      )}
+                      <div className="owen-success-prod-details">
+                        <div className="owen-success-prod-name">{itemName}</div>
+                        <div className="owen-success-prod-price">
+                          {unitPrice.toLocaleString('vi-VN')} đ
+                          {itemQty > 1 && <span className="owen-success-prod-qty"> × {itemQty}</span>}
                         </div>
-                      </td>
-                      <td style={{ textAlign: 'center', fontWeight: 600 }}>{item.soLuong || 1}</td>
-                      <td style={{ textAlign: 'right' }}>
-                        {Number(item.donGia || 0).toLocaleString('vi-VN')} đ
-                      </td>
-                      <td style={{ textAlign: 'right', fontWeight: 700 }}>
-                        {lineTotal.toLocaleString('vi-VN')} đ
-                      </td>
-                    </tr>
+                        {variantText && (
+                          <div className="owen-success-prod-sub">{variantText}</div>
+                        )}
+                      </div>
+                    </div>
                   )
                 })}
-              </tbody>
-            </table>
+              </div>
+            )}
+
+            <div className="owen-success-summary-box">
+              <div className="owen-success-summary-row-split">
+                <div>
+                  <span className="owen-success-info-label">Tạm tính: </span>
+                  <span className="owen-success-info-val bold">
+                    {subtotal.toLocaleString('vi-VN')} đ
+                  </span>
+                </div>
+                <div>
+                  <span className="owen-success-info-label">Phí vận chuyển: </span>
+                  <span className="owen-success-info-val bold">
+                    {shippingFee.toLocaleString('vi-VN')} đ
+                  </span>
+                </div>
+              </div>
+
+              <div className="owen-success-summary-row">
+                <span className="owen-success-info-label">Giảm giá: </span>
+                <span
+                  className="owen-success-info-val bold"
+                  style={{ color: discountAmount > 0 ? '#DB2C38' : '#000000' }}
+                >
+                  {discountAmount > 0 ? `-${discountAmount.toLocaleString('vi-VN')} đ` : '0 đ'}
+                </span>
+              </div>
+
+              <div className="owen-success-summary-total">
+                <span className="owen-success-total-label">Tổng cộng: </span>
+                <span className="owen-success-info-val highlight">
+                  {finalTotal.toLocaleString('vi-VN')} đ
+                </span>
+              </div>
+            </div>
           </div>
-        )}
+        </div>
       </div>
 
       <div className="owen-success-actions-bar">

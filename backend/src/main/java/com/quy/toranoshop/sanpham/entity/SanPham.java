@@ -39,7 +39,8 @@ public class SanPham {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "TinhTrang")
-    private TinhTrang tinhTrang;
+    @Builder.Default
+    private TinhTrang tinhTrang = TinhTrang.DANG_BAN;
 
     @Column(name = "ThuongHieu")
     private String thuongHieu;

@@ -9,7 +9,6 @@ import com.quy.toranoshop.enums.LoaiTaiKhoan;
 import com.quy.toranoshop.taikhoan.entity.TaiKhoan;
 import com.quy.toranoshop.taikhoan.repository.TaiKhoanRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -19,7 +18,8 @@ public class AuthService {
 
     private final TaiKhoanRepository taiKhoanRepository;
     private final AuthSessionService authSessionService;
-    private final PasswordEncoder passwordEncoder = new BCryptPasswordEncoder(10);
+    private final JwtService jwtService;
+    private final PasswordEncoder passwordEncoder;
 
     public AuthResponse dangKy(DangKyRequest request) {
         if (taiKhoanRepository.existsByEmail(request.getEmail())) {
@@ -32,7 +32,8 @@ public class AuthService {
                 .loaiTaiKhoan(LoaiTaiKhoan.NGUOI_DUNG)
                 .build();
 
-        return toResponse(taiKhoanRepository.save(taiKhoan), null);
+        TaiKhoan saved = taiKhoanRepository.save(taiKhoan);
+        return toResponse(saved, jwtService.generateToken(saved));
     }
 
     public AuthResponse dangNhap(DangNhapRequest request) {
@@ -44,7 +45,7 @@ public class AuthService {
             throw new AppException(ErrorCode.SAI_MAT_KHAU);
         }
 
-        return toResponse(taiKhoan, authSessionService.create(taiKhoan));
+        return toResponse(taiKhoan, jwtService.generateToken(taiKhoan));
     }
 
     private AuthResponse toResponse(TaiKhoan taiKhoan, String token) {

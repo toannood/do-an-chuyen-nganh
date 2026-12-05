@@ -263,7 +263,6 @@ function AdminDonHangPage() {
       <OrderTable
         orders={visibleOrders}
         emptyMessage={loadError ? 'Chưa tải được dữ liệu đơn hàng.' : 'Không có đơn hàng phù hợp'}
-        totalOrders={visibleOrders.length}
         keyword={filters.keyword}
         onKeywordChange={setKeyword}
         selectedStatuses={filters.statuses}

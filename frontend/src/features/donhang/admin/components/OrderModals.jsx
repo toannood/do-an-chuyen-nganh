@@ -240,8 +240,8 @@ function OrderDateFilterModal({ isOpen, dateRange, onClose, onApply }) {
       setError('Ngày kết thúc không hợp lệ.')
       return
     }
-    if (start && end && start >= end) {
-      setError('Ngày bắt đầu phải trước ngày kết thúc.')
+    if (start && end && start > end) {
+      setError('Ngày bắt đầu không được sau ngày kết thúc.')
       return
     }
     if ((start && start > maxDate) || (end && end > maxDate)) {

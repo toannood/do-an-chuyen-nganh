@@ -276,10 +276,10 @@ export const parseProductExcelFile = async (
       rowWarnings.push('Thiếu kích thước')
     }
     if (Number.isNaN(parsedSoLuong) || soLuongTon < 0) {
-      rowWarnings.push(`Số lượng tồn không hợp lệ ("${rawSoLuong || 'trống'}") → mặc định 0`)
+      rowWarnings.push(`Số lượng tồn không hợp lệ ("${rawSoLuong || 'trống'}") — phải >= 0`)
     }
-    if (Number.isNaN(parsedDonGia) || donGia <= 0) {
-      rowWarnings.push(`Đơn giá bằng 0 hoặc không hợp lệ ("${rawDonGia || 'trống'}")`)
+    if (Number.isNaN(parsedDonGia) || donGia < 1000) {
+      rowWarnings.push(`Đơn giá không hợp lệ ("${rawDonGia || 'trống'}") — phải từ 1.000đ trở lên`)
     }
 
     if (rowWarnings.length > 0) {

@@ -112,13 +112,14 @@ function SanPhamPage() {
       notify(
         'error',
         'LỖI KẾT NỐI DỮ LIỆU',
-        err.message || 'Không thể tải danh mục và sản phẩm từ máy chủ Backend'
+        err.message || 'Không thể tải danh mục và sản phẩm từ máy chủ'
       )
     }
 
     try {
       const ctRes = await sanPhamApi.getAllChiTiet()
-      setChiTietSanPhams(ctRes.data || [])
+      const sortedVariants = [...(ctRes.data || [])].sort((a, b) => a.id - b.id)
+      setChiTietSanPhams(sortedVariants)
     } catch (err) {
       notify(
         'warning',

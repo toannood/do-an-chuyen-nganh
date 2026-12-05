@@ -263,11 +263,18 @@ function ExcelPreviewModal({
               type="button"
               className="btn-modal-submit"
               onClick={onConfirmImport}
-              disabled={loading}
+              disabled={loading || previewData.warnings.length > 0}
+              title={
+                previewData.warnings.length > 0
+                  ? 'Vui lòng sửa các dòng dữ liệu không hợp lệ trong file Excel trước khi nhập'
+                  : undefined
+              }
             >
               {loading
                 ? 'ĐANG NHẬP VÀO HỆ THỐNG...'
-                : `XÁC NHẬN NHẬP ${previewData.totalProducts} SẢN PHẨM (${previewData.totalVariants} BIẾN THỂ)`}
+                : previewData.warnings.length > 0
+                  ? `KHÔNG THỂ NHẬP (${previewData.warnings.length} DÒNG LỖI)`
+                  : `XÁC NHẬN NHẬP ${previewData.totalProducts} SẢN PHẨM (${previewData.totalVariants} BIẾN THỂ)`}
             </button>
           </div>
         </div>

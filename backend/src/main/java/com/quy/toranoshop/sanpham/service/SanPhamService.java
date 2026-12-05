@@ -125,18 +125,26 @@ public class SanPhamService {
                 String tenMau = formatter.formatCellValue(row.getCell(4)).trim();
                 String tenKichThuoc = formatter.formatCellValue(row.getCell(5)).trim();
 
+                if (tenDanhMuc.isBlank() || tenMau.isBlank() || tenKichThuoc.isBlank()) {
+                    throw new AppException(ErrorCode.INVALID_PRODUCT_DATA);
+                }
+
                 int soLuongTon;
                 try {
                     soLuongTon = Integer.parseInt(formatter.formatCellValue(row.getCell(6)).trim());
                 } catch (Exception e) {
-                    soLuongTon = 0;
+                    throw new AppException(ErrorCode.INVALID_PRODUCT_DATA);
                 }
 
                 BigDecimal donGia;
                 try {
                     donGia = new BigDecimal(formatter.formatCellValue(row.getCell(7)).trim());
                 } catch (Exception e) {
-                    donGia = BigDecimal.ZERO;
+                    throw new AppException(ErrorCode.INVALID_PRODUCT_DATA);
+                }
+
+                if (soLuongTon < 0 || donGia.compareTo(BigDecimal.valueOf(1000)) < 0) {
+                    throw new AppException(ErrorCode.INVALID_PRODUCT_DATA);
                 }
 
                 String hinhAnhStr = formatter.formatCellValue(row.getCell(8)).trim();

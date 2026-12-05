@@ -221,10 +221,6 @@ function EditProductModal({
 
         <form onSubmit={handleSubmit} className="sp-modal-form">
           <div className="sp-modal-body sp-edit-full-body">
-            {errorMessage && (
-              <div className="sp-alert sp-alert-error">{errorMessage}</div>
-            )}
-
             <div className="sp-edit-section-block">
               <div className="sp-edit-section-head">
                 <h4>1. THÔNG TIN SẢN PHẨM &amp; HÌNH ẢNH</h4>
@@ -501,6 +497,15 @@ function EditProductModal({
               )}
             </div>
           </div>
+
+          {errorMessage && (
+            <div
+              className="sp-alert sp-alert-error"
+              style={{ margin: '0 24px 12px', flexShrink: 0 }}
+            >
+              {errorMessage}
+            </div>
+          )}
 
           <div className="sp-modal-footer">
             <button

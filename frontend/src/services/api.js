@@ -20,10 +20,15 @@ async function request(endpoint, options = {}) {
 
   if (token) headers.Authorization = `Bearer ${token}`
 
-  const response = await fetch(`${BASE_URL}${endpoint}`, {
-    ...options,
-    headers,
-  })
+  let response
+  try {
+    response = await fetch(`${BASE_URL}${endpoint}`, {
+      ...options,
+      headers,
+    })
+  } catch {
+    throw new Error('Không thể kết nối tới máy chủ')
+  }
 
   let data
   try {

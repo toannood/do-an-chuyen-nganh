@@ -20,6 +20,8 @@ spring:
     username: ${SPRING_DATASOURCE_USERNAME:torano_user}
     password: ${SPRING_DATASOURCE_PASSWORD:torano_pass}
     driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      connection-timeout: 3000
 
   jpa:
     hibernate:

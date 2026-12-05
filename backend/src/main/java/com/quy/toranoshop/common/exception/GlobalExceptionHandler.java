@@ -2,10 +2,12 @@ package com.quy.toranoshop.common.exception;
 
 import com.quy.toranoshop.common.dto.ApiResponse;
 import com.quy.toranoshop.enums.ErrorCode;
+import org.hibernate.exception.JDBCConnectionException;
 import org.springframework.dao.DataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.transaction.TransactionException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -20,7 +22,12 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(errorCode.getHttpStatus()).body(response);
     }
 
-    @ExceptionHandler({CannotCreateTransactionException.class, DataAccessException.class})
+    @ExceptionHandler({
+            CannotCreateTransactionException.class,
+            TransactionException.class,
+            DataAccessException.class,
+            JDBCConnectionException.class
+    })
     public ResponseEntity<ApiResponse<Void>> handleDatabaseConnectionException(Exception ex) {
         ApiResponse<Void> response = ApiResponse.error(
                 HttpStatus.SERVICE_UNAVAILABLE.value(),

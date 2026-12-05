@@ -533,7 +533,7 @@ function SanPhamPage() {
       title: 'XÁC NHẬN NGỪNG KINH DOANH BIẾN THỂ',
       message: `Chuyển biến thể Màu ${ct.tenMau} — Size ${ct.tenKichThuoc} của sản phẩm "${tenSanPhamParent}" sang trạng thái Ngừng kinh doanh?`,
       subMessage: `Mã biến thể: #${ct.id} | Tồn kho: ${ct.soLuongTon} | Đơn giá: ${Number(
-        ct.donGia
+        ct.giaGoc ?? ct.donGia ?? 0
       ).toLocaleString('vi-VN')} ₫. Bạn vẫn có thể Mở bán lại sau này.`,
       confirmLabel: 'NGỪNG KINH DOANH',
       onConfirm: async () => {
@@ -564,7 +564,7 @@ function SanPhamPage() {
       title: 'XÁC NHẬN MỞ BÁN LẠI BIẾN THỂ',
       message: `Khôi phục biến thể Màu ${ct.tenMau} — Size ${ct.tenKichThuoc} của sản phẩm "${tenSanPhamParent}" về trạng thái Đang bán?`,
       subMessage: `Mã biến thể: #${ct.id} | Tồn kho hiện tại: ${ct.soLuongTon} | Đơn giá: ${Number(
-        ct.donGia
+        ct.giaGoc ?? ct.donGia ?? 0
       ).toLocaleString('vi-VN')} ₫.`,
       confirmLabel: 'MỞ BÁN LẠI',
       onConfirm: async () => {

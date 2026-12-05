@@ -22,7 +22,7 @@ function EditVariantModal({
       setMaMau(variant.maMau ? String(variant.maMau) : '')
       setMaKichThuoc(variant.maKichThuoc ? String(variant.maKichThuoc) : '')
       setSoLuongTon(variant.soLuongTon !== undefined ? String(variant.soLuongTon) : '0')
-      setDonGia(variant.donGia !== undefined ? String(variant.donGia) : '0')
+      setDonGia((variant.giaGoc ?? variant.donGia) !== undefined ? String(variant.giaGoc ?? variant.donGia) : '0')
       setTinhTrang(variant.tinhTrang || 'DANG_BAN')
       setErrorMessage('')
     }

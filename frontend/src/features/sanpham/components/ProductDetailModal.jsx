@@ -24,7 +24,7 @@ function ProductDetailModal({
 
   const priceRange = useMemo(() => {
     if (!variants || variants.length === 0) return 'Chưa có giá'
-    const prices = variants.map((v) => Number(v.donGiaHienTai || v.donGia || 0)).filter((p) => p > 0)
+    const prices = variants.map((v) => Number(v.giaGoc ?? v.donGia ?? 0)).filter((p) => p > 0)
     if (prices.length === 0) return '0 ₫'
     const min = Math.min(...prices)
     const max = Math.max(...prices)
@@ -174,9 +174,7 @@ function ProductDetailModal({
                   <tbody>
                     {variants.map((v) => {
                       const isVarActive = v.tinhTrang === 'DANG_BAN'
-                      const donGiaGoc = Number(v.donGia || 0)
-                      const donGiaBan = Number(v.donGiaHienTai || v.donGia || 0)
-                      const hasSale = v.coKhuyenMai && donGiaBan < donGiaGoc
+                      const donGiaGoc = Number(v.giaGoc ?? v.donGia ?? 0)
 
                       return (
                         <tr key={v.id}>
@@ -196,10 +194,7 @@ function ProductDetailModal({
                           </td>
                           <td>
                             <div className="var-price-cell">
-                              <span className="current-price">{donGiaBan.toLocaleString('vi-VN')} ₫</span>
-                              {hasSale && (
-                                <span className="old-price">{donGiaGoc.toLocaleString('vi-VN')} ₫</span>
-                              )}
+                              <span className="current-price">{donGiaGoc.toLocaleString('vi-VN')} ₫</span>
                             </div>
                           </td>
                           <td>

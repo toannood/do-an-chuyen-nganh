@@ -50,7 +50,7 @@ function EditProductModal({
           maMau: v.maMau ? String(v.maMau) : '',
           maKichThuoc: v.maKichThuoc ? String(v.maKichThuoc) : '',
           soLuongTon: v.soLuongTon !== undefined ? String(v.soLuongTon) : '0',
-          donGia: v.donGia !== undefined ? String(v.donGia) : '0',
+          donGia: (v.giaGoc ?? v.donGia) !== undefined ? String(v.giaGoc ?? v.donGia) : '0',
           tinhTrang: v.tinhTrang || 'DANG_BAN',
         }))
         return [...mappedExisting, ...unsavedNewRows]

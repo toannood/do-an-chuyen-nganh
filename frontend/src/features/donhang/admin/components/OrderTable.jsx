@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ORDER_FILTER_STATUSES, ORDER_STATUSES, getOrderTotal } from '../donHangMockData'
 import { OrderIcon } from './IconSprite'
 
@@ -13,7 +13,6 @@ function initials(name) {
 function OrderTable({
   orders,
   emptyMessage = 'Không có đơn hàng phù hợp',
-  totalOrders,
   keyword,
   onKeywordChange,
   selectedStatuses,
@@ -42,6 +41,13 @@ function OrderTable({
     () => orders.slice((currentPage - 1) * pageSize, currentPage * pageSize),
     [currentPage, orders, pageSize],
   )
+
+  // Reset to page 1 when the filtered result set changes. Page count and
+  // slicing both use the same filtered `orders` array, so 26 matches at
+  // 25 per page always produce two pages.
+  useEffect(() => {
+    setPage(1)
+  }, [orders])
 
   return (
     <section className="admin-order-list-section">
@@ -157,7 +163,7 @@ function OrderTable({
         </div>
         <footer className="admin-order-pagination">
           <div className="admin-order-pagination-summary">
-            <span>Tổng số {totalOrders} đơn hàng</span>
+            <span>Tổng số {orders.length} đơn hàng</span>
             <span>Đang hiển thị {visibleStart}–{visibleEnd} trong {orders.length} đơn hàng</span>
           </div>
           <label className="admin-order-page-size">

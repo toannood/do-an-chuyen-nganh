@@ -266,7 +266,7 @@ public class ChatbotService {
         }
         return new ChatbotResponse(
                 "Dạ mình là trợ lý tư vấn thời trang của Torano nên câu hỏi này hơi nằm ngoài phạm vi hỗ trợ của mình rồi 😅\n\nBạn cần tìm mẫu áo quần, tư vấn chọn size, phối đồ hay kiểm tra ưu đãi và đơn hàng thì cứ nhắn mình hỗ trợ ngay nha!",
-                role, false);
+                role, false, CONTACT_URL);
     }
 
     private boolean isGreeting(String normalized) {

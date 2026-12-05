@@ -1,6 +1,7 @@
 package com.quy.toranoshop.chatbot.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -10,6 +11,7 @@ import static org.mockito.Mockito.when;
 import com.quy.toranoshop.auth.service.AuthSessionService;
 import com.quy.toranoshop.chatbot.dto.ChatbotRequest;
 import com.quy.toranoshop.chatbot.dto.ChatbotResponse;
+import com.quy.toranoshop.chatbot.model.ChatRole;
 import com.quy.toranoshop.chitietkhuyenmai.repository.ChiTietKhuyenMaiRepository;
 import com.quy.toranoshop.chitietsanpham.dto.ChiTietSanPhamResponse;
 import com.quy.toranoshop.chitietsanpham.service.ChiTietSanPhamService;
@@ -522,6 +524,24 @@ class ChatbotServiceTest {
 
         ChatbotResponse r30 = service.reply(req("Bạn có thể đảm bảo mẫu này phù hợp với tôi không?"), null);
         assertTrue(r30.message().contains("7 ngày"));
+    }
+
+    @Test
+    void attachesContactUrlForOutOfScopeQuestionsButNotGreetings() {
+        ChatbotService service = new ChatbotService(
+                new ChatIntentClassifier(), mock(AuthSessionService.class),
+                mock(SanPhamService.class), mock(ChiTietSanPhamService.class),
+                mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class),
+                mock(DonHangService.class), mock(PhuongThucThanhToanRepository.class),
+                mock(PhuongThucVanChuyenRepository.class));
+
+        ChatbotResponse outOfScope = service.reply(req("Thời tiết hôm nay ở Hà Nội thế nào?"), null);
+        assertEquals(ChatRole.OUT_OF_SCOPE, outOfScope.role());
+        assertEquals("mailto:cskh@torano.vn", outOfScope.contactUrl());
+
+        ChatbotResponse greeting = service.reply(req("Xin chào"), null);
+        assertEquals(ChatRole.OUT_OF_SCOPE, greeting.role());
+        assertNull(greeting.contactUrl());
     }
 
     private ChatbotRequest req(String message) {

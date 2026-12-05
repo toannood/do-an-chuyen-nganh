@@ -367,41 +367,10 @@ export default function ThongTinGiaoHangPage() {
       sessionStorage.removeItem('torano_checkout_order')
 
       if (checkoutData?.fromCart) {
-        let remainingGuestCount = 0
-        let remainingGuestItems = []
-        try {
-          const rawGuestCart = localStorage.getItem('torano_guest_cart')
-          if (rawGuestCart) {
-            const guestList = JSON.parse(rawGuestCart)
-            const purchasedVariantIds = new Set(
-              items.flatMap((i) => [i.chiTietSanPhamId, i.id]).filter(Boolean)
-            )
-            remainingGuestItems = guestList.filter((g) =>
-              !purchasedVariantIds.has(g.chiTietSanPhamId) && !purchasedVariantIds.has(g.id)
-            )
-            if (remainingGuestItems.length > 0) {
-              localStorage.setItem('torano_guest_cart', JSON.stringify(remainingGuestItems))
-              remainingGuestCount = remainingGuestItems.reduce((acc, curr) => acc + (curr.soLuong || 0), 0)
-            } else {
-              localStorage.removeItem('torano_guest_cart')
-            }
-          }
-        } catch {}
-
-        if (payload?.maTaiKhoan) {
-          try {
-            const count = await gioHangApi.fetchCartCount()
-            window.dispatchEvent(new CustomEvent('torano:cart-updated', {
-              detail: { count }
-            }))
-          } catch {
-            window.dispatchEvent(new CustomEvent('torano:cart-updated', {}))
-          }
-        } else {
-          window.dispatchEvent(new CustomEvent('torano:cart-updated', {
-            detail: { count: remainingGuestCount, items: remainingGuestItems }
-          }))
-        }
+        const count = await gioHangApi.fetchCartCount()
+        window.dispatchEvent(new CustomEvent('torano:cart-updated', {
+          detail: { count }
+        }))
       }
 
       window.dispatchEvent(new CustomEvent('torano:stock-updated'))

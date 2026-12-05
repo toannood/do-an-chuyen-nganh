@@ -71,16 +71,21 @@ function Header() {
   }, [])
 
   useEffect(() => {
+    let active = true
+    if (!isAuthenticated) setCartCount(0)
     gioHangApi.fetchCartCount().then((count) => {
-      if (typeof count === 'number') {
+      if (active && typeof count === 'number') {
         setCartCount(count)
       }
     })
+    return () => { active = false }
   }, [isAuthenticated])
 
   useEffect(() => {
     const handleCartUpdate = (e) => {
-      if (e.detail && typeof e.detail.count === 'number') {
+      if (!isAuthenticated) {
+        setCartCount(0)
+      } else if (e.detail && typeof e.detail.count === 'number') {
         setCartCount(e.detail.count)
       } else {
         setCartCount(gioHangApi.getCartCount())
@@ -88,7 +93,7 @@ function Header() {
     }
     window.addEventListener('torano:cart-updated', handleCartUpdate)
     return () => window.removeEventListener('torano:cart-updated', handleCartUpdate)
-  }, [])
+  }, [isAuthenticated])
 
   const unavailable = (label) => showToast(`${label}: Chức năng chưa sẵn sàng`)
   const accountLabel = 'Tài khoản'
@@ -106,7 +111,8 @@ function Header() {
   }
 
   const openCart = () => {
-    window.history.pushState({}, '', '/gio-hang')
+    if (!isAuthenticated) showToast('Vui lòng đăng nhập để sử dụng giỏ hàng', 'warning')
+    window.history.pushState({}, '', isAuthenticated ? '/gio-hang' : '/dang-nhap')
     window.dispatchEvent(new PopStateEvent('popstate'))
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }

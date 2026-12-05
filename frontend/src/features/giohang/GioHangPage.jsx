@@ -8,20 +8,10 @@ import { useToast } from '../../context/ToastContext'
 import { useAuth } from '../../context/AuthContext'
 import './GioHangPage.css'
 
-function getAuthUser() {
-  try {
-    const raw = localStorage.getItem('torano_user') || localStorage.getItem('torano-auth')
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    return parsed.user || parsed
-  } catch {
-    return null
-  }
-}
-
 function GioHangPage({ onNavigate }) {
   const { showToast } = useToast()
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated, user } = useAuth()
+  const maTaiKhoan = user?.maTaiKhoan || user?.id || null
   const [items, setItems] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -37,23 +27,18 @@ function GioHangPage({ onNavigate }) {
     if (withSpinner) setLoading(true)
     setError('')
     try {
-      const user = getAuthUser()
-      const maTaiKhoan = user?.maTaiKhoan || user?.id || null
-
-      if (maTaiKhoan) {
-        const res = await gioHangApi.getCart(items)
-        setItems(res.data || [])
-      } else {
-        const localCartRaw = localStorage.getItem('torano_guest_cart')
-        const localCart = localCartRaw ? JSON.parse(localCartRaw) : []
-        setItems(localCart)
+      if (!isAuthenticated || !maTaiKhoan) {
+        setItems([])
+        return
       }
+      const res = await gioHangApi.getCart()
+      setItems(res.data || [])
     } catch (err) {
       setError(err.message || 'Không thể tải giỏ hàng')
     } finally {
       setLoading(false)
     }
-  }, [])
+  }, [isAuthenticated, maTaiKhoan])
 
   useEffect(() => {
     loadCartData()
@@ -70,29 +55,23 @@ function GioHangPage({ onNavigate }) {
       newQuantity = maxStock
     }
 
-    const user = getAuthUser()
-    const maTaiKhoan = user?.maTaiKhoan || user?.id || null
-
-    if (maTaiKhoan) {
-      try {
-        const res = await gioHangApi.updateQuantity(id, newQuantity, items)
-        setItems(res.data)
-      } catch (err) {
-        showToast(err.message || 'Không thể cập nhật số lượng')
-      }
-    } else {
-      const updated = items.map((item) =>
-        item.id === id ? { ...item, soLuong: newQuantity } : item
-      )
-      setItems(updated)
-      localStorage.setItem('torano_guest_cart', JSON.stringify(updated))
-      window.dispatchEvent(new CustomEvent('torano:cart-updated', {
-        detail: { count: updated.reduce((acc, curr) => acc + curr.soLuong, 0), items: updated }
-      }))
+    if (!isAuthenticated || !maTaiKhoan) {
+      showToast('Vui lòng đăng nhập để sử dụng giỏ hàng', 'warning')
+      return
+    }
+    try {
+      const res = await gioHangApi.updateQuantity(id, newQuantity, items)
+      setItems(res.data)
+    } catch (err) {
+      showToast(err.message || 'Không thể cập nhật số lượng')
     }
   }
 
   const handleRequestRemoveItem = (id) => {
+    if (!isAuthenticated || !maTaiKhoan) {
+      showToast('Vui lòng đăng nhập để sử dụng giỏ hàng', 'warning')
+      return
+    }
     const target = items.find((i) => i.id === id)
     setConfirmConfig({
       isOpen: true,
@@ -100,27 +79,14 @@ function GioHangPage({ onNavigate }) {
       title: 'XÓA SẢN PHẨM KHỎI GIỎ HÀNG',
       message: `Quý khách có chắc chắn muốn xóa "${target?.tenSp || 'sản phẩm này'}" ra khỏi giỏ hàng không?`,
       onConfirm: async () => {
-        const user = getAuthUser()
-        const maTaiKhoan = user?.maTaiKhoan || user?.id || null
-
-        if (maTaiKhoan) {
-          try {
-            const res = await gioHangApi.removeItem(id, items)
-            setItems(res.data)
-            setConfirmConfig((prev) => ({ ...prev, isOpen: false }))
-            showToast('Đã xóa sản phẩm khỏi giỏ hàng')
-          } catch {
-            showToast('Không thể xóa sản phẩm')
-          }
-        } else {
-          const remaining = items.filter((item) => item.id !== id)
-          setItems(remaining)
-          localStorage.setItem('torano_guest_cart', JSON.stringify(remaining))
+        if (!isAuthenticated || !maTaiKhoan) return
+        try {
+          const res = await gioHangApi.removeItem(id, items)
+          setItems(res.data)
           setConfirmConfig((prev) => ({ ...prev, isOpen: false }))
           showToast('Đã xóa sản phẩm khỏi giỏ hàng')
-          window.dispatchEvent(new CustomEvent('torano:cart-updated', {
-            detail: { count: remaining.reduce((acc, curr) => acc + curr.soLuong, 0), items: remaining }
-          }))
+        } catch {
+          showToast('Không thể xóa sản phẩm')
         }
       },
     })
@@ -151,6 +117,18 @@ function GioHangPage({ onNavigate }) {
     window.history.pushState({}, '', '/thanh-toan')
     window.dispatchEvent(new PopStateEvent('popstate'))
     window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  if (!isAuthenticated || !maTaiKhoan) {
+    return (
+      <div className="owen-cart-page">
+        <div className="owen-cart-container">
+          <h1>VUI LÒNG ĐĂNG NHẬP</h1>
+          <p>Bạn cần đăng nhập để xem và quản lý giỏ hàng của mình.</p>
+          <a href="/dang-nhap">Đăng nhập</a>
+        </div>
+      </div>
+    )
   }
 
   if (loading) {

@@ -433,6 +433,10 @@ export default function ChiTietSanPhamPage({ id }) {
   }
 
   const handleAddToCart = async () => {
+    if (!isAuthenticated || !(user?.maTaiKhoan || user?.id)) {
+      showToast('Vui lòng đăng nhập để thêm sản phẩm vào giỏ hàng', 'warning')
+      return
+    }
     if (!selectedVariant) {
       showToast('Vui lòng chọn màu sắc và kích cỡ')
       return
@@ -454,49 +458,15 @@ export default function ChiTietSanPhamPage({ id }) {
     try {
       const maTaiKhoan = isAuthenticated ? (user?.maTaiKhoan || user?.id || null) : null
 
-      if (maTaiKhoan) {
-        const res = await gioHangApi.themSanPham(maTaiKhoan, {
-          chiTietSanPhamId: selectedVariant.id,
-          soLuong: parsedQuantity
-        })
-        const updatedCart = res?.data || {}
-        const totalCount = updatedCart.tongSoLuong ?? (updatedCart.items ? updatedCart.items.reduce((acc, curr) => acc + (curr.soLuong || 0), 0) : parsedQuantity)
-        window.dispatchEvent(new CustomEvent('torano:cart-updated', {
-          detail: { count: totalCount, items: updatedCart.items || [] }
-        }))
-      } else {
-        const localCartRaw = localStorage.getItem('torano_guest_cart')
-        const localCart = localCartRaw ? JSON.parse(localCartRaw) : []
-        const existingIndex = localCart.findIndex((i) => i.chiTietSanPhamId === selectedVariant.id)
-        if (existingIndex >= 0 && localCart[existingIndex].soLuong + parsedQuantity > availableStock) {
-          showToast('Không đủ số lượng tồn kho', 'warning')
-          return
-        }
-        if (existingIndex >= 0) {
-          localCart[existingIndex].soLuong += parsedQuantity
-          localCart[existingIndex].donGia = currentPrice
-          localCart[existingIndex].giaGoc = hasPromotion ? originalPrice : null
-        } else {
-          localCart.push({
-            id: `guest-${Date.now()}`,
-            chiTietSanPhamId: selectedVariant.id,
-            maSp: `SP-${product.maSanPham}`,
-            tenSp: product.tenSanPham,
-            hinhAnh: images[0],
-            mauSac: activeColor?.name || '',
-            kichThuoc: selectedVariant.tenKichThuoc,
-            donGia: currentPrice,
-            giaGoc: hasPromotion ? originalPrice : null,
-            soLuong: parsedQuantity,
-            tonKho: availableStock,
-            selected: true
-          })
-        }
-        localStorage.setItem('torano_guest_cart', JSON.stringify(localCart))
-        window.dispatchEvent(new CustomEvent('torano:cart-updated', {
-          detail: { count: localCart.reduce((acc, curr) => acc + curr.soLuong, 0), items: localCart }
-        }))
-      }
+      const res = await gioHangApi.themSanPham(maTaiKhoan, {
+        chiTietSanPhamId: selectedVariant.id,
+        soLuong: parsedQuantity
+      })
+      const updatedCart = res?.data || {}
+      const totalCount = updatedCart.tongSoLuong ?? (updatedCart.items ? updatedCart.items.reduce((acc, curr) => acc + (curr.soLuong || 0), 0) : parsedQuantity)
+      window.dispatchEvent(new CustomEvent('torano:cart-updated', {
+        detail: { count: totalCount, items: updatedCart.items || [] }
+      }))
 
       showToast('Đã thêm sản phẩm vào giỏ hàng thành công!')
     } catch (err) {

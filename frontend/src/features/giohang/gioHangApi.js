@@ -27,10 +27,9 @@ const SUGGESTED_PRODUCTS = []
 
 function getStoredUser() {
   try {
-    const raw = localStorage.getItem('torano_user') || localStorage.getItem('torano-auth')
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    return parsed.user || parsed
+    const raw = localStorage.getItem('torano-auth')
+    const auth = raw ? JSON.parse(raw) : null
+    return auth?.token && auth?.user ? auth.user : null
   } catch {
     return null
   }
@@ -63,39 +62,19 @@ function normalizeItems(rawItems, existingItems = []) {
 export const gioHangApi = {
   getCart: async (currentItems = []) => {
     const maTaiKhoan = getMaTaiKhoan()
-    if (!maTaiKhoan) {
-      return { success: true, data: [] }
-    }
-    try {
-      const res = await api.get(`/gio-hang${buildParam(maTaiKhoan)}`)
-      const items = normalizeItems(res?.data?.items, currentItems)
-      emitCartUpdate(items)
-      return { success: true, data: items }
-    } catch {
-      return { success: true, data: [] }
-    }
+    if (!maTaiKhoan) throw new Error('Vui lòng đăng nhập để sử dụng giỏ hàng')
+    // Propagate failures so the page shows an error, not an empty cart.
+    const res = await api.get(`/gio-hang${buildParam(maTaiKhoan)}`)
+    const items = normalizeItems(res?.data?.items, currentItems)
+    emitCartUpdate(items)
+    return { success: true, data: items }
   },
 
-  getCartCount: () => {
-    try {
-      const user = getStoredUser()
-      if (!user) {
-        const guestCart = JSON.parse(localStorage.getItem('torano_guest_cart') || '[]')
-        return guestCart.reduce((acc, curr) => acc + (curr.soLuong || 0), 0)
-      }
-    } catch {}
-    return 0
-  },
+  // Counts are read from the account's database cart, never browser guest storage.
+  getCartCount: () => 0,
   fetchCartCount: async () => {
     const maTaiKhoan = getMaTaiKhoan()
-    if (!maTaiKhoan) {
-      try {
-        const guestCart = JSON.parse(localStorage.getItem('torano_guest_cart') || '[]')
-        return guestCart.reduce((acc, curr) => acc + (curr.soLuong || 0), 0)
-      } catch {
-        return 0
-      }
-    }
+    if (!maTaiKhoan) return 0
     try {
       const res = await api.get('/gio-hang/count' + buildParam(maTaiKhoan))
       return res?.data ?? 0
@@ -105,6 +84,9 @@ export const gioHangApi = {
   },
 
   themSanPham: async (maTaiKhoan, payload) => {
+    const accountId = getMaTaiKhoan()
+    if (!accountId) throw new Error('Vui lòng đăng nhập để sử dụng giỏ hàng')
+    maTaiKhoan = accountId
     const res = await api.post(`/gio-hang/items${buildParam(maTaiKhoan)}`, payload)
     if (res?.data) {
       const items = res.data.items || []

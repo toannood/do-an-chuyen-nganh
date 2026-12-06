@@ -238,6 +238,7 @@
 }
 
 @media (max-width: 768px) {
+  .owen-success-page { padding: 28px 16px 48px; }
   .owen-success-card {
     padding: 24px 18px;
   }
@@ -252,4 +253,24 @@
   .owen-success-actions-bar {
     flex-direction: column;
   }
+  .owen-btn-continue-shopping,
+  .owen-btn-view-history { width: 100%; padding-inline: 16px; }
+}
+
+@media (max-width: 480px) {
+  .owen-success-page { padding: 20px 12px 36px; }
+  .owen-success-card { padding: 20px 14px; }
+  .owen-success-card-header { margin-bottom: 22px; }
+  .owen-success-title { font-size: 19px; line-height: 1.35; }
+  .owen-success-email-notice { font-size: 12px; line-height: 1.5; }
+  .owen-success-meta-line { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
+  .owen-success-info-val { overflow-wrap: anywhere; }
+  .owen-success-prod-item { gap: 10px; }
+  .owen-success-thumb { width: 58px; height: 72px; }
+  .owen-success-prod-name { font-size: 14px; overflow-wrap: anywhere; }
+  .owen-success-summary-row-split { gap: 8px 12px; }
+  .owen-success-summary-row-split > div { min-width: 0; overflow-wrap: anywhere; }
+  .owen-success-actions-bar { gap: 10px; margin-top: 22px; }
+  .owen-btn-continue-shopping,
+  .owen-btn-view-history { height: 46px; font-size: 12px; }
 }

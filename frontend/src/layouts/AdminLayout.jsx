@@ -1,4 +1,5 @@
-﻿import './AdminLayout.css'
+import { useState } from 'react'
+import './AdminLayout.css'
 
 const ADMIN_MENU_ITEMS = [
   { key: 'admin-san-pham', label: 'Quản lý sản phẩm', breadcrumb: 'QUẢN LÝ SẢN PHẨM' },
@@ -9,24 +10,39 @@ const ADMIN_MENU_ITEMS = [
 ]
 
 function AdminLayout({ activeMenu, onNavigate, children }) {
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
   const currentMenu = ADMIN_MENU_ITEMS.find((item) => item.key === activeMenu) || ADMIN_MENU_ITEMS[0]
+  const navigate = (key) => {
+    onNavigate(key)
+    setIsMenuOpen(false)
+  }
 
   return (
     <div className="owen-admin-shell">
-      <aside className="owen-admin-sidebar">
+      <aside className={`owen-admin-sidebar${isMenuOpen ? ' is-menu-open' : ''}`}>
         <div className="owen-admin-brand">
           <span className="owen-admin-brand-logo">TORANO</span>
           <span className="owen-admin-brand-tag">ADMIN PORTAL</span>
+          <button
+            className="owen-admin-menu-toggle"
+            type="button"
+            aria-label={isMenuOpen ? 'Đóng menu quản trị' : 'Mở menu quản trị'}
+            aria-expanded={isMenuOpen}
+            aria-controls="owen-admin-navigation"
+            onClick={() => setIsMenuOpen((open) => !open)}
+          >
+            <span /><span /><span />
+          </button>
         </div>
 
         <div className="owen-admin-section-label">QUẢN LÝ CỬA HÀNG</div>
-        <nav className="owen-admin-nav" aria-label="Menu quản trị">
+        <nav className="owen-admin-nav" id="owen-admin-navigation" aria-label="Menu quản trị">
           {ADMIN_MENU_ITEMS.map((item) => (
             <button
               key={item.key}
               type="button"
               className={`owen-admin-nav-btn ${activeMenu === item.key ? 'active' : ''}`}
-              onClick={() => onNavigate(item.key)}
+              onClick={() => navigate(item.key)}
             >
               <span>{item.label}</span>
               <span className="owen-admin-nav-dot" />
@@ -38,7 +54,7 @@ function AdminLayout({ activeMenu, onNavigate, children }) {
           <button
             type="button"
             className="owen-admin-back-store"
-            onClick={() => onNavigate('storefront')}
+            onClick={() => navigate('storefront')}
           >
             ← Về Cửa Hàng
           </button>

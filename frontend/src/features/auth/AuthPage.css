@@ -291,3 +291,52 @@
   font-size: 28px;
   line-height: 1;
 }
+
+@media (max-width: 600px) {
+  .owen-breadcrumb-inner {
+    padding: 10px 14px;
+    flex-wrap: wrap;
+    font-size: 12px;
+  }
+
+  .owen-auth-container {
+    padding: 28px 14px 44px;
+  }
+
+  .owen-auth-box {
+    padding: 24px 18px;
+  }
+
+  .owen-auth-title {
+    font-size: 20px;
+  }
+
+  .owen-auth-tab {
+    padding: 11px 8px;
+    font-size: 13px;
+  }
+
+  .owen-auth-submit {
+    height: 48px;
+    font-size: 14px;
+  }
+
+  .owen-account-row {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+
+  .owen-account-val {
+    word-break: break-word;
+  }
+
+  .auth-breadcrumb {
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    font-size: 12px;
+  }
+
+  .auth-wrapper:not(.auth-modal) {
+    padding: 0 12px 28px;
+  }
+}

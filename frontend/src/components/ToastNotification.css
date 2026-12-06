@@ -78,3 +78,14 @@
     transform: translateX(0);
   }
 }
+
+@media (max-width: 640px) {
+  .owen-toast {
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    min-width: 0;
+    max-width: none;
+    padding: 12px 14px;
+  }
+}

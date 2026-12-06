@@ -405,61 +405,63 @@ export default function DonHangPage({ onNavigate }) {
     }
 
     return (
-      <table className="owen-orders-table">
-        <thead>
-          <tr>
-            <th>Mã đơn hàng</th>
-            <th>Ngày mua</th>
-            <th style={{ textAlign: 'center' }}>Sản phẩm</th>
-            <th style={{ textAlign: 'right' }}>Tổng tiền</th>
-            <th style={{ textAlign: 'left' }}>Đơn vị giao hàng</th>
-            <th>Trạng thái</th>
-            <th style={{ textAlign: 'right' }}>Chi tiết đơn hàng</th>
-          </tr>
-        </thead>
-        <tbody>
-          {orders.map((order) => {
-            const dateStr = (order.ngayLap || order.ngayTao)
-              ? new Date(order.ngayLap || order.ngayTao).toLocaleDateString('vi-VN')
-              : ''
-            const itemCount = order.items?.length || order.chiTietDonHang?.length || 1
-            const orderCode = order.maCode || order.maDonHang || `OW1-${order.id || '086255'}`
-            const total = Number(order.thanhTien || order.tongTien || 0)
+      <div className="owen-orders-table-wrap">
+        <table className="owen-orders-table">
+          <thead>
+            <tr>
+              <th>Mã đơn hàng</th>
+              <th>Ngày mua</th>
+              <th style={{ textAlign: 'center' }}>Sản phẩm</th>
+              <th style={{ textAlign: 'right' }}>Tổng tiền</th>
+              <th style={{ textAlign: 'left' }}>Đơn vị giao hàng</th>
+              <th>Trạng thái</th>
+              <th style={{ textAlign: 'right' }}>Chi tiết đơn hàng</th>
+            </tr>
+          </thead>
+          <tbody>
+            {orders.map((order) => {
+              const dateStr = (order.ngayLap || order.ngayTao)
+                ? new Date(order.ngayLap || order.ngayTao).toLocaleDateString('vi-VN')
+                : ''
+              const itemCount = order.items?.length || order.chiTietDonHang?.length || 1
+              const orderCode = order.maCode || order.maDonHang || `OW1-${order.id || '086255'}`
+              const total = Number(order.thanhTien || order.tongTien || 0)
 
-            return (
-              <tr key={order.id || orderCode}>
-                <td>
-                  <button
-                    type="button"
-                    className="owen-order-code-link"
-                    onClick={() => setSelectedOrder(order)}
-                  >
-                    {orderCode}
-                  </button>
-                </td>
-                <td>{dateStr}</td>
-                <td style={{ textAlign: 'center' }}>{itemCount}</td>
-                <td style={{ textAlign: 'right', fontWeight: 600 }}>
-                  {total.toLocaleString('vi-VN')} đ
-                </td>
-                <td>{order.tenPhuongThucVanChuyen || 'Giao hàng - Tiêu chuẩn'}</td>
-                <td style={{ color: formatStatusColor(order.trangThai), fontWeight: 600 }}>
-                  {formatStatusLabel(order.trangThai)}
-                </td>
-                <td style={{ textAlign: 'right' }}>
-                  <button
-                    type="button"
-                    className="owen-order-view-detail-btn"
-                    onClick={() => setSelectedOrder(order)}
-                  >
-                    Xem chi tiết
-                  </button>
-                </td>
-              </tr>
-            )
-          })}
-        </tbody>
-      </table>
+              return (
+                <tr key={order.id || orderCode}>
+                  <td>
+                    <button
+                      type="button"
+                      className="owen-order-code-link"
+                      onClick={() => setSelectedOrder(order)}
+                    >
+                      {orderCode}
+                    </button>
+                  </td>
+                  <td>{dateStr}</td>
+                  <td style={{ textAlign: 'center' }}>{itemCount}</td>
+                  <td style={{ textAlign: 'right', fontWeight: 600 }}>
+                    {total.toLocaleString('vi-VN')} đ
+                  </td>
+                  <td>{order.tenPhuongThucVanChuyen || 'Giao hàng - Tiêu chuẩn'}</td>
+                  <td style={{ color: formatStatusColor(order.trangThai), fontWeight: 600 }}>
+                    {formatStatusLabel(order.trangThai)}
+                  </td>
+                  <td style={{ textAlign: 'right' }}>
+                    <button
+                      type="button"
+                      className="owen-order-view-detail-btn"
+                      onClick={() => setSelectedOrder(order)}
+                    >
+                      Xem chi tiết
+                    </button>
+                  </td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
     )
   }
 

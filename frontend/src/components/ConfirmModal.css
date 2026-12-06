@@ -181,3 +181,25 @@
     transform: translateY(0);
   }
 }
+
+@media (max-width: 480px) {
+  .owen-modal-backdrop {
+    padding: 12px;
+  }
+
+  .owen-modal-card {
+    padding: 20px 16px;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+
+  .owen-modal-title {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 360px) {
+  .owen-modal-actions {
+    grid-template-columns: 1fr;
+  }
+}

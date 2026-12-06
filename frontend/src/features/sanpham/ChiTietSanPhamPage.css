@@ -35,7 +35,7 @@
 
 .owen-pdp-layout {
   display: grid;
-  grid-template-columns: 520px minmax(0, 1fr);
+  grid-template-columns: minmax(320px, 520px) minmax(0, 1fr);
   gap: 48px;
   align-items: start;
 }
@@ -274,8 +274,9 @@
 }
 
 .owen-size-pill-btn {
-  width: 55px;
+  min-width: 55px;
   height: 40px;
+  padding: 0 12px;
   border-radius: 6px;
   background: #F3F3F3;
   color: #262626;
@@ -309,6 +310,11 @@
   font-size: 13px;
   color: #656565;
   margin-top: 8px;
+}
+
+.owen-stock-out {
+  color: #DB2C38;
+  font-weight: 600;
 }
 
 .owen-pdp-action-cluster {
@@ -605,9 +611,17 @@
   background: #FFFFFF;
   width: 100%;
   max-width: 600px;
+  max-height: 90dvh;
+  overflow-y: auto;
   border-radius: 8px;
   padding: 24px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.owen-size-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .owen-size-modal-head {
@@ -653,12 +667,19 @@
 }
 
 @media (max-width: 900px) {
+  .owen-pdp-page {
+    padding: 20px 20px 64px;
+  }
   .owen-pdp-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
+    gap: 28px;
   }
   .owen-gallery {
     position: static;
+    justify-content: center;
+  }
+  .owen-gallery-main {
+    max-width: 100%;
   }
   .grid.owen-pdp-product-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -670,23 +691,66 @@
 
 @media (max-width: 600px) {
   .owen-pdp-page {
-    padding: 16px 16px 60px;
+    padding: 16px 14px 56px;
+  }
+  .owen-pdp-breadcrumb {
+    font-size: 12px;
+    gap: 6px;
+    margin-bottom: 18px;
   }
   .owen-gallery {
     flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 12px;
   }
   .owen-gallery-thumbs {
     flex-direction: row;
     width: 100%;
     overflow-x: auto;
+    padding-bottom: 4px;
   }
   .owen-thumb-btn {
     width: 64px;
     height: 84px;
+    flex-shrink: 0;
+  }
+  .owen-main-img {
+    max-height: 460px;
+  }
+  .owen-pdp-title {
+    font-size: 20px;
+  }
+  .owen-pdp-prices {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+  .owen-pdp-price-current {
+    font-size: 23px;
+  }
+  .owen-pdp-price-old {
+    font-size: 15px;
   }
   .owen-pdp-action-cluster {
     flex-direction: column;
     align-items: stretch;
+    gap: 10px;
+  }
+  .owen-qty-control {
+    width: 100%;
+    height: 46px;
+    justify-content: space-between;
+  }
+  .owen-btn-add-cart-primary,
+  .owen-btn-buy-now-prominent {
+    width: 100%;
+    height: 48px;
+    font-size: 14px;
+  }
+  .owen-pdp-product-shelf {
+    margin-top: 36px;
+  }
+  .owen-pdp-product-shelf h2 {
+    font-size: 17px;
   }
   .grid.owen-pdp-product-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -698,8 +762,19 @@
   .owen-recent-products-track .owen-pdp-product-card {
     flex-basis: calc((100% - 12px) / 2);
   }
-  .owen-qty-control {
-    width: 100%;
-    justify-content: space-between;
+  .owen-size-modal-backdrop {
+    padding: 12px;
+  }
+  .owen-size-modal {
+    padding: 16px;
+  }
+  .owen-size-modal-title {
+    font-size: 15px;
+  }
+  .owen-size-table th,
+  .owen-size-table td {
+    padding: 6px 8px;
+    font-size: 12px;
+    white-space: nowrap;
   }
 }

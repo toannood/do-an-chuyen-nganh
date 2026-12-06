@@ -659,3 +659,100 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+@media (max-width: 768px) {
+  .adm-attr-page-header {
+    align-items: flex-start;
+  }
+
+  .adm-attr-create-bar {
+    min-width: 0;
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .adm-attr-create-bar input,
+  .adm-attr-btn-primary {
+    width: 100%;
+  }
+
+  .adm-attr-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .adm-attr-search-box {
+    min-width: 0;
+    max-width: none;
+    width: 100%;
+  }
+
+  .adm-attr-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .adm-attr-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .adm-attr-table {
+    min-width: 640px;
+  }
+
+  .adm-attr-pagination {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .adm-attr-page-controls {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 480px) {
+  .adm-attr-kpi-grid {
+    gap: 8px;
+  }
+
+  .adm-attr-kpi-card {
+    padding: 12px 10px;
+    gap: 9px;
+  }
+
+  .adm-attr-kpi-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+  }
+
+  .adm-attr-kpi-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .adm-attr-kpi-value {
+    font-size: 18px;
+  }
+
+  .adm-attr-modal-card {
+    padding: 18px 16px;
+    max-height: 92dvh;
+    overflow-y: auto;
+  }
+
+  .adm-attr-modal-actions {
+    grid-template-columns: 1fr;
+  }
+}

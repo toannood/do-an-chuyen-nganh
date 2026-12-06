@@ -532,10 +532,10 @@ export default function ChiTietSanPhamPage({ id }) {
         <span className="owen-pdp-breadcrumb-active">{product.tenSanPham}</span>
       </nav>
 
-      <div className="owen-pdp-layout" style={{ display: 'grid', gridTemplateColumns: 'minmax(320px, 520px) minmax(0, 1fr)', gap: '48px', alignItems: 'start' }}>
-        <div className="owen-gallery" style={{ display: 'flex', gap: '16px', alignItems: 'flex-start' }}>
+      <div className="owen-pdp-layout">
+        <div className="owen-gallery">
           {images.length > 1 && (
-            <div className="owen-gallery-thumbs" aria-label="Danh sách ảnh" style={{ display: 'flex', flexDirection: 'column', gap: '10px', width: '80px', flexShrink: 0 }}>
+            <div className="owen-gallery-thumbs" aria-label="Danh sách ảnh">
               {images.map((src, index) => (
                 <button
                   type="button"
@@ -543,27 +543,25 @@ export default function ChiTietSanPhamPage({ id }) {
                   className={`owen-thumb-btn ${selectedImageIndex === index ? 'active' : ''}`}
                   onClick={() => setSelectedImageIndex(index)}
                   aria-label={`Xem ảnh ${index + 1}`}
-                  style={{ width: '80px', height: '106px', padding: 0, cursor: 'pointer', overflow: 'hidden', borderRadius: '4px', border: selectedImageIndex === index ? '2px solid #000000' : '1px solid #E5E5E5' }}
                 >
-                  <img src={src} alt={`Thumbnail ${index + 1}`} className="owen-thumb-img" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+                  <img src={src} alt={`Thumbnail ${index + 1}`} className="owen-thumb-img" />
                 </button>
               ))}
             </div>
           )}
 
-          <div className="owen-gallery-main" style={{ flex: 1, maxWidth: '520px', background: '#F8F8F8', borderRadius: '6px', overflow: 'hidden', border: '1px solid #F0F0F0', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+          <div className="owen-gallery-main">
             <img
               src={images[selectedImageIndex] || images[0]}
               alt={product.tenSanPham}
               className="owen-main-img"
-              style={{ width: '100%', maxHeight: '620px', objectFit: 'contain', display: 'block' }}
             />
           </div>
         </div>
 
-        <div className="owen-pdp-info" style={{ display: 'flex', flexDirection: 'column' }}>
-          <div className="owen-pdp-header-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '16px' }}>
-            <h1 className="owen-pdp-title" style={{ fontSize: '24px', fontWeight: 600, textTransform: 'uppercase', color: '#000000', margin: '0 0 6px', lineHeight: 1.3 }}>
+        <div className="owen-pdp-info">
+          <div className="owen-pdp-header-row">
+            <h1 className="owen-pdp-title">
               {product.tenSanPham}
             </h1>
             <button
@@ -575,42 +573,41 @@ export default function ChiTietSanPhamPage({ id }) {
                 showToast(added ? 'Đã thêm vào danh sách yêu thích' : 'Đã xóa khỏi yêu thích')
               }}
               aria-label="Yêu thích sản phẩm"
-              style={{ width: '42px', height: '42px', borderRadius: '50%', border: '1px solid #E5E5E5', background: '#FFFFFF', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '20px', color: isWishlist ? '#DB2C38' : '#656565' }}
             >
               {isWishlist ? '♥' : '♡'}
             </button>
           </div>
 
-          <div className="owen-pdp-sku" style={{ fontSize: '13px', fontWeight: 600, color: '#656565', textTransform: 'uppercase', marginBottom: '16px' }}>
+          <div className="owen-pdp-sku">
             MÃ SP: SP00{product.maSanPham}
           </div>
 
-          <div className="owen-pdp-prices" style={{ display: 'flex', alignItems: 'baseline', gap: '14px', marginBottom: '12px' }}>
-            <span className="owen-pdp-price-current" style={{ fontSize: '28px', fontWeight: 700, color: '#000000' }}>
+          <div className="owen-pdp-prices">
+            <span className="owen-pdp-price-current">
               {selectedVariant ? `${currentPrice.toLocaleString('vi-VN')} đ` : 'Chưa có giá'}
             </span>
             {hasPromotion && (
               <>
-                <span className="owen-pdp-price-old" style={{ fontSize: '18px', fontWeight: 500, color: '#878787', textDecoration: 'line-through' }}>
+                <span className="owen-pdp-price-old">
                   {originalPrice.toLocaleString('vi-VN')} đ
                 </span>
-                <span className="owen-pdp-price-badge" style={{ background: '#DB2C38', color: '#FFFFFF', fontSize: '12px', fontWeight: 700, padding: '2px 8px', borderRadius: '3px' }}>
+                <span className="owen-pdp-price-badge">
                   -{discountPercent}%
                 </span>
               </>
             )}
           </div>
 
-          <div className="owen-pdp-divider" style={{ height: '1px', background: '#E5E5E5', margin: '18px 0' }} />
+          <div className="owen-pdp-divider" />
 
           {uniqueColors.length > 0 && (
-            <div className="owen-attr-block" style={{ marginBottom: '20px' }}>
-              <div className="owen-attr-title-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <div className="owen-attr-label" style={{ fontSize: '14px', fontWeight: 600, color: '#000000' }}>
-                  Màu sắc: <span style={{ fontWeight: 400, color: '#656565' }}>{activeColor?.name}</span>
+            <div className="owen-attr-block">
+              <div className="owen-attr-title-row">
+                <div className="owen-attr-label">
+                  Màu sắc: <span>{activeColor?.name}</span>
                 </div>
               </div>
-              <div className="owen-swatch-list" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <div className="owen-swatch-list">
                 {uniqueColors.map((color) => {
                   const hex = resolveColorHex(color.name)
                   const isActive = activeColor?.id === color.id
@@ -619,16 +616,7 @@ export default function ChiTietSanPhamPage({ id }) {
                       type="button"
                       key={`color-${color.id}`}
                       className={`owen-color-swatch-btn ${isActive ? 'active' : ''}`}
-                      style={{
-                        backgroundColor: hex,
-                        width: '32px',
-                        height: '32px',
-                        borderRadius: '6px',
-                        border: '1px solid #BABABA',
-                        outline: isActive ? '2px solid #000000' : 'none',
-                        outlineOffset: isActive ? '2px' : '0px',
-                        cursor: 'pointer'
-                      }}
+                      style={{ backgroundColor: hex }}
                       onClick={() => handleSelectColor(color.id)}
                       title={color.name}
                       aria-label={`Chọn màu ${color.name}`}
@@ -640,21 +628,20 @@ export default function ChiTietSanPhamPage({ id }) {
           )}
 
           {uniqueSizes.length > 0 && (
-            <div className="owen-attr-block" style={{ marginBottom: '20px' }}>
-              <div className="owen-attr-title-row" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-                <div className="owen-attr-label" style={{ fontSize: '14px', fontWeight: 600, color: '#000000' }}>
+            <div className="owen-attr-block">
+              <div className="owen-attr-title-row">
+                <div className="owen-attr-label">
                   Kích cỡ:
                 </div>
                 <button
                   type="button"
                   className="owen-size-guide-link"
                   onClick={() => setShowSizeGuide(true)}
-                  style={{ background: 'none', border: 'none', padding: 0, fontSize: '13px', fontWeight: 600, color: '#000000', textDecoration: 'underline', cursor: 'pointer' }}
                 >
                   Hướng dẫn chọn size
                 </button>
               </div>
-              <div className="owen-size-pill-list" style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
+              <div className="owen-size-pill-list">
                 {uniqueSizes.map((size) => {
                   const isSelected = selectedSizeId === size.id
                   const outOfStock = size.stock <= 0
@@ -666,31 +653,15 @@ export default function ChiTietSanPhamPage({ id }) {
                       disabled={outOfStock}
                       onClick={() => setSelectedSizeId(size.id)}
                       title={outOfStock ? 'Hết hàng' : `Còn ${size.stock} sản phẩm`}
-                      style={{
-                        minWidth: '55px',
-                        height: '40px',
-                        padding: '0 12px',
-                        borderRadius: '6px',
-                        backgroundColor: isSelected ? '#000000' : '#F3F3F3',
-                        color: isSelected ? '#FFFFFF' : '#262626',
-                        border: '1px solid transparent',
-                        fontSize: '13px',
-                        fontWeight: 600,
-                        cursor: outOfStock ? 'not-allowed' : 'pointer',
-                        opacity: outOfStock ? 0.35 : 1,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center'
-                      }}
                     >
                       {size.name}
                     </button>
                   )
                 })}
               </div>
-              <div className="owen-stock-status" style={{ fontSize: '13px', color: '#656565', marginTop: '8px' }}>
+              <div className="owen-stock-status">
                 {isOutOfStock ? (
-                  <span style={{ color: '#DB2C38', fontWeight: 600 }}>Hết hàng</span>
+                  <span className="owen-stock-out">Hết hàng</span>
                 ) : (
                   <span>Còn lại {availableStock} sản phẩm trong kho</span>
                 )}
@@ -698,15 +669,14 @@ export default function ChiTietSanPhamPage({ id }) {
             </div>
           )}
 
-          <div className="owen-pdp-action-cluster" style={{ display: 'flex', gap: '14px', alignItems: 'center', marginTop: '10px' }}>
-            <div className="owen-qty-control" style={{ display: 'flex', alignItems: 'center', border: '1px solid #BABABA', borderRadius: '6px', height: '52px', background: '#FFFFFF' }}>
+          <div className="owen-pdp-action-cluster">
+            <div className="owen-qty-control">
               <button
                 type="button"
                 className="owen-qty-button"
                 onClick={() => handleQuantityChange(-1)}
                 disabled={quantity <= 1 || isOutOfStock}
                 aria-label="Giảm số lượng"
-                style={{ width: '44px', height: '100%', background: 'transparent', border: 'none', fontSize: '18px', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >
                 -
               </button>
@@ -719,7 +689,6 @@ export default function ChiTietSanPhamPage({ id }) {
                 disabled={isOutOfStock}
                 className="owen-qty-display"
                 aria-label="Số lượng sản phẩm"
-                style={{ width: '52px', height: '100%', border: 'none', textAlign: 'center', fontSize: '16px', fontWeight: 700, color: '#000000', background: 'transparent', outline: 'none' }}
               />
               <button
                 type="button"
@@ -727,7 +696,6 @@ export default function ChiTietSanPhamPage({ id }) {
                 onClick={() => handleQuantityChange(1)}
                 disabled={isOutOfStock}
                 aria-label="Tăng số lượng"
-                style={{ width: '44px', height: '100%', background: 'transparent', border: 'none', fontSize: '18px', fontWeight: 600, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' }}
               >
                 +
               </button>
@@ -738,7 +706,6 @@ export default function ChiTietSanPhamPage({ id }) {
               className="owen-btn-add-cart-primary"
               onClick={handleAddToCart}
               disabled={isOutOfStock}
-              style={{ flex: 1, height: '52px', background: '#000000', color: '#FFFAFA', border: 'none', borderRadius: '8px', fontSize: '16px', fontWeight: 700, cursor: isOutOfStock ? 'not-allowed' : 'pointer', textTransform: 'uppercase' }}
             >
               Thêm vào giỏ hàng
             </button>
@@ -749,24 +716,22 @@ export default function ChiTietSanPhamPage({ id }) {
             className="owen-btn-buy-now-prominent"
             onClick={handleBuyNow}
             disabled={isOutOfStock}
-            style={{ width: '100%', height: '52px', background: '#000000', color: '#FFFFFF', border: '1px solid #000000', borderRadius: '6px', fontSize: '16px', fontWeight: 700, cursor: isOutOfStock ? 'not-allowed' : 'pointer', textTransform: 'uppercase', marginTop: '12px' }}
           >
             Mua ngay
           </button>
 
-          <div className="owen-accordion-group" style={{ borderTop: '1px solid #E5E5E5', marginTop: '36px' }}>
-            <div className="owen-accordion-card" style={{ borderBottom: '1px solid #E5E5E5' }}>
+          <div className="owen-accordion-group">
+            <div className="owen-accordion-card">
               <button
                 type="button"
                 className="owen-accordion-toggle"
                 onClick={() => setOpenAccordion(openAccordion === 'mota' ? '' : 'mota')}
-                style={{ width: '100%', padding: '18px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'none', border: 'none', fontSize: '15px', fontWeight: 600, textTransform: 'uppercase', color: '#000000', cursor: 'pointer' }}
               >
                 <span>MÔ TẢ SẢN PHẨM</span>
-                <span style={{ fontSize: '18px' }}>{openAccordion === 'mota' ? '−' : '+'}</span>
+                <span className="owen-accordion-icon">{openAccordion === 'mota' ? '−' : '+'}</span>
               </button>
               {openAccordion === 'mota' && (
-                <div className="owen-accordion-content" style={{ padding: '0 0 18px', fontSize: '14px', lineHeight: 1.7, color: '#444444' }}>
+                <div className="owen-accordion-content">
                   {descriptionItems.length > 0 ? (
                     <div className="owen-product-description">
                       {renderDescriptionItems(descriptionItems)}
@@ -778,35 +743,33 @@ export default function ChiTietSanPhamPage({ id }) {
               )}
             </div>
 
-            {descriptionSections.care.length > 0 && <div className="owen-accordion-card" style={{ borderBottom: '1px solid #E5E5E5' }}>
+            {descriptionSections.care.length > 0 && <div className="owen-accordion-card">
               <button
                 type="button"
                 className="owen-accordion-toggle"
                 onClick={() => setOpenAccordion(openAccordion === 'hd' ? '' : 'hd')}
-                style={{ width: '100%', padding: '18px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'none', border: 'none', fontSize: '15px', fontWeight: 600, textTransform: 'uppercase', color: '#000000', cursor: 'pointer' }}
               >
                 <span>HƯỚNG DẪN SỬ DỤNG SẢN PHẨM</span>
-                <span style={{ fontSize: '18px' }}>{openAccordion === 'hd' ? '−' : '+'}</span>
+                <span className="owen-accordion-icon">{openAccordion === 'hd' ? '−' : '+'}</span>
               </button>
               {openAccordion === 'hd' && (
-                <div className="owen-accordion-content owen-product-description" style={{ padding: '0 0 18px', fontSize: '14px', lineHeight: 1.7, color: '#444444' }}>
+                <div className="owen-accordion-content owen-product-description">
                   {renderDescriptionItems(descriptionSections.care)}
                 </div>
               )}
             </div>}
 
-            {descriptionSections.policy.length > 0 && <div className="owen-accordion-card" style={{ borderBottom: '1px solid #E5E5E5' }}>
+            {descriptionSections.policy.length > 0 && <div className="owen-accordion-card">
               <button
                 type="button"
                 className="owen-accordion-toggle"
                 onClick={() => setOpenAccordion(openAccordion === 'cs' ? '' : 'cs')}
-                style={{ width: '100%', padding: '18px 0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', background: 'none', border: 'none', fontSize: '15px', fontWeight: 600, textTransform: 'uppercase', color: '#000000', cursor: 'pointer' }}
               >
                 <span>CHÍNH SÁCH ĐỔI HÀNG</span>
-                <span style={{ fontSize: '18px' }}>{openAccordion === 'cs' ? '−' : '+'}</span>
+                <span className="owen-accordion-icon">{openAccordion === 'cs' ? '−' : '+'}</span>
               </button>
               {openAccordion === 'cs' && (
-                <div className="owen-accordion-content owen-product-description" style={{ padding: '0 0 18px', fontSize: '14px', lineHeight: 1.7, color: '#444444' }}>
+                <div className="owen-accordion-content owen-product-description">
                   {renderDescriptionItems(descriptionSections.policy)}
                 </div>
               )}
@@ -867,63 +830,64 @@ export default function ChiTietSanPhamPage({ id }) {
       )}
 
       {showSizeGuide && (
-        <div className="owen-size-modal-backdrop" onClick={() => setShowSizeGuide(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0, 0, 0, 0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '20px' }}>
-          <div className="owen-size-modal" onClick={(e) => e.stopPropagation()} style={{ background: '#FFFFFF', width: '100%', maxWidth: '600px', borderRadius: '8px', padding: '24px', boxShadow: '0 10px 30px rgba(0, 0, 0, 0.2)' }}>
-            <div className="owen-size-modal-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #E5E5E5', paddingBottom: '14px', marginBottom: '16px' }}>
-              <h3 className="owen-size-modal-title" style={{ fontSize: '18px', fontWeight: 700, textTransform: 'uppercase', margin: 0 }}>
+        <div className="owen-size-modal-backdrop" onClick={() => setShowSizeGuide(false)}>
+          <div className="owen-size-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="owen-size-modal-head">
+              <h3 className="owen-size-modal-title">
                 BẢNG QUY ĐỔI KÍCH CỠ
               </h3>
               <button
                 type="button"
                 className="owen-size-modal-close"
                 onClick={() => setShowSizeGuide(false)}
-                style={{ background: 'none', border: 'none', fontSize: '22px', cursor: 'pointer' }}
               >
                 ✕
               </button>
             </div>
-            <table className="owen-size-table" style={{ width: '100%', borderCollapse: 'collapse', marginTop: '12px', fontSize: '13px' }}>
-              <thead>
-                <tr>
-                  <th style={{ border: '1px solid #E5E5E5', padding: '8px 12px', background: '#F5F5F5', fontWeight: 600, textAlign: 'center' }}>Size</th>
-                  <th style={{ border: '1px solid #E5E5E5', padding: '8px 12px', background: '#F5F5F5', fontWeight: 600, textAlign: 'center' }}>Chiều cao (cm)</th>
-                  <th style={{ border: '1px solid #E5E5E5', padding: '8px 12px', background: '#F5F5F5', fontWeight: 600, textAlign: 'center' }}>Cân nặng (kg)</th>
-                  <th style={{ border: '1px solid #E5E5E5', padding: '8px 12px', background: '#F5F5F5', fontWeight: 600, textAlign: 'center' }}>Vòng ngực (cm)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>S / 38</td>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>155 - 165</td>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>50 - 58</td>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>86 - 90</td>
-                </tr>
-                <tr>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>M / 39</td>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>160 - 170</td>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>58 - 65</td>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>90 - 94</td>
-                </tr>
-                <tr>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>L / 40</td>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>168 - 175</td>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>65 - 72</td>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>94 - 98</td>
-                </tr>
-                <tr>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>XL / 41</td>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>173 - 180</td>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>72 - 80</td>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>98 - 104</td>
-                </tr>
-                <tr>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>XXL / 42</td>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>178 - 188</td>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>80 - 90</td>
-                  <td style={{ border: '1px solid #E5E5E5', padding: '8px 12px', textAlign: 'center' }}>104 - 110</td>
-                </tr>
-              </tbody>
-            </table>
+            <div className="owen-size-table-wrap">
+              <table className="owen-size-table">
+                <thead>
+                  <tr>
+                    <th>Size</th>
+                    <th>Chiều cao (cm)</th>
+                    <th>Cân nặng (kg)</th>
+                    <th>Vòng ngực (cm)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>S / 38</td>
+                    <td>155 - 165</td>
+                    <td>50 - 58</td>
+                    <td>86 - 90</td>
+                  </tr>
+                  <tr>
+                    <td>M / 39</td>
+                    <td>160 - 170</td>
+                    <td>58 - 65</td>
+                    <td>90 - 94</td>
+                  </tr>
+                  <tr>
+                    <td>L / 40</td>
+                    <td>168 - 175</td>
+                    <td>65 - 72</td>
+                    <td>94 - 98</td>
+                  </tr>
+                  <tr>
+                    <td>XL / 41</td>
+                    <td>173 - 180</td>
+                    <td>72 - 80</td>
+                    <td>98 - 104</td>
+                  </tr>
+                  <tr>
+                    <td>XXL / 42</td>
+                    <td>178 - 188</td>
+                    <td>80 - 90</td>
+                    <td>104 - 110</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
           </div>
         </div>
       )}

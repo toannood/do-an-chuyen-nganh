@@ -177,6 +177,12 @@
   position: relative;
 }
 
+.owen-orders-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .owen-orders-table {
   width: 100%;
   border-collapse: collapse;
@@ -722,21 +728,95 @@
 }
 
 @media (max-width: 900px) {
+  .owen-account-layout {
+    padding: 20px 20px 60px;
+  }
   .owen-account-grid {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 28px;
   }
   .owen-account-content {
     border-left: none;
     padding-left: 0;
+    min-width: 0;
   }
   .owen-order-detail-layout {
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: 28px;
   }
   .owen-detail-products-col {
     border-left: none;
     padding-left: 0;
+  }
+}
+
+@media (max-width: 640px) {
+  .owen-account-layout {
+    padding: 16px 14px 48px;
+  }
+  .owen-account-breadcrumb {
+    flex-wrap: wrap;
+    font-size: 12px;
+    margin-bottom: 18px;
+  }
+  .owen-account-main-title {
+    font-size: 20px;
+  }
+  .owen-account-greeting {
+    margin-bottom: 16px;
+  }
+  .owen-account-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #E5E5E5;
+  }
+  .owen-account-nav-logout {
+    margin-top: 0;
+  }
+  .owen-orders-tab-bar {
+    overflow-x: auto;
+    gap: 16px;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .owen-orders-tab-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .owen-orders-tab {
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+  .owen-orders-table th,
+  .owen-orders-table td {
+    padding: 12px 10px;
+    font-size: 13px;
+  }
+  .owen-detail-card {
+    padding: 16px;
+  }
+  .owen-detail-card-row {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: 13px;
+  }
+  .owen-address-item-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .owen-address-item-name {
+    flex-wrap: wrap;
+  }
+  .owen-membership-card {
+    padding: 20px 16px;
+  }
+  .owen-points-num {
+    font-size: 28px;
+  }
+  .owen-wishlist-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
   }
 }
 

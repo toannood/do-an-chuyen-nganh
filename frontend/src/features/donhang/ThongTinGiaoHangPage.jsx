@@ -548,7 +548,7 @@ export default function ThongTinGiaoHangPage() {
         <div className="owen-checkout-form-col">
           <h1 className="owen-checkout-title">Thanh toán</h1>
 
-          <div className="owen-shipping-section-header" style={{ position: 'relative', display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+          <div className="owen-shipping-section-header">
             <h2 className="owen-checkout-sec-title" style={{ margin: 0 }}>Địa chỉ giao hàng</h2>
 
             {addressRecommendations.length > 0 && (
@@ -579,22 +579,7 @@ export default function ThongTinGiaoHangPage() {
             {showRecommendations && addressRecommendations.length > 0 && (() => {
               const currentRec = addressRecommendations[recommendationIndex] || addressRecommendations[0]
               return (
-                <div
-                  className="owen-recommendation-note"
-                  style={{
-                    position: 'absolute',
-                    top: '36px',
-                    right: '0',
-                    width: '420px',
-                    maxWidth: 'calc(100vw - 32px)',
-                    zIndex: 70,
-                    background: '#FFFFFF',
-                    border: '1px solid #000000',
-                    borderRadius: '4px',
-                    padding: '16px',
-                    boxShadow: '0 8px 24px rgba(0, 0, 0, 0.12)'
-                  }}
-                >
+                <div className="owen-recommendation-note">
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', paddingBottom: '10px', borderBottom: '1px solid #E5E5E5' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                       <span style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px', color: '#FFFFFF', background: '#000000', padding: '3px 8px', borderRadius: '3px' }}>

@@ -296,7 +296,12 @@
   .float{right:12px;bottom:76px;gap:8px}
   .chat-fab{width:46px;height:46px}
   .up{width:40px;height:40px}
-  .chat{bottom:136px}
+  .chat{left:8px;right:8px;bottom:72px;width:auto;max-width:none;height:min(520px,calc(100dvh - 88px));max-height:calc(100dvh - 88px);border-radius:14px}
+  .chat-h{padding:10px 12px}
+  .chat-b{padding:12px}
+  .msg{font-size:14px}
+  .nf{flex-wrap:wrap}
+  .nf button{width:100%}
   .toast{bottom:74px}
 }
 

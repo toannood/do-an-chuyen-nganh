@@ -22,12 +22,15 @@
 }
 
 .owen-admin-brand {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding-bottom: 20px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   margin-bottom: 22px;
 }
+
+.owen-admin-menu-toggle { display: none; }
 
 .owen-admin-brand-logo {
   font-size: 22px;
@@ -210,19 +213,81 @@
     position: static;
     width: 100%;
     height: auto;
-    padding: 16px;
+    padding: 14px 20px;
+  }
+
+  .owen-admin-brand {
+    min-height: 58px;
+    justify-content: center;
+    margin: 0;
+    padding: 0 58px 0 0;
+    border: 0;
+  }
+
+  .owen-admin-brand-logo { font-size: 20px; }
+  .owen-admin-brand-tag { margin-top: 2px; }
+
+  .owen-admin-menu-toggle {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    display: flex;
+    width: 44px;
+    height: 44px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 0;
+    transform: translateY(-50%);
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .owen-admin-menu-toggle span {
+    width: 21px;
+    height: 2px;
+    border-radius: 2px;
+    background: #fff;
+  }
+
+  .owen-admin-section-label,
+  .owen-admin-nav,
+  .owen-admin-sidebar-footer { display: none; }
+
+  .owen-admin-sidebar.is-menu-open .owen-admin-section-label { display: block; }
+  .owen-admin-sidebar.is-menu-open .owen-admin-nav {
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 4px;
+    margin-top: 12px;
+  }
+
+  .owen-admin-sidebar.is-menu-open .owen-admin-nav-btn { width: 100%; }
+  .owen-admin-sidebar.is-menu-open .owen-admin-sidebar-footer {
+    display: flex;
+    margin-top: 10px;
+  }
+
+  .owen-admin-sidebar.is-menu-open .owen-admin-brand {
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   }
 
   .owen-admin-content {
     padding: 20px 16px 48px;
   }
 
-  .owen-admin-nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
+  .owen-admin-topbar { padding-inline: 20px; }
+}
 
-  .owen-admin-nav-btn {
-    width: auto;
-  }
+@media (max-width: 480px) {
+  .owen-admin-sidebar { padding-inline: 14px; }
+  .owen-admin-content { padding: 16px 12px 36px; }
+  .owen-admin-topbar { min-height: 56px; height: auto; padding: 12px 14px; }
+  .owen-admin-breadcrumb { flex-wrap: wrap; gap: 5px; font-size: 11px; }
 }

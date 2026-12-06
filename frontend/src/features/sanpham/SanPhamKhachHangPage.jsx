@@ -35,6 +35,7 @@ export default function SanPhamKhachHangPage({ search = '' }) {
   const [size, setSize] = useState('')
   const [color, setColor] = useState('')
   const [priceRange, setPriceRange] = useState('')
+  const [isFiltersOpen, setIsFiltersOpen] = useState(false)
   const [sort, setSort] = useState('newest')
   const [currentPage, setCurrentPage] = useState(1)
   const [variants, setVariants] = useState([])
@@ -112,8 +113,18 @@ export default function SanPhamKhachHangPage({ search = '' }) {
     </section>
     <h1 className="catalog-visually-hidden">Tất cả sản phẩm</h1>
     <nav className="store-breadcrumb" aria-label="Đường dẫn"><ClientLink href="/">Trang chủ</ClientLink><span>›</span><span>Tất cả sản phẩm</span></nav>
-    <div className="catalog-layout">
-      <aside className="catalog-sidebar" aria-label="Bộ lọc sản phẩm">
+    <div className={`catalog-layout${isFiltersOpen ? ' is-filters-open' : ''}`}>
+      <button
+        type="button"
+        className="catalog-filter-toggle"
+        aria-expanded={isFiltersOpen}
+        aria-controls="catalog-filter-panel"
+        onClick={() => setIsFiltersOpen((open) => !open)}
+      >
+        Bộ lọc{activeFilters.length > 0 ? ` (${activeFilters.length})` : ''}
+        <span aria-hidden="true">{isFiltersOpen ? '−' : '+'}</span>
+      </button>
+      <aside className="catalog-sidebar" id="catalog-filter-panel" aria-label="Bộ lọc sản phẩm">
         <section className="catalog-filter-section">
           <h2>LOẠI SẢN PHẨM</h2>
           <label className="catalog-search"><span className="sr-only">Tìm sản phẩm</span><input type="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Tìm loại sản phẩm" /><span aria-hidden="true">⌕</span></label>

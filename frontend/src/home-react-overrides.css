@@ -185,6 +185,12 @@
 @media(max-width:768px){
   .cat-grid{grid-template-columns:1fr;gap:28px}
   .container{padding-left:var(--gutter);padding-right:var(--gutter)}
+  .header .inner{gap:0;padding-left:20px;padding-right:20px}
+  .burger{margin-right:22px}
+  .logo{margin-right:20px}
+  .search{flex:1;min-width:0;width:auto}
+  .actions{gap:16px;margin-left:18px;flex:0 0 auto}
+  .actions button{min-width:48px}
 }
 @media(max-width:640px){
   .banner-2{grid-template-columns:1fr}
@@ -239,7 +245,13 @@
   .actions button,.actions .hide-m{display:flex;min-width:27px;font-size:0;gap:0}
   .actions svg{font-size:20px}
   .actions .cart-n b{left:13px;top:-7px}
-  .hero{aspect-ratio:15/16;margin-bottom:0}
+  .hero{aspect-ratio:2048/682;margin-bottom:0}
+  .hero-arrow{width:34px;height:34px;font-size:25px}
+  .hero-arrow-prev{left:10px}
+  .hero-arrow-next{right:10px}
+  .hero-dots{bottom:8px;gap:7px}
+  .hero-dot{width:7px;height:7px}
+  .hero-dot.is-active{width:20px}
   .voucher-section{width:calc(100% + 2 * var(--gutter));margin:0 0 0 calc(-1 * var(--gutter));padding:22px var(--gutter) 24px;background:var(--c-cream)}
   .voucher-section .sec-head{margin-bottom:14px}
   .voucher-section .sec-head h2{font-size:19px;line-height:1.2}

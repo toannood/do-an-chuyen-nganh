@@ -239,16 +239,6 @@ function GioHangPage({ onNavigate }) {
                 />
               ))}
             </div>
-
-            <div className="owen-cart-bottom-actions">
-              <button
-                type="button"
-                className="owen-btn-back-shop"
-                onClick={handleContinueShopping}
-              >
-                ← Tiếp tục mua sắm
-              </button>
-            </div>
           </section>
 
           <section className="owen-cart-summary-column">
@@ -258,6 +248,9 @@ function GioHangPage({ onNavigate }) {
               onCheckout={handleProceedCheckout}
             />
           </section>
+        </div>
+        <div className="owen-cart-bottom-actions">
+          <button type="button" className="owen-btn-back-shop" onClick={handleContinueShopping}>Tiếp tục mua sắm</button>
         </div>
       </div>
 

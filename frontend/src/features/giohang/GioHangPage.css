@@ -149,6 +149,10 @@
   border-top: none;
 }
 
+@media (max-width: 1200px) {
+  .owen-cart-items-body { border-top: 1px solid var(--owen-border-light); }
+}
+
 .owen-cart-item {
   display: grid;
   grid-template-columns: 100px 1fr 140px 120px 140px 48px;
@@ -263,8 +267,10 @@
 .owen-cart-price-stack {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 6px;
 }
+
+.owen-cart-item-prices { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; }
 
 .owen-cart-price-current {
   font-size: 14px;
@@ -1252,9 +1258,10 @@
   cursor: pointer;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1200px) {
   .owen-cart-main-layout {
     grid-template-columns: 1fr;
+    gap: 24px;
   }
 
   .owen-order-summary {
@@ -1268,23 +1275,61 @@
   .owen-checkout-grid {
     grid-template-columns: 1fr;
   }
+
+  .owen-cart-table-head { display: none; }
+
+  .owen-cart-item {
+    grid-template-columns: 28px 80px minmax(0, 1fr) auto;
+    grid-template-areas:
+      "check thumb details remove"
+      "check thumb mobile remove";
+    align-items: start;
+    gap: 10px 12px;
+    padding: 16px;
+  }
+
+  .owen-cart-item-col-check { grid-area: check; padding-top: 4px; }
+  .owen-cart-item-col-image { grid-area: thumb; }
+  .owen-cart-item-col-details { grid-area: details; min-width: 0; padding: 0 28px 0 0; }
+  .owen-cart-item-col-price,
+  .owen-cart-item-col-qty,
+  .owen-cart-item-col-subtotal { display: none; }
+  .owen-cart-item-col-remove { grid-area: remove; }
+  .owen-cart-item-title { overflow-wrap: anywhere; }
+  .owen-cart-item-mobile-actions {
+    grid-area: mobile;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    margin-top: 10px;
+  }
+  .owen-skeleton-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 768px) {
+  .owen-cart-container { padding: 24px 18px 48px; }
+  .owen-cart-header-row { margin-bottom: 18px; }
+  .owen-cart-page-title { font-size: 20px; }
+  .owen-order-summary { padding: 20px; }
+
   .owen-cart-table-head {
     display: none;
   }
 
   .owen-cart-item {
-    grid-template-columns: 32px 76px 1fr;
+    grid-template-columns: 24px 72px minmax(0, 1fr);
     grid-template-areas:
       "check thumb details"
       "check thumb mobile";
-    gap: 8px 12px;
+    gap: 8px 10px;
     align-items: start;
     position: relative;
-    padding: 14px 10px;
+    padding: 14px 12px;
   }
+
+  .owen-cart-item-col-remove { position: absolute; top: 10px; right: 10px; }
 
   .owen-cart-item-col-check {
     grid-area: check;
@@ -1296,8 +1341,8 @@
   }
 
   .owen-cart-thumb-box {
-    width: 76px;
-    height: 94px;
+    width: 72px;
+    height: 90px;
   }
 
   .owen-cart-item-col-details {
@@ -1307,15 +1352,14 @@
 
   .owen-cart-item-col-price,
   .owen-cart-item-col-qty,
-  .owen-cart-item-col-subtotal {
-    display: none;
-  }
+  .owen-cart-item-col-subtotal { display: none; }
 
-  .owen-cart-item-col-remove {
-    position: absolute;
-    top: 10px;
-    right: 10px;
-  }
+  .owen-cart-item-title { padding-right: 28px; font-size: 13px; }
+  .owen-cart-variant-pill { font-size: 11px; }
+  .owen-cart-item-mobile-actions { gap: 8px; }
+  .owen-cart-price-current { font-size: 13px; }
+  .owen-qty-btn { width: 28px; }
+  .owen-qty-input { width: 30px; }
 
   .owen-cart-item-mobile-actions {
     display: flex;
@@ -1333,5 +1377,25 @@
   .owen-checkout-box {
     padding: 20px 16px;
   }
+}
+
+@media (max-width: 480px) {
+  .owen-cart-container { padding: 20px 12px 36px; }
+  .owen-cart-header-row { align-items: flex-start; padding-bottom: 12px; }
+  .owen-cart-page-title { font-size: 17px; line-height: 1.35; }
+  .owen-cart-title-count { font-size: 13px; }
+  .owen-cart-item { grid-template-columns: 20px 64px minmax(0, 1fr); gap: 8px; padding: 12px 9px; }
+  .owen-cart-thumb-box { width: 64px; height: 82px; }
+  .owen-cart-item-col-remove { top: 7px; right: 6px; }
+  .owen-cart-item-col-remove .owen-cart-remove-btn { padding: 4px; }
+  .owen-cart-item-title { font-size: 12px; }
+  .owen-cart-item-variants { gap: 5px; }
+  .owen-cart-variant-pill { padding: 3px 6px; font-size: 10px; }
+  .owen-cart-item-mobile-actions { align-items: flex-start; flex-direction: column; }
+  .owen-cart-item-qty-box { align-self: flex-end; }
+  .owen-order-summary { padding: 16px 14px; }
+  .owen-total-amount { font-size: 19px; }
+  .owen-cart-bottom-actions { flex-wrap: wrap; gap: 12px; }
+  .owen-btn-back-shop { padding: 9px 12px; font-size: 12px; }
 }
 

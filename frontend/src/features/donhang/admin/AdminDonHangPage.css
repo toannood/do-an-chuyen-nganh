@@ -111,8 +111,8 @@
 .admin-order-search input::placeholder { color: #9a968e; }
 .admin-order-count { color: var(--orders-muted); font-size: 12px; white-space: nowrap; }
 .admin-order-table-card { overflow: hidden; border: 1px solid var(--orders-line); border-radius: 12px; background: #fff; }
-.admin-order-table-scroll { overflow: visible; }
-.admin-order-table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
+.admin-order-table-scroll { overflow-x: auto; overscroll-behavior-inline: contain; }
+.admin-order-table { width: 100%; min-width: 1040px; table-layout: fixed; border-collapse: collapse; font-size: 12px; }
 .admin-order-col-id { width: 7%; }
 .admin-order-col-date { width: 10%; }
 .admin-order-col-customer { width: 19%; }
@@ -338,6 +338,10 @@
   overflow-wrap: normal;
 }
 
+/* Keep the table readable when the admin sidebar leaves a narrow workspace. */
+.admin-order-pagination-summary { min-width: 0; }
+.admin-order-pagination > * { min-width: 0; }
+
 @media (max-width: 640px) {
   .admin-orders-main { padding: 0; }
   .admin-order-list-toolbar { align-items: stretch; flex-direction: column; }
@@ -364,6 +368,36 @@
   .admin-order-date-separator { display: none; }
   .admin-order-date-modal .admin-order-modal-actions { display: grid; grid-template-columns: 1fr 1fr; padding: 13px 17px; }
   .admin-order-date-clear { grid-column: 1 / -1; margin-right: 0; }
+}
+
+@media (max-width: 1100px) {
+  .admin-order-table { min-width: 1020px; }
+  .admin-order-table th,
+  .admin-order-table td { padding-inline: 7px; }
+  .admin-order-stat { gap: 10px; padding: 14px 12px; }
+  .admin-order-stat-icon { width: 46px; height: 46px; }
+  .admin-order-stat-copy strong { font-size: 20px; }
+}
+
+@media (max-width: 767px) {
+  .admin-order-stats { gap: 9px; }
+  .admin-order-stat { align-items: flex-start; gap: 9px; padding: 12px 10px; }
+  .admin-order-stat-icon { width: 38px; height: 38px; border-radius: 10px; }
+  .admin-order-stat-icon svg { width: 21px; height: 21px; }
+  .admin-order-stat-label,
+  .admin-order-stat-total { font-size: 10px; }
+  .admin-order-stat-copy strong { font-size: 18px; }
+  .admin-order-pagination { gap: 12px; padding: 12px; }
+  .admin-order-page-size select { max-width: 58%; }
+}
+
+@media (max-width: 390px) {
+  .admin-order-stats { gap: 7px; }
+  .admin-order-stat { gap: 7px; padding: 10px 8px; }
+  .admin-order-stat-icon { width: 32px; height: 32px; }
+  .admin-order-stat-icon svg { width: 18px; height: 18px; }
+  .admin-orders-header h1 { font-size: 23px; }
+  .admin-order-modal { padding: 22px 18px; }
 }
 
 @media (max-width: 1100px) {

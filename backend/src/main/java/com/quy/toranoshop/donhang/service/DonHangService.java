@@ -32,6 +32,7 @@ import com.quy.toranoshop.khachhang.entity.KhachHang;
 import com.quy.toranoshop.khachhang.repository.KhachHangRepository;
 import com.quy.toranoshop.phuongthucthanhtoan.entity.PhuongThucThanhToan;
 import com.quy.toranoshop.phuongthucthanhtoan.repository.PhuongThucThanhToanRepository;
+import com.quy.toranoshop.phuongthucthanhtoan.service.PhuongThucThanhToanService;
 import com.quy.toranoshop.phuongthucvanchuyen.entity.PhuongThucVanChuyen;
 import com.quy.toranoshop.phuongthucvanchuyen.repository.PhuongThucVanChuyenRepository;
 import com.quy.toranoshop.taikhoan.entity.TaiKhoan;
@@ -385,7 +386,6 @@ public class DonHangService {
                 .orElseThrow(() -> new AppException(ErrorCode.DON_HANG_NOT_FOUND));
         TaiKhoan owner = donHang.getKhachHang() != null ? donHang.getKhachHang().getTaiKhoan() : null;
         if (owner == null || !maTaiKhoan.equals(owner.getMaTaiKhoan())) {
-            // Return the same response for missing and non-owned orders to avoid ID enumeration.
             throw new AppException(ErrorCode.DON_HANG_NOT_FOUND);
         }
         return donHang;
@@ -602,7 +602,11 @@ public class DonHangService {
                 .email(donHang.getKhachHang() != null ? donHang.getKhachHang().getEmail() : "")
                 .diaChiGiaoHang(donHang.getDiaChi() != null ? donHang.getDiaChi().getDiaChiCuThe() : "")
                 .maPhuongThucThanhToan(donHang.getPhuongThucThanhToan() != null ? donHang.getPhuongThucThanhToan().getMaPhuongThucThanhToan() : null)
-                .tenPhuongThucThanhToan(donHang.getPhuongThucThanhToan() != null ? donHang.getPhuongThucThanhToan().getTenPhuongThucThanhToan() : "")
+                .tenPhuongThucThanhToan(donHang.getPhuongThucThanhToan() != null
+                        ? PhuongThucThanhToanService.chuanHoaTenPhuongThuc(
+                                donHang.getPhuongThucThanhToan().getMaPhuongThucThanhToan(),
+                                donHang.getPhuongThucThanhToan().getTenPhuongThucThanhToan())
+                        : "")
                 .maPhuongThucVanChuyen(donHang.getPhuongThucVanChuyen() != null ? donHang.getPhuongThucVanChuyen().getMaPhuongThucVanChuyen() : null)
                 .tenPhuongThucVanChuyen(donHang.getPhuongThucVanChuyen() != null ? donHang.getPhuongThucVanChuyen().getTenPhuongThucVanChuyen() : "")
                 .maGiamGiaCode(layMaCodeGiamGia(donHang.getGiamGia()))

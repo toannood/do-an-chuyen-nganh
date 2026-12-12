@@ -82,10 +82,7 @@ public class DonHangService {
                 request.getQuanHuyen().trim(),
                 request.getTinhThanh().trim());
 
-        DiaChi diaChi = diaChiRepository.save(DiaChi.builder()
-                .khachHang(khachHang)
-                .diaChiCuThe(diaChiChiTiet)
-                .build());
+        DiaChi diaChi = timHoacTaoDiaChi(khachHang, diaChiChiTiet);
 
         PhuongThucVanChuyen vanChuyen = phuongThucVanChuyenRepository.findById(request.getMaPhuongThucVanChuyen())
                 .orElseThrow(() -> new AppException(ErrorCode.PHUONG_THUC_VAN_CHUYEN_NOT_FOUND));
@@ -520,6 +517,42 @@ public class DonHangService {
                 .soDienThoai(reqPhone)
                 .email(reqEmail)
                 .build());
+    }
+
+    private DiaChi timHoacTaoDiaChi(KhachHang khachHang, String diaChiChiTiet) {
+        String normalizedTarget = chuanHoaDiaChiSoSanh(diaChiChiTiet);
+        if (khachHang != null && khachHang.getMaKhachHang() != null) {
+            List<DiaChi> existingList = diaChiRepository.findByKhachHang_MaKhachHang(khachHang.getMaKhachHang());
+            for (DiaChi existing : existingList) {
+                if (chuanHoaDiaChiSoSanh(existing.getDiaChiCuThe()).equals(normalizedTarget)) {
+                    return existing;
+                }
+            }
+        }
+        return diaChiRepository.save(DiaChi.builder()
+                .khachHang(khachHang)
+                .diaChiCuThe(diaChiChiTiet)
+                .build());
+    }
+
+    private String chuanHoaDiaChiSoSanh(String rawAddress) {
+        if (rawAddress == null || rawAddress.isBlank()) {
+            return "";
+        }
+        String[] parts = rawAddress.split(",");
+        List<String> cleanedParts = new ArrayList<>();
+        for (String part : parts) {
+            String p = part.trim().toLowerCase(Locale.ROOT)
+                    .replaceFirst("^(thành phố|tỉnh|tp\\.|tp)\\s+", "")
+                    .replaceFirst("^(quận|huyện|thị xã|tx\\.|q\\.|h\\.)\\s+", "")
+                    .replaceFirst("^(phường|xã|thị trấn|p\\.|x\\.|tt\\.)\\s+", "")
+                    .replaceAll("\\s+", " ")
+                    .trim();
+            if (!p.isEmpty()) {
+                cleanedParts.add(p);
+            }
+        }
+        return String.join("|", cleanedParts);
     }
 
     private String layAnhDaiDien(Long maSanPham) {

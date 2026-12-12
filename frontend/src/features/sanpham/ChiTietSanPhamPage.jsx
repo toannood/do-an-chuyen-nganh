@@ -406,6 +406,7 @@ export default function ChiTietSanPhamPage({ id }) {
 
   const handleSelectColor = (colorId) => {
     setSelectedColorId(colorId)
+    setQuantityInput('1')
     const availableInNewColor = variants.filter((v) => v.maMau === colorId)
     if (availableInNewColor.length > 0) {
       const matchSameSizeInStock = availableInNewColor.find(
@@ -420,11 +421,13 @@ export default function ChiTietSanPhamPage({ id }) {
 
   const handleSelectSize = (sizeId) => {
     setSelectedSizeId(sizeId)
+    setQuantityInput('1')
   }
 
   const handleQuantityChange = (delta) => {
     const base = Number.isFinite(parsedQuantity) && parsedQuantity >= 1 ? parsedQuantity : 1
-    const next = Math.max(1, base + delta)
+    const maxAllowed = availableStock > 0 ? availableStock : 1
+    const next = Math.min(maxAllowed, Math.max(1, base + delta))
     setQuantityInput(String(next))
   }
 
@@ -440,7 +443,8 @@ export default function ChiTietSanPhamPage({ id }) {
 
   const handleQuantityBlur = () => {
     if (!Number.isFinite(parsedQuantity) || parsedQuantity < 1) {
-        return
+      setQuantityInput('1')
+      return
     }
     setQuantityInput(String(parsedQuantity))
   }
@@ -460,7 +464,8 @@ export default function ChiTietSanPhamPage({ id }) {
     }
     if (!Number.isFinite(parsedQuantity) || parsedQuantity < 1) {
       showToast('Vui lòng nhập số lượng tối thiểu là 1', 'warning')
-        return
+      setQuantityInput('1')
+      return
     }
     if (parsedQuantity > availableStock) {
       showToast('Không đủ số lượng tồn kho', 'warning')
@@ -501,7 +506,8 @@ export default function ChiTietSanPhamPage({ id }) {
     }
     if (!Number.isFinite(parsedQuantity) || parsedQuantity < 1) {
       showToast('Vui lòng nhập số lượng tối thiểu là 1', 'warning')
-        return
+      setQuantityInput('1')
+      return
     }
     if (parsedQuantity > availableStock) {
       showToast('Không đủ số lượng tồn kho', 'warning')
@@ -705,7 +711,7 @@ export default function ChiTietSanPhamPage({ id }) {
                 type="button"
                 className="owen-qty-button"
                 onClick={() => handleQuantityChange(1)}
-                disabled={isOutOfStock}
+                disabled={isOutOfStock || quantity >= availableStock}
                 aria-label="Tăng số lượng"
               >
                 +

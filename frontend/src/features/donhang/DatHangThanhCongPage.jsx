@@ -105,6 +105,7 @@ export default function DatHangThanhCongPage() {
   const diffDiscount = Math.max(0, subtotal + shippingFee - finalTotal)
   const discountAmount = Math.min(rawDiscount > 0 ? rawDiscount : diffDiscount, subtotal)
   const voucherCode = order.maGiamGiaCode || ''
+  const orderNote = String(order.ghiChu || '').trim()
   const statusInfo = getOrderStatusInfo(order.trangThai)
   const isPaid = order.trangThaiThanhToan === 'DA_THANH_TOAN'
 
@@ -173,6 +174,13 @@ export default function DatHangThanhCongPage() {
                 {voucherCode || 'Không áp dụng'}
               </span>
             </div>
+
+            {orderNote && (
+              <div className="owen-success-meta-line">
+                <span className="owen-success-info-label">Ghi chú: </span>
+                <span className="owen-success-info-val">{orderNote}</span>
+              </div>
+            )}
           </div>
 
           <div className="owen-success-divider" aria-hidden="true" />

@@ -265,18 +265,23 @@ export default function ChiTietSanPhamPage({ id }) {
         const requestedSizeId = params.get('maKichThuoc')
         const requestedColorName = params.get('tenMau')
         const requestedSizeName = params.get('tenKichThuoc')
+        const hasRequestedSize = Boolean(requestedSizeId || requestedSizeName)
         const colorMatches = (variant) =>
           (requestedColorId && String(variant.maMau) === requestedColorId) ||
           (requestedColorName && variant.tenMau === requestedColorName)
         const sizeMatches = (variant) =>
           (requestedSizeId && String(variant.maKichThuoc) === requestedSizeId) ||
           (requestedSizeName && variant.tenKichThuoc === requestedSizeName)
+        const isAvailable = (variant) => Number(variant.soLuongTon) > 0
         const exactVariant = activeVariants.find((variant) => colorMatches(variant) && sizeMatches(variant))
+        const colorInStockVariant = activeVariants.find((variant) => colorMatches(variant) && isAvailable(variant))
         const colorVariant = activeVariants.find(colorMatches)
-        const initialVariant = exactVariant || colorVariant || activeVariants[0]
-        const matchingSize = activeVariants.find((variant) =>
-          variant.maMau === initialVariant.maMau && sizeMatches(variant)
-        )
+        const firstInStockVariant = activeVariants.find(isAvailable)
+        const initialVariant = exactVariant || colorInStockVariant || colorVariant || firstInStockVariant || activeVariants[0]
+        const variantsOfInitialColor = activeVariants.filter((variant) => variant.maMau === initialVariant.maMau)
+        const matchingSize = hasRequestedSize
+          ? variantsOfInitialColor.find(sizeMatches)
+          : variantsOfInitialColor.find(isAvailable)
         setSelectedColorId(initialVariant.maMau)
         setSelectedSizeId(matchingSize?.maKichThuoc || initialVariant.maKichThuoc)
       }
@@ -401,16 +406,28 @@ export default function ChiTietSanPhamPage({ id }) {
 
   const handleSelectColor = (colorId) => {
     setSelectedColorId(colorId)
+    setQuantityInput('1')
     const availableInNewColor = variants.filter((v) => v.maMau === colorId)
     if (availableInNewColor.length > 0) {
+      const matchSameSizeInStock = availableInNewColor.find(
+        (v) => v.maKichThuoc === selectedSizeId && Number(v.soLuongTon) > 0
+      )
+      const firstInStock = availableInNewColor.find((v) => Number(v.soLuongTon) > 0)
       const matchSameSize = availableInNewColor.find((v) => v.maKichThuoc === selectedSizeId)
-      setSelectedSizeId(matchSameSize ? matchSameSize.maKichThuoc : availableInNewColor[0].maKichThuoc)
+      const targetVariant = matchSameSizeInStock || firstInStock || matchSameSize || availableInNewColor[0]
+      setSelectedSizeId(targetVariant.maKichThuoc)
     }
+  }
+
+  const handleSelectSize = (sizeId) => {
+    setSelectedSizeId(sizeId)
+    setQuantityInput('1')
   }
 
   const handleQuantityChange = (delta) => {
     const base = Number.isFinite(parsedQuantity) && parsedQuantity >= 1 ? parsedQuantity : 1
-    const next = Math.max(1, base + delta)
+    const maxAllowed = availableStock > 0 ? availableStock : 1
+    const next = Math.min(maxAllowed, Math.max(1, base + delta))
     setQuantityInput(String(next))
   }
 
@@ -649,9 +666,9 @@ export default function ChiTietSanPhamPage({ id }) {
                     <button
                       type="button"
                       key={`size-${size.id}`}
-                      className={`owen-size-pill-btn ${isSelected ? 'active' : ''}`}
-                      disabled={outOfStock}
-                      onClick={() => setSelectedSizeId(size.id)}
+                      className={`owen-size-pill-btn ${isSelected ? 'active' : ''} ${outOfStock ? 'out-of-stock' : ''}`.trim()}
+                      aria-disabled={outOfStock}
+                      onClick={() => handleSelectSize(size.id)}
                       title={outOfStock ? 'Hết hàng' : `Còn ${size.stock} sản phẩm`}
                     >
                       {size.name}
@@ -694,7 +711,7 @@ export default function ChiTietSanPhamPage({ id }) {
                 type="button"
                 className="owen-qty-button"
                 onClick={() => handleQuantityChange(1)}
-                disabled={isOutOfStock}
+                disabled={isOutOfStock || quantity >= availableStock}
                 aria-label="Tăng số lượng"
               >
                 +

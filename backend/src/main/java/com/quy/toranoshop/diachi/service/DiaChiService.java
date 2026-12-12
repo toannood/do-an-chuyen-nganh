@@ -8,6 +8,7 @@ import com.quy.toranoshop.donhang.repository.DonHangRepository;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -51,7 +52,7 @@ public class DiaChiService {
         String email = dh.getKhachHang() != null && dh.getKhachHang().getEmail() != null
                 ? dh.getKhachHang().getEmail().trim() : "";
 
-        String key = (tenKhachHang + "|" + soDienThoai + "|" + fullAddress).toLowerCase();
+        String key = (tenKhachHang + "|" + soDienThoai + "|" + chuanHoaDiaChiSoSanh(fullAddress)).toLowerCase(Locale.ROOT);
         if (daCo.contains(key)) {
             return;
         }
@@ -73,13 +74,33 @@ public class DiaChiService {
         String email = dc.getKhachHang() != null && dc.getKhachHang().getEmail() != null
                 ? dc.getKhachHang().getEmail().trim() : "";
 
-        String key = (tenKhachHang + "|" + soDienThoai + "|" + fullAddress).toLowerCase();
+        String key = (tenKhachHang + "|" + soDienThoai + "|" + chuanHoaDiaChiSoSanh(fullAddress)).toLowerCase(Locale.ROOT);
         if (daCo.contains(key)) {
             return;
         }
         daCo.add(key);
 
         ketQua.add(phanRaDiaChi(dc.getMaDiaChi(), tenKhachHang, soDienThoai, email, fullAddress));
+    }
+
+    private String chuanHoaDiaChiSoSanh(String rawAddress) {
+        if (rawAddress == null || rawAddress.isBlank()) {
+            return "";
+        }
+        String[] parts = rawAddress.split(",");
+        List<String> cleanedParts = new ArrayList<>();
+        for (String part : parts) {
+            String p = part.trim().toLowerCase(Locale.ROOT)
+                    .replaceFirst("^(thành phố|tỉnh|tp\\.|tp)\\s+", "")
+                    .replaceFirst("^(quận|huyện|thị xã|tx\\.|q\\.|h\\.)\\s+", "")
+                    .replaceFirst("^(phường|xã|thị trấn|p\\.|x\\.|tt\\.)\\s+", "")
+                    .replaceAll("\\s+", " ")
+                    .trim();
+            if (!p.isEmpty()) {
+                cleanedParts.add(p);
+            }
+        }
+        return String.join("|", cleanedParts);
     }
 
     private DiaChiResponse phanRaDiaChi(Long id, String ten, String sdt, String email, String diaChiDayDu) {

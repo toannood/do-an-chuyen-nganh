@@ -32,6 +32,7 @@ import com.quy.toranoshop.khachhang.entity.KhachHang;
 import com.quy.toranoshop.khachhang.repository.KhachHangRepository;
 import com.quy.toranoshop.phuongthucthanhtoan.entity.PhuongThucThanhToan;
 import com.quy.toranoshop.phuongthucthanhtoan.repository.PhuongThucThanhToanRepository;
+import com.quy.toranoshop.phuongthucthanhtoan.service.PhuongThucThanhToanService;
 import com.quy.toranoshop.phuongthucvanchuyen.entity.PhuongThucVanChuyen;
 import com.quy.toranoshop.phuongthucvanchuyen.repository.PhuongThucVanChuyenRepository;
 import com.quy.toranoshop.taikhoan.entity.TaiKhoan;
@@ -81,10 +82,7 @@ public class DonHangService {
                 request.getQuanHuyen().trim(),
                 request.getTinhThanh().trim());
 
-        DiaChi diaChi = diaChiRepository.save(DiaChi.builder()
-                .khachHang(khachHang)
-                .diaChiCuThe(diaChiChiTiet)
-                .build());
+        DiaChi diaChi = timHoacTaoDiaChi(khachHang, diaChiChiTiet);
 
         PhuongThucVanChuyen vanChuyen = phuongThucVanChuyenRepository.findById(request.getMaPhuongThucVanChuyen())
                 .orElseThrow(() -> new AppException(ErrorCode.PHUONG_THUC_VAN_CHUYEN_NOT_FOUND));
@@ -385,7 +383,6 @@ public class DonHangService {
                 .orElseThrow(() -> new AppException(ErrorCode.DON_HANG_NOT_FOUND));
         TaiKhoan owner = donHang.getKhachHang() != null ? donHang.getKhachHang().getTaiKhoan() : null;
         if (owner == null || !maTaiKhoan.equals(owner.getMaTaiKhoan())) {
-            // Return the same response for missing and non-owned orders to avoid ID enumeration.
             throw new AppException(ErrorCode.DON_HANG_NOT_FOUND);
         }
         return donHang;
@@ -522,6 +519,42 @@ public class DonHangService {
                 .build());
     }
 
+    private DiaChi timHoacTaoDiaChi(KhachHang khachHang, String diaChiChiTiet) {
+        String normalizedTarget = chuanHoaDiaChiSoSanh(diaChiChiTiet);
+        if (khachHang != null && khachHang.getMaKhachHang() != null) {
+            List<DiaChi> existingList = diaChiRepository.findByKhachHang_MaKhachHang(khachHang.getMaKhachHang());
+            for (DiaChi existing : existingList) {
+                if (chuanHoaDiaChiSoSanh(existing.getDiaChiCuThe()).equals(normalizedTarget)) {
+                    return existing;
+                }
+            }
+        }
+        return diaChiRepository.save(DiaChi.builder()
+                .khachHang(khachHang)
+                .diaChiCuThe(diaChiChiTiet)
+                .build());
+    }
+
+    private String chuanHoaDiaChiSoSanh(String rawAddress) {
+        if (rawAddress == null || rawAddress.isBlank()) {
+            return "";
+        }
+        String[] parts = rawAddress.split(",");
+        List<String> cleanedParts = new ArrayList<>();
+        for (String part : parts) {
+            String p = part.trim().toLowerCase(Locale.ROOT)
+                    .replaceFirst("^(thành phố|tỉnh|tp\\.|tp)\\s+", "")
+                    .replaceFirst("^(quận|huyện|thị xã|tx\\.|q\\.|h\\.)\\s+", "")
+                    .replaceFirst("^(phường|xã|thị trấn|p\\.|x\\.|tt\\.)\\s+", "")
+                    .replaceAll("\\s+", " ")
+                    .trim();
+            if (!p.isEmpty()) {
+                cleanedParts.add(p);
+            }
+        }
+        return String.join("|", cleanedParts);
+    }
+
     private String layAnhDaiDien(Long maSanPham) {
         List<HinhAnh> dsAnh = hinhAnhRepository.findBySanPham_MaSanPham(maSanPham);
         if (dsAnh != null && !dsAnh.isEmpty()) {
@@ -602,7 +635,11 @@ public class DonHangService {
                 .email(donHang.getKhachHang() != null ? donHang.getKhachHang().getEmail() : "")
                 .diaChiGiaoHang(donHang.getDiaChi() != null ? donHang.getDiaChi().getDiaChiCuThe() : "")
                 .maPhuongThucThanhToan(donHang.getPhuongThucThanhToan() != null ? donHang.getPhuongThucThanhToan().getMaPhuongThucThanhToan() : null)
-                .tenPhuongThucThanhToan(donHang.getPhuongThucThanhToan() != null ? donHang.getPhuongThucThanhToan().getTenPhuongThucThanhToan() : "")
+                .tenPhuongThucThanhToan(donHang.getPhuongThucThanhToan() != null
+                        ? PhuongThucThanhToanService.chuanHoaTenPhuongThuc(
+                                donHang.getPhuongThucThanhToan().getMaPhuongThucThanhToan(),
+                                donHang.getPhuongThucThanhToan().getTenPhuongThucThanhToan())
+                        : "")
                 .maPhuongThucVanChuyen(donHang.getPhuongThucVanChuyen() != null ? donHang.getPhuongThucVanChuyen().getMaPhuongThucVanChuyen() : null)
                 .tenPhuongThucVanChuyen(donHang.getPhuongThucVanChuyen() != null ? donHang.getPhuongThucVanChuyen().getTenPhuongThucVanChuyen() : "")
                 .maGiamGiaCode(layMaCodeGiamGia(donHang.getGiamGia()))

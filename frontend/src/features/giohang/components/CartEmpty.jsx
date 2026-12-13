@@ -8,9 +8,9 @@ function CartEmpty({ onContinueShopping }) {
           <path d="M16 10a4 4 0 0 1-8 0" />
         </svg>
       </div>
-      <h2 className="owen-cart-empty-title">GIỎ HÀNG CỦA BẠN ĐANG TRỐNG</h2>
+      <h2 className="owen-cart-empty-title">CHƯA CÓ SẢN PHẨM NÀO TRONG GIỎ HÀNG</h2>
       <p className="owen-cart-empty-desc">
-        Hiện tại chưa có sản phẩm nào trong giỏ hàng. Hãy khám phá ngay các bộ sưu tập thời trang nam Torano mới nhất để chọn cho mình những bộ trang phục lịch lãm.
+        Hãy khám phá ngay các bộ sưu tập thời trang nam Torano mới nhất để chọn cho mình những bộ trang phục lịch lãm.
       </p>
       <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
         <button

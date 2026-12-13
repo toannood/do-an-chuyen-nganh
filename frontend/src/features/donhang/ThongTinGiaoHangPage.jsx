@@ -1114,7 +1114,7 @@ export default function ThongTinGiaoHangPage() {
               onClick={handleSubmitOrder}
               disabled={submitting}
             >
-              {submitting ? 'ĐANG XỬ LÝ ĐƠN HÀNG...' : 'ĐẶT HÀNG'}
+              {submitting ? 'ĐANG XỬ LÝ ĐƠN HÀNG...' : 'HOÀN TẤT ĐƠN HÀNG'}
             </button>
           </div>
         </div>

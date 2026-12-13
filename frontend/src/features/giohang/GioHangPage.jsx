@@ -105,7 +105,7 @@ function GioHangPage({ onNavigate }) {
     }
 
     if (items.length === 0) {
-      showToast('Giỏ hàng đang trống')
+      showToast('Chưa có sản phẩm nào trong giỏ hàng')
       return
     }
 

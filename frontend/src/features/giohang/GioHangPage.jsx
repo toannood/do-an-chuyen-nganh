@@ -259,6 +259,8 @@ function GioHangPage({ onNavigate }) {
         variant={confirmConfig.variant}
         title={confirmConfig.title}
         message={confirmConfig.message}
+        confirmLabel="ĐỒNG Ý"
+        cancelLabel="HỦY"
         onConfirm={confirmConfig.onConfirm}
         onCancel={() => setConfirmConfig((prev) => ({ ...prev, isOpen: false }))}
       />

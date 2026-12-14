@@ -41,12 +41,18 @@ function CartItem({
   }
 
   const handleQuantityBlurOrEnter = () => {
-    const parsed = parseInt(localQty, 10)
-    if (isNaN(parsed) || parsed <= 0) {
+    const trimmed = String(localQty ?? '').trim()
+    if (/^\d+$/.test(trimmed) && Number(trimmed) === 0) {
+      setLocalQty(item.soLuong)
+      onRemove(item.id)
+      return
+    }
+    if (!/^\d+$/.test(trimmed)) {
       setLocalQty(item.soLuong)
       showToast('Số lượng mua tối thiểu là 1. Nếu muốn bỏ sản phẩm, quý khách vui lòng bấm nút Xóa!')
       return
     }
+    const parsed = Number(trimmed)
     const maxStock = item.tonKho != null ? item.tonKho : null
     if (maxStock != null && parsed > maxStock) {
       setLocalQty(maxStock)

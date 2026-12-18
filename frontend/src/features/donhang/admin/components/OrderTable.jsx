@@ -16,7 +16,6 @@ function OrderTable({
   keyword,
   onKeywordChange,
   selectedStatuses,
-  onStatusesChange,
   onOpenStatusFilter,
   onOpenDateFilter,
   dateRange,
@@ -42,9 +41,6 @@ function OrderTable({
     [currentPage, orders, pageSize],
   )
 
-  // Reset to page 1 when the filtered result set changes. Page count and
-  // slicing both use the same filtered `orders` array, so 26 matches at
-  // 25 per page always produce two pages.
   useEffect(() => {
     setPage(1)
   }, [orders])
@@ -130,7 +126,18 @@ function OrderTable({
                     }
                   }}
                 >
-                  <td><button className="admin-order-id" type="button" onClick={() => onOpenOrder(order.id)}>#{order.id}</button></td>
+                  <td>
+                    <button
+                      className="admin-order-id"
+                      type="button"
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        onOpenOrder(order.id)
+                      }}
+                    >
+                      #{order.id}
+                    </button>
+                  </td>
                   <td>{DATE.format(new Date(`${order.date}T00:00:00`))}</td>
                   <td>
                     <div className="admin-order-customer">

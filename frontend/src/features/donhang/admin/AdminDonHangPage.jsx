@@ -44,6 +44,7 @@ function mapBackendOrder(order) {
     discount: Number(order.tienGiamGia || 0),
     fee: Number(order.phiVanChuyen || 0),
     items: (order.items || []).map((item) => ({
+      id: item.id ?? item.chiTietSanPhamId,
       sku: `SP${item.maSanPham ?? item.chiTietSanPhamId}`,
       name: item.tenSanPham || 'Sản phẩm',
       color: item.tenMau || '',
@@ -234,8 +235,6 @@ function AdminDonHangPage() {
     }
   }
 
-  const notifyUnavailable = () => showToast('Chức năng chưa sẵn sàng')
-
   return (
     <div className="admin-orders-page">
       <IconSprite />
@@ -266,7 +265,6 @@ function AdminDonHangPage() {
         keyword={filters.keyword}
         onKeywordChange={setKeyword}
         selectedStatuses={filters.statuses}
-        onStatusesChange={setStatuses}
         onOpenStatusFilter={openOrderFilter}
         onOpenDateFilter={openDateFilter}
         dateRange={dateRange}

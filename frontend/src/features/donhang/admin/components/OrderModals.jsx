@@ -23,15 +23,15 @@ function ConfirmOrderModal({ type, order, onClose, onConfirm, isBusy = false }) 
   if (!type || !order) return null
   const approve = type === 'approve'
 
-  let title = `Xóa đơn hàng #${order.id}?`
-  let desc = 'Đơn hàng sẽ bị xóa khỏi danh sách. Thao tác này không thể hoàn tác.'
+  let title = `Xóa đơn hàng #${order.id}`
+  let desc = 'Đơn sẽ bị xóa vĩnh viễn và số lượng tồn kho của sản phẩm trong đơn sẽ được hoàn lại. Không thể hoàn tác.'
   let confirmText = 'Đồng ý'
   let iconName = 'trash'
   let modalClass = 'is-delete'
 
   if (approve) {
-    title = `Duyệt đơn hàng #${order.id}?`
-    desc = 'Đơn hàng sẽ được chuyển sang trạng thái “Chờ vận chuyển”.'
+    title = `Duyệt đơn hàng #${order.id}`
+    desc = 'Đơn sẽ được chuyển sang trạng thái "Chờ vận chuyển"'
     confirmText = 'Duyệt'
     iconName = 'check'
     modalClass = 'is-approve'
@@ -241,7 +241,7 @@ function OrderDateFilterModal({ isOpen, dateRange, onClose, onApply }) {
       return
     }
     if (start && end && start > end) {
-      setError('Ngày bắt đầu không được sau ngày kết thúc.')
+      setError('Ngày bắt đầu phải trước ngày kết thúc.')
       return
     }
     if ((start && start > maxDate) || (end && end > maxDate)) {

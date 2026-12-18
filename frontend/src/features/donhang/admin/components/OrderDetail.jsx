@@ -91,8 +91,8 @@ function OrderDetail({ order, onBack, onApprove, onDelete }) {
               <col className="admin-order-product-subtotal-col" />
             </colgroup>
             <thead><tr><th>Mã SP</th><th>Sản phẩm</th><th>Màu</th><th>Kích thước</th><th className="is-center">Số lượng</th><th className="is-right">Giá bán</th><th className="is-right">Thành tiền</th></tr></thead>
-            <tbody>{order.items.map((item) => (
-              <tr key={item.sku}>
+            <tbody>{order.items.map((item, idx) => (
+              <tr key={item.id ?? `${item.sku}-${item.color}-${item.size}-${idx}`}>
                 <td className="admin-order-product-code">#{item.sku.replace('SP', '')}</td>
                 <td><div className="admin-order-product-name"><strong>{item.name}</strong></div></td>
                 <td>{item.color}</td><td>{item.size}</td>

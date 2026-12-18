@@ -64,46 +64,37 @@ function ChatbotLogo({ idPrefix = 'bot-logo' }) {
         </filter>
       </defs>
 
-      {/* Vòng tròn nền 3D */}
       <circle cx="50" cy="50" r="48" fill={`url(#${idPrefix}-bg)`} />
 
       <g filter={`url(#${idPrefix}-shadow)`}>
-        {/* Tai trái & phải */}
         <ellipse cx="20.5" cy="54" rx="6" ry="11" fill={`url(#${idPrefix}-body)`} />
         <path d="M22.5 44.5 A4 9.5 0 0 0 22.5 63.5" fill="none" stroke="#278764" strokeWidth="2.2" strokeLinecap="round" />
 
         <ellipse cx="79.5" cy="54" rx="6" ry="11" fill={`url(#${idPrefix}-body)`} />
         <path d="M77.5 44.5 A4 9.5 0 0 1 77.5 63.5" fill="none" stroke="#278764" strokeWidth="2.2" strokeLinecap="round" />
 
-        {/* Đế và thân ăng-ten */}
         <ellipse cx="50" cy="33" rx="5.5" ry="2.2" fill="#b8cec5" />
         <path d="M48.2 33 L49 23.5 L51 23.5 L51.8 33 Z" fill="#2c4a40" />
 
-        {/* Quả cầu ăng-ten phát sáng */}
         <circle cx="50" cy="19.5" r="6.2" fill={`url(#${idPrefix}-bulb)`} />
         <circle cx="48" cy="17.5" r="1.8" fill="#ffffff" opacity="0.85" />
 
-        {/* Thân đầu robot kiêm bong bóng chat */}
         <path
           d="M36 33 H64 C74.5 33 79 39.5 79 52.5 C79 65.5 73.5 72 62.5 72 H61 L64.5 82.5 C65 84 63.5 85 62.2 84.1 L50.5 72 H36 C25.5 72 21 65.5 21 52.5 C21 39.5 25.5 33 36 33 Z"
           fill={`url(#${idPrefix}-body)`}
         />
 
-        {/* Màn hình khuôn mặt */}
         <rect x="27.5" y="40.5" width="45" height="24.5" rx="11.5" fill={`url(#${idPrefix}-screen)`} />
 
-        {/* Mắt và miệng cười phát sáng */}
         <circle cx="38.5" cy="52" r="4.3" fill="#5ef2b8" />
         <circle cx="37.3" cy="50.8" r="1.3" fill="#ffffff" />
 
         <circle cx="61.5" cy="52" r="4.3" fill="#5ef2b8" />
         <circle cx="60.3" cy="50.8" r="1.3" fill="#ffffff" />
 
-        {/* Má hồng nhẹ thân thiện */}
         <ellipse cx="33.5" cy="57" rx="2.6" ry="1.4" fill="#ff8787" opacity="0.55" />
         <ellipse cx="66.5" cy="57" rx="2.6" ry="1.4" fill="#ff8787" opacity="0.55" />
 
-        {/* Miệng cười */}
         <path
           d="M45.5 55.5 Q50 60 54.5 55.5"
           fill="none"

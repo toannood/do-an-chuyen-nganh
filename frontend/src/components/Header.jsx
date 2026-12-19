@@ -4,11 +4,13 @@ import ClientLink from './ClientLink'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import { gioHangApi } from '../features/giohang/gioHangApi'
+import { findGroupByCategoryId } from '../features/danhmuc/danhmucData'
 import { api } from '../services/api'
 
 const navigation = [
-  { label: 'DANH MỤC SALE', sale: true, link: '/danh-muc?sale=true' },
+  { key: 'sale', label: 'DANH MỤC SALE', link: '/danh-muc?sale=true' },
   {
+    key: 'ao-nam',
     label: 'ÁO NAM',
     link: '/danh-muc?nhom=ao-nam',
     categories: [
@@ -19,6 +21,7 @@ const navigation = [
     ],
   },
   {
+    key: 'quan-nam',
     label: 'QUẦN NAM',
     link: '/danh-muc?nhom=quan-nam',
     categories: [
@@ -29,14 +32,41 @@ const navigation = [
     ],
   },
   {
+    key: 'phu-kien',
     label: 'PHỤ KIỆN',
     link: '/danh-muc?nhom=phu-kien',
     categories: [
       { id: 9, name: 'Thắt lưng & Phụ kiện', link: '/danh-muc?nhom=phu-kien&danhMuc=9', image: 'https://res.cloudinary.com/pbhco4hv/image/upload/v1794052379/torano_products/ewzikcjmehc02qyz8xg8.jpg' },
     ],
   },
-  { label: 'TIN TỨC' },
+  { key: 'tin-tuc', label: 'TIN TỨC' },
 ]
+
+function resolveActiveNavState(pathname, search) {
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/'
+  if (normalizedPath === '/san-pham') {
+    return { activeNavKey: 'all-products', activeCategoryId: '' }
+  }
+  if (normalizedPath === '/danh-muc') {
+    const params = new URLSearchParams(search)
+    const activeCategoryId = params.get('danhMuc') || ''
+    if (params.get('sale') === 'true') {
+      return { activeNavKey: 'sale', activeCategoryId }
+    }
+    const groupParam = params.get('nhom')
+    if (groupParam) {
+      return { activeNavKey: groupParam, activeCategoryId }
+    }
+    const matchedGroup = findGroupByCategoryId(activeCategoryId)
+    if (matchedGroup) {
+      return { activeNavKey: matchedGroup.key, activeCategoryId }
+    }
+  }
+  if (normalizedPath === '/tin-tuc') {
+    return { activeNavKey: 'tin-tuc', activeCategoryId: '' }
+  }
+  return { activeNavKey: '', activeCategoryId: '' }
+}
 
 function Header() {
   const { isAuthenticated, isAdmin } = useAuth()
@@ -45,6 +75,26 @@ function Header() {
   const [search, setSearch] = useState('')
   const [cartCount, setCartCount] = useState(() => gioHangApi.getCartCount())
   const [categoryImages, setCategoryImages] = useState({})
+  const [currentLocation, setCurrentLocation] = useState(() => ({
+    pathname: window.location.pathname,
+    search: window.location.search,
+  }))
+
+  useEffect(() => {
+    const syncLocation = () => {
+      setCurrentLocation({
+        pathname: window.location.pathname,
+        search: window.location.search,
+      })
+    }
+    window.addEventListener('popstate', syncLocation)
+    return () => window.removeEventListener('popstate', syncLocation)
+  }, [])
+
+  const { activeNavKey, activeCategoryId } = resolveActiveNavState(
+    currentLocation.pathname,
+    currentLocation.search
+  )
 
   useEffect(() => {
     let active = true
@@ -208,17 +258,22 @@ function Header() {
 
         <nav className="nav-row" aria-label="Danh mục chính">
           <ul className="nav">
-            <li>
-              <ClientLink href="/san-pham">TẤT CẢ SẢN PHẨM</ClientLink>
+            <li className={activeNavKey === 'all-products' ? 'is-active' : undefined}>
+              <ClientLink href="/san-pham" className="nav-label">TẤT CẢ SẢN PHẨM</ClientLink>
             </li>
 
             {navigation.map((item) => {
               const hasDropdown = Array.isArray(item.categories) && item.categories.length > 0
+              const isActive = activeNavKey === item.key
+              const itemClasses = [
+                hasDropdown ? 'has-mega' : '',
+                isActive ? 'is-active' : '',
+              ].filter(Boolean).join(' ')
 
               return (
                 <li
-                  key={item.label}
-                  className={`${item.sale ? 'sale ' : ''}${hasDropdown ? 'has-mega' : ''}`}
+                  key={item.key}
+                  className={itemClasses || undefined}
                   onClick={() => {
                     if (item.link) {
                       navigateTo(item.link)
@@ -227,35 +282,36 @@ function Header() {
                     }
                   }}
                 >
-                  <span style={{ cursor: 'pointer' }}>{item.label}</span>
+                  <span className="nav-label">
+                    {item.label}
+                    {hasDropdown && <Icon name="chevron" />}
+                  </span>
 
                   {hasDropdown && (
-                    <>
-                      <Icon name="chevron" />
-                      <div className="mega">
-                        <ul>
-                          {item.categories.map((cat) => (
-                            <li
-                              key={cat.name}
-                              onClick={(event) => {
-                                event.stopPropagation()
-                                navigateTo(cat.link)
+                    <div className="mega">
+                      <ul>
+                        {item.categories.map((cat) => (
+                          <li
+                            key={cat.name}
+                            className={activeCategoryId === String(cat.id) ? 'is-active' : undefined}
+                            onClick={(event) => {
+                              event.stopPropagation()
+                              navigateTo(cat.link)
+                            }}
+                          >
+                            <div
+                              className="ph"
+                              style={{
+                                backgroundImage: (cat.image || categoryImages[cat.id]) ? `url(${cat.image || categoryImages[cat.id]})` : undefined,
+                                backgroundSize: 'cover',
+                                backgroundPosition: 'center',
                               }}
-                            >
-                              <div
-                                className="ph"
-                                style={{
-                                  backgroundImage: (cat.image || categoryImages[cat.id]) ? `url(${cat.image || categoryImages[cat.id]})` : undefined,
-                                  backgroundSize: 'cover',
-                                  backgroundPosition: 'center',
-                                }}
-                              />
-                              <span>{cat.name}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </>
+                            />
+                            <span>{cat.name}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   )}
                 </li>
               )
@@ -295,7 +351,7 @@ function Header() {
                   </a>
                 </li>
               )}
-              <li>
+              <li className={activeNavKey === 'all-products' ? 'is-active' : undefined}>
                 <a
                   href="/san-pham"
                   onClick={(e) => {
@@ -309,7 +365,7 @@ function Header() {
               </li>
 
               {navigation.map((item) => (
-                <li key={item.label}>
+                <li key={item.key} className={activeNavKey === item.key ? 'is-active' : undefined}>
                   <button
                     onClick={() => {
                       if (item.link) navigateTo(item.link)
@@ -321,7 +377,7 @@ function Header() {
 
                   {item.categories?.map((cat) => (
                     <button
-                      className="dm-sub"
+                      className={`dm-sub${activeCategoryId === String(cat.id) ? ' is-active' : ''}`}
                       key={cat.name}
                       onClick={() => navigateTo(cat.link)}
                     >

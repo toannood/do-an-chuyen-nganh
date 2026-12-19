@@ -500,6 +500,14 @@ class ChatbotServiceTest {
         ChatbotResponse r23OwCode = service.reply(req("kiểm tra đơn OW1-000019"), "valid-token");
         assertTrue(r23OwCode.message().contains("OW1-000019") && !r23OwCode.message().contains("OW1-000025"));
 
+        ChatbotResponse followUp = service.reply(reqWithHistory("Đơn đó thanh toán chưa?",
+                "kiểm tra đơn OW1-000019", r23OwCode.message()), "valid-token");
+        assertTrue(followUp.message().contains("OW1-000019") && !followUp.message().contains("OW1-000025"), followUp.message());
+        ChatbotResponse foreign = service.reply(reqWithHistory("Đơn đó thanh toán chưa?",
+                "tra cứu đơn", "• Đơn #OW1-000099"), "valid-token");
+        assertTrue(foreign.message().contains("chưa thấy"));
+        assertTrue(service.reply(req("DH98765"), null).loginRequired());
+
         ChatbotResponse r23Count = service.reply(req("tôi đã đặt bao nhiêu đơn hàng"), "valid-token");
         assertTrue(r23Count.message().contains("3 đơn hàng"));
 
@@ -542,6 +550,56 @@ class ChatbotServiceTest {
         ChatbotResponse greeting = service.reply(req("Xin chào"), null);
         assertEquals(ChatRole.OUT_OF_SCOPE, greeting.role());
         assertNull(greeting.contactUrl());
+    }
+
+    @Test
+    void doesNotMistakeBudgetPriceLike130kForHeightMeasurement() {
+        AuthSessionService sessions = mock(AuthSessionService.class);
+        SanPhamService products = mock(SanPhamService.class);
+        ChiTietSanPhamService variants = mock(ChiTietSanPhamService.class);
+        ChatbotService service = new ChatbotService(
+                new ChatIntentClassifier(), sessions,
+                products, variants, mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class),
+                mock(DonHangService.class), mock(PhuongThucThanhToanRepository.class),
+                mock(PhuongThucVanChuyenRepository.class));
+        when(sessions.findAccount(null)).thenReturn(Optional.empty());
+        when(products.getAllSanPham()).thenReturn(List.of(
+                SanPhamResponse.builder().maSanPham(20L).tenSanPham("Quần short gió HSSB901").tenDanhMuc("Quần Short").tinhTrang(TinhTrang.DANG_BAN).build()
+        ));
+        when(variants.getAllChiTietSanPham()).thenReturn(List.of(
+                ChiTietSanPhamResponse.builder().maSanPham(20L).tenMau("Đen").tenKichThuoc("M").donGia(new BigDecimal("269000")).soLuongTon(10).tinhTrang(TinhTrang.DANG_BAN).build()
+        ));
+
+        ChatbotResponse noMatch = service.reply(req("tư vấn cho tôi cái quần giá 130k"), null);
+        assertEquals(ChatRole.PRODUCT, noMatch.role());
+        assertTrue(!noMatch.message().contains("size 29"), "Must not treat 130k as height 130cm: " + noMatch.message());
+        assertTrue(noMatch.message().contains("chưa tìm thấy"), "Expected no matching product around 130k: " + noMatch.message());
+
+        ChatbotResponse matched = service.reply(req("tư vấn cho tôi cái quần giá 300k"), null);
+        assertEquals(ChatRole.PRODUCT, matched.role());
+        assertTrue(matched.message().contains("HSSB901"), "Expected pants around 300k to match: " + matched.message());
+    }
+
+    @Test
+    void keepsOutOfScopeBusinessAndWeatherQuestionsOutOfScopeEvenAfterProductHistory() {
+        ChatbotService service = new ChatbotService(
+                new ChatIntentClassifier(), mock(AuthSessionService.class),
+                mock(SanPhamService.class), mock(ChiTietSanPhamService.class),
+                mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class),
+                mock(DonHangService.class), mock(PhuongThucThanhToanRepository.class),
+                mock(PhuongThucVanChuyenRepository.class));
+
+        ChatbotResponse rev1 = service.reply(reqWithHistory("doang thu tháng này là bảo nhiêu?", "Tư vấn áo polo đang bán", "Áo polo HSTP904"), null);
+        assertEquals(ChatRole.OUT_OF_SCOPE, rev1.role());
+        assertEquals("mailto:cskh@torano.vn", rev1.contactUrl());
+
+        ChatbotResponse rev2 = service.reply(reqWithHistory("Doanh thu tháng này bao nhiêu?", "Tư vấn áo polo đang bán", "Áo polo HSTP904"), null);
+        assertEquals(ChatRole.OUT_OF_SCOPE, rev2.role());
+        assertEquals("mailto:cskh@torano.vn", rev2.contactUrl());
+
+        ChatbotResponse weather = service.reply(reqWithHistory("Thời tiết hôm nay thế nào?", "Tư vấn áo polo đang bán", "Áo polo HSTP904"), null);
+        assertEquals(ChatRole.OUT_OF_SCOPE, weather.role());
+        assertEquals("mailto:cskh@torano.vn", weather.contactUrl());
     }
 
     private ChatbotRequest req(String message) {

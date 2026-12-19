@@ -126,6 +126,9 @@ function ShopInteractions() {
   const [cartOpen, setCartOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
   const [message, setMessage] = useState('')
+  const [emptySubmission, setEmptySubmission] = useState(false)
+  const tooLong = message.trim().length > MAX_MESSAGE_LENGTH
+  const invalidMessage = emptySubmission || tooLong
   const [messages, setMessages] = useState([GREETING])
   const [sending, setSending] = useState(false)
   const chatBodyRef = useRef(null)
@@ -146,7 +149,12 @@ function ShopInteractions() {
     if (sending) return
     const rawText = (suggestedMessage ?? message).trim()
     const text = suggestedMessage ? stripSuggestionEmoji(rawText) : rawText
-    if (!text || text.length > MAX_MESSAGE_LENGTH) return
+    if (!text) {
+      setEmptySubmission(true)
+      return
+    }
+    if (text.length > MAX_MESSAGE_LENGTH) return
+    setEmptySubmission(false)
     const history = messages
       .filter((item) => item.from === 'me' || item.from === 'bot')
       .slice(-8)
@@ -189,6 +197,7 @@ function ShopInteractions() {
 
   const resetConversation = () => {
     conversationRef.current += 1
+    setEmptySubmission(false)
     setMessages([GREETING])
     setMessage('')
     setSending(false)
@@ -196,6 +205,7 @@ function ShopInteractions() {
 
   const closeChat = () => {
     setChatOpen(false)
+    resetConversation()
   }
 
   const goToLogin = () => {
@@ -308,17 +318,26 @@ function ShopInteractions() {
             </div>
           )}
         </div>
+        {invalidMessage && (
+          <div id="chat-error" className="chat-error" role="alert">
+            Vui lòng nhập nội dung câu hỏi hợp lệ{tooLong && ` (tối đa ${MAX_MESSAGE_LENGTH} ký tự)`}
+          </div>
+        )}
         <form className="chat-f" onSubmit={sendMessage}>
           <input
             value={message}
-            onChange={(event) => setMessage(event.target.value)}
+            onChange={(event) => {
+              setMessage(event.target.value)
+              setEmptySubmission(false)
+            }}
             placeholder="Nhập tin nhắn..."
             autoComplete="off"
-            maxLength={MAX_MESSAGE_LENGTH}
+            aria-invalid={invalidMessage}
+            aria-describedby={invalidMessage ? 'chat-error' : undefined}
             aria-label="Tin nhắn"
             disabled={sending}
           />
-          <button type="submit" aria-label="Gửi" disabled={sending || !message.trim()}>
+          <button type="submit" aria-label="Gửi" disabled={sending}>
             ➤
           </button>
         </form>

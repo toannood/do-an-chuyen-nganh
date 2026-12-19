@@ -1,7 +1,5 @@
 package com.quy.toranoshop.chatbot.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.quy.toranoshop.auth.service.AuthSessionService;
 import com.quy.toranoshop.chatbot.dto.ChatbotRequest;
 import com.quy.toranoshop.chatbot.dto.ChatbotRequest.ChatTurn;
@@ -26,12 +24,7 @@ import com.quy.toranoshop.sanpham.service.SanPhamService;
 import com.quy.toranoshop.taikhoan.entity.TaiKhoan;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.text.Normalizer;
-import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -48,25 +41,17 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 @Service
 @Slf4j
 public class ChatbotService {
 
-    private static final String BUSY_REPLY = "Dạ hiện tại hệ thống tra cứu bên mình đang bận một chút 😅 Bạn thử nhắn lại sau ít phút hoặc liên hệ CSKH Torano để được hỗ trợ ngay nha!";
+    private static final String BUSY_REPLY = "Chatbot đang bận, vui lòng thử lại sau.";
     private static final String CONTACT_REPLY = "Dạ thông tin này mình chưa có dữ liệu chi tiết để trả lời chính xác cho bạn. Bạn nhắn giúp mình qua bộ phận Chăm sóc khách hàng Torano để nhân viên hỗ trợ chu đáo ngay nha!";
     private static final String CONTACT_URL = "mailto:cskh@torano.vn";
     private static final DateTimeFormatter DATE_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter DATETIME_FMT = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
-
-    private static final String SYSTEM_INSTRUCTION = "Bạn là trợ lý tư vấn thời trang thân thiện, tinh tế của Torano — thương hiệu thời trang nam. " +
-            "Phong cách giao tiếp: Trò chuyện bằng tiếng Việt tự nhiên, ấm áp, gọn gàng và đúng trọng tâm; xưng 'mình' – gọi 'bạn'. " +
-            "Tuyệt đối tránh dài dòng, không dùng các cụm chú thích mở ngoặc đóng ngoặc (...) liệt kê ví dụ rườm rà. " +
-            "Tư vấn theo tình huống: Nếu câu hỏi của khách còn chung chung, hãy hỏi lại thật ngắn gọn và lịch sự về dịp mặc, phong cách, loại trang phục hoặc tông màu khách thích. " +
-            "Khi gợi ý sản phẩm/phối đồ: Chỉ liệt kê gọn gàng Tên sản phẩm, Giá bán và đường dẫn /san-pham/{maSanPham}. Không liệt kê chi tiết màu, size, tồn kho hay chất liệu trừ khi khách chủ động hỏi. " +
-            "Nguyên tắc dữ liệu: Giá tiền ghi đúng con số đầy đủ trong dữ liệu, không viết tắt dạng 'k'. Chỉ dùng thông tin có trong JSON dữ liệu hệ thống, không tự suy đoán ngoài dữ liệu.";
 
     private static final Set<String> STOP_WORDS = new java.util.HashSet<>(java.util.Arrays.asList(
             "cho", "toi", "minh", "ban", "shop", "torano", "co", "khong", "la", "bao", "nhieu",
@@ -85,14 +70,15 @@ public class ChatbotService {
             "don", "biet", "ap", "trong"
     ));
     private static final Pattern WORDS = Pattern.compile("[^a-z0-9 ]");
-    private static final Pattern WEIGHT_PATTERN = Pattern.compile("(\\d{2,3})\\s*(?:kg|ki|ky|can)");
-    private static final Pattern HEIGHT_CM_PATTERN = Pattern.compile("(1\\d{2})\\s*(?:cm)?");
-    private static final Pattern HEIGHT_M_PATTERN = Pattern.compile("(?:1\\s*(?:m|met|\\.)|m)\\s*(\\d{1,2})");
-    private static final Pattern PRICE_K_PATTERN = Pattern.compile("(\\d{2,4})\\s*(?:k|nghin|ngan)");
-    private static final Pattern PRICE_TRIEU_PATTERN = Pattern.compile("(\\d)\\s*(?:tr|trieu)(?:\\s*(\\d{1,2}))?");
+    private static final Pattern WEIGHT_PATTERN = Pattern.compile("\\b(\\d{2,3})\\s*(?:kg|ki|ky|can)\\b");
+    private static final Pattern HEIGHT_CM_PATTERN = Pattern.compile("(?:\\bcao\\s*(1[4-9]\\d|2[01]\\d)\\b|\\b(1[4-9]\\d|2[01]\\d)\\s*cm\\b)");
+    private static final Pattern HEIGHT_M_PATTERN = Pattern.compile("\\b(?:1\\s*(?:m|met)|m)\\s*([4-9]\\d|[5-9])\\b");
+    private static final Pattern PRICE_K_PATTERN = Pattern.compile("(\\d{2,4})\\s*(?:k|nghin|ngan)\\b");
+    private static final Pattern PRICE_TRIEU_PATTERN = Pattern.compile("(\\d)\\s*(?:trieu|tr)(?=\\d|\\b)(?:\\s*(\\d{1,2}))?");
     private static final Pattern PRICE_RAW_PATTERN = Pattern.compile("(\\d{3,7})\\s*(?:d|dong|vnd)");
     private static final Pattern PRODUCT_CODE_PATTERN = Pattern.compile("\\b(hstp\\d+|hstb\\d+|hatb\\d+|hsts\\d+|habf\\d+|habt\\d+|habi\\d+|gwcw\\d+|gwbw\\d+|gabj\\d+|hssb\\d+|gsbw\\d+|fsbk\\d+|gwcp\\d+|gwcf\\d+|gwcu\\d+|gaal\\d+|hsbk\\d+)\\b");
-    private static final Pattern ORDER_CODE_PATTERN = Pattern.compile("\\b(?:dh0*)?(\\d+)\\b");
+    private static final Pattern ORDER_CODE_PATTERN = Pattern.compile("\\b(?:ow[01]\\s*|dh\\s*)0*(\\d+)\\b");
+    private static final Pattern PREVIOUS_ORDER = Pattern.compile("Đơn #((?:OW[01]-?|DH)?[0-9]+)\\b");
 
     private final ChatIntentClassifier classifier;
     private final AuthSessionService authSessionService;
@@ -104,15 +90,7 @@ public class ChatbotService {
     private final PhuongThucThanhToanRepository phuongThucThanhToanRepository;
     private final PhuongThucVanChuyenRepository phuongThucVanChuyenRepository;
     private final GiamGiaRepository giamGiaRepository;
-    private final ObjectMapper objectMapper;
-    private final HttpClient httpClient;
-
-    @Value("${gemini.api-key:}")
-    private String apiKey;
-    @Value("${gemini.model:gemini-3.6-flash}")
-    private String model;
-    @Value("${gemini.timeout-seconds:45}")
-    private int timeoutSeconds;
+    private final GeminiAdviceClient gemini;
 
     public ChatbotService(ChatIntentClassifier classifier,
                           AuthSessionService authSessionService,
@@ -128,7 +106,6 @@ public class ChatbotService {
                 phuongThucThanhToanRepository, phuongThucVanChuyenRepository, null);
     }
 
-    @Autowired
     public ChatbotService(ChatIntentClassifier classifier,
                           AuthSessionService authSessionService,
                           SanPhamService sanPhamService,
@@ -139,6 +116,24 @@ public class ChatbotService {
                           PhuongThucThanhToanRepository phuongThucThanhToanRepository,
                           PhuongThucVanChuyenRepository phuongThucVanChuyenRepository,
                           GiamGiaRepository giamGiaRepository) {
+        this(classifier, authSessionService, sanPhamService, chiTietSanPhamService,
+                chiTietKhuyenMaiRepository, khuyenMaiRepository, donHangService,
+                phuongThucThanhToanRepository, phuongThucVanChuyenRepository, giamGiaRepository,
+                new GeminiAdviceClient("", "", 1));
+    }
+
+    @Autowired
+    public ChatbotService(ChatIntentClassifier classifier,
+                          AuthSessionService authSessionService,
+                          SanPhamService sanPhamService,
+                          ChiTietSanPhamService chiTietSanPhamService,
+                          ChiTietKhuyenMaiRepository chiTietKhuyenMaiRepository,
+                          KhuyenMaiRepository khuyenMaiRepository,
+                          DonHangService donHangService,
+                          PhuongThucThanhToanRepository phuongThucThanhToanRepository,
+                          PhuongThucVanChuyenRepository phuongThucVanChuyenRepository,
+                          GiamGiaRepository giamGiaRepository,
+                          GeminiAdviceClient gemini) {
         this.classifier = classifier;
         this.authSessionService = authSessionService;
         this.sanPhamService = sanPhamService;
@@ -149,13 +144,12 @@ public class ChatbotService {
         this.phuongThucThanhToanRepository = phuongThucThanhToanRepository;
         this.phuongThucVanChuyenRepository = phuongThucVanChuyenRepository;
         this.giamGiaRepository = giamGiaRepository;
-        this.objectMapper = new ObjectMapper().findAndRegisterModules();
-        this.httpClient = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
+        this.gemini = gemini;
     }
 
     public ChatbotResponse reply(ChatbotRequest request, String token) {
         String message = ChatbotMessageValidator.validate(request == null ? null : request.getMessage());
-        List<ChatTurn> history = request == null ? null : request.getHistory();
+        List<ChatTurn> history = recentHistory(request.getHistory());
         ChatRole role = classifier.classify(message, history);
         if (role == ChatRole.OUT_OF_SCOPE) {
             return replyOutOfScope(message, role);
@@ -191,10 +185,10 @@ public class ChatbotService {
                 case PRODUCT -> asksForSizeAdvice(message)
                         ? renderSizeAdviceFallback(message)
                         : "Dạ mình chưa tìm thấy mẫu hoặc màu, size nào đang còn hàng khớp với yêu cầu của bạn. Bạn thử chọn màu sắc, kích thước hoặc khoảng giá khác để mình kiểm tra lại giúp bạn nha!";
-                case STYLING -> "Dạ bạn đang muốn tìm đồ mặc đi đâu và thích phong cách, màu sắc thế nào để mình phối đồ chuẩn nhất cho bạn nha?";
+                case STYLING -> "Mình chưa tìm thấy bộ áo và quần còn hàng phù hợp. Bạn muốn thử màu khác hoặc điều chỉnh ngân sách không?";
                 case OUT_OF_SCOPE -> "Dạ bạn chia sẻ thêm một chút về nhu cầu để mình hỗ trợ bạn chu đáo hơn nha 😊";
             };
-            return new ChatbotResponse(fallback, role, false, role == ChatRole.ORDER ? CONTACT_URL : null);
+            return new ChatbotResponse(fallback, role, false, CONTACT_URL);
         }
         if (facts instanceof List<?> rows && rows.isEmpty()) {
             return new ChatbotResponse(
@@ -210,40 +204,44 @@ public class ChatbotService {
         if (role == ChatRole.ORDER) {
             return renderOrderFacts(facts, message, role);
         }
-        if (role == ChatRole.PRODUCT) {
-            return new ChatbotResponse(renderProductFacts(facts, message, history), role, false);
-        }
-        if (role == ChatRole.STYLING && (apiKey == null || apiKey.isBlank())) {
-            return new ChatbotResponse(renderStylingFacts(facts, message, history), role, false);
-        }
-
-        try {
-            String answer = askGemini(message, history, role, facts);
-            if (answer.isBlank() && role == ChatRole.PRODUCT) {
-                return new ChatbotResponse(renderProductFacts(facts, message, history), role, false);
-            }
-            if (answer.isBlank() && role == ChatRole.STYLING) {
-                return new ChatbotResponse(renderStylingFacts(facts, message, history), role, false);
-            }
-            if (answer.isBlank()) {
-                return new ChatbotResponse(CONTACT_REPLY, role, false, CONTACT_URL);
-            }
+        String answer = role == ChatRole.PRODUCT
+                ? renderProductFacts(facts, message, history)
+                : renderStylingFacts(facts, message, history);
+        // Exact lookups and size guidance only need the verified catalogue response.
+        if (role == ChatRole.PRODUCT && (asksForProductDetails(message) || asksForSizeAdvice(message)
+                || asksForCheapest(message) || asksForMostExpensive(message))) {
             return new ChatbotResponse(answer, role, false);
-        } catch (Exception exception) {
+        }
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> products = (List<Map<String, Object>>) facts;
+        List<String> names = products.stream().map(product -> (String) product.get("ten"))
+                .filter(name -> name != null && !name.isBlank()).toList();
+        String occasion = detectOccasionLabel(normalize(message + " " + recentUserContext(history, role)));
+        try {
+            String tip = gemini.advice(role, occasion, names);
+            return new ChatbotResponse(tip.isBlank() ? answer : tip + "\n\n" + answer, role, false);
+        } catch (IOException | InterruptedException exception) {
             if (exception instanceof InterruptedException) Thread.currentThread().interrupt();
             log.warn("Gemini chatbot request failed: {}", exception.getClass().getSimpleName());
-            if (role == ChatRole.PRODUCT) {
-                return new ChatbotResponse(renderProductFacts(facts, message, history), role, false);
-            }
-            if (role == ChatRole.STYLING) {
-                return new ChatbotResponse(renderStylingFacts(facts, message, history), role, false);
-            }
             return new ChatbotResponse(BUSY_REPLY, role, false, CONTACT_URL);
         }
     }
 
+    private List<ChatTurn> recentHistory(List<ChatTurn> history) {
+        if (history == null) return List.of();
+        return history.subList(Math.max(0, history.size() - 8), history.size()).stream()
+                .filter(turn -> turn != null && turn.getContent() != null && !turn.getContent().isBlank())
+                .filter(turn -> "assistant".equals(turn.getRole()) || "user".equals(turn.getRole()))
+                .filter(turn -> turn.getContent().length() <= ("user".equals(turn.getRole())
+                        ? ChatbotMessageValidator.MAX_MESSAGE_LENGTH : 4000))
+                .toList();
+    }
+
     private ChatbotResponse replyOutOfScope(String message, ChatRole role) {
         String normalized = normalize(message);
+        if (containsAnyKeyword(normalized, "gap nhan vien", "cskh", "hotline", "cham soc khach hang")) {
+            return new ChatbotResponse("Bạn có thể liên hệ trực tiếp bộ phận CSKH Torano qua email bên dưới nhé.", role, false, CONTACT_URL);
+        }
         if (isGreeting(normalized)) {
             return new ChatbotResponse(
                     "Dạ Torano xin chào bạn! 👋 Mình có thể giúp bạn tìm mẫu áo quần, gợi ý phối đồ, tư vấn chọn size hoặc kiểm tra khuyến mãi và đơn hàng.\n\nBạn đang cần mình hỗ trợ mục nào cứ nhắn mình nha! 😊",
@@ -454,7 +452,7 @@ public class ChatbotService {
         return switch (role) {
             case PRODUCT, STYLING -> productFacts(message, history, role == ChatRole.STYLING);
             case PROMOTION -> promotionFacts(message, history);
-            case ORDER -> orderFacts(message, account);
+            case ORDER -> orderFacts(message, history, account);
             case OUT_OF_SCOPE -> null;
         };
     }
@@ -463,9 +461,11 @@ public class ChatbotService {
         List<SanPhamResponse> products = sanPhamService.getAllSanPham().stream()
                 .filter(product -> product.getTinhTrang() == TinhTrang.DANG_BAN)
                 .toList();
-        List<ChiTietSanPhamResponse> variants = chiTietSanPhamService.getAllChiTietSanPham().stream()
+        Map<Long, List<ChiTietSanPhamResponse>> variants = chiTietSanPhamService.getAllChiTietSanPham().stream()
                 .filter(variant -> variant.getTinhTrang() == TinhTrang.DANG_BAN)
-                .toList();
+                .filter(variant -> variant.getMaSanPham() != null && variant.getDonGia() != null)
+                .filter(variant -> variant.getSoLuongTon() != null && variant.getSoLuongTon() > 0)
+                .collect(Collectors.groupingBy(ChiTietSanPhamResponse::getMaSanPham));
 
         String normalizedMsg = normalize(message);
         boolean cheapest = asksForCheapest(message);
@@ -486,16 +486,18 @@ public class ChatbotService {
         List<String> targetSubtypes = detectSubtypes((hasOwnSubtype || globalPriceSuperlative) ? normalizedMsg : normalize(searchContext));
         List<String> targetColors = detectColors(normalizedMsg.isEmpty() ? normalize(searchContext) : normalizedMsg);
         if (targetColors.isEmpty() && !globalPriceSuperlative) targetColors = detectColors(normalize(searchContext));
-        String targetSize = detectRequestedSize(message, history);
-        BudgetFilter budget = parseBudget(globalPriceSuperlative ? message : searchContext);
+        String targetSize = detectRequestedSize(searchContext);
+        BudgetFilter budget = Optional.ofNullable(parseBudget(message)).orElse(parseBudget(priorContext));
+        String normalizedContext = normalize(searchContext);
+        List<String> topColors = styling ? garmentColors(normalizedContext, true, targetColors) : targetColors;
+        List<String> bottomColors = styling ? garmentColors(normalizedContext, false, targetColors) : targetColors;
         Set<String> terms = terms((hasOwnSubtype || globalPriceSuperlative) ? message : searchContext);
 
+        String topSize = styling ? stylingSize(normalizedContext, true) : targetSize;
+        String bottomSize = styling ? stylingSize(normalizedContext, false) : targetSize;
         List<Map<String, Object>> facts = new ArrayList<>();
         for (SanPhamResponse product : products) {
-            List<ChiTietSanPhamResponse> productVariants = variants.stream()
-                    .filter(variant -> product.getMaSanPham().equals(variant.getMaSanPham()))
-                    .filter(variant -> variant.getSoLuongTon() == null || variant.getSoLuongTon() > 0)
-                    .toList();
+            List<ChiTietSanPhamResponse> productVariants = variants.getOrDefault(product.getMaSanPham(), List.of());
             if (productVariants.isEmpty()) continue;
 
             String productText = normalize(product.getTenSanPham() + " " + product.getTenDanhMuc());
@@ -516,16 +518,19 @@ public class ChatbotService {
                 }
             }
 
-            List<String> finalColors = targetColors;
+            boolean top = isTopProduct(product.getTenSanPham(), product.getTenDanhMuc());
+            List<String> finalColors = top ? topColors : bottomColors;
+            String size = top ? topSize : bottomSize;
             List<ChiTietSanPhamResponse> filteredVariants = productVariants.stream()
                     .filter(v -> finalColors.isEmpty() || matchesAnyColor(v.getTenMau(), finalColors))
-                    .filter(v -> targetSize == null || (v.getTenKichThuoc() != null && v.getTenKichThuoc().equalsIgnoreCase(targetSize)))
-                    .filter(v -> budget == null || budget.matches(v.getDonGia()))
+                    .filter(v -> size == null || size.equalsIgnoreCase(v.getTenKichThuoc()))
+                    .filter(v -> styling || budget == null || budget.matches(v.getDonGia()))
                     .toList();
 
-            if (filteredVariants.isEmpty()) {
-                if (!styling) continue;
-                filteredVariants = productVariants;
+            if (filteredVariants.isEmpty()) continue;
+            if (!styling && (cheapest || mostExpensive)) {
+                Comparator<ChiTietSanPhamResponse> byPrice = Comparator.comparing(ChiTietSanPhamResponse::getDonGia);
+                filteredVariants = List.of(filteredVariants.stream().min(mostExpensive ? byPrice.reversed() : byPrice).orElseThrow());
             }
 
             List<Map<String, Object>> variantFacts = filteredVariants.stream()
@@ -544,27 +549,12 @@ public class ChatbotService {
         }
 
         if (styling) {
-            facts = selectStylingProducts(facts, searchContext, targetColors);
-        } else if (!cheapest && !mostExpensive && facts.size() > 5) {
-            facts = new ArrayList<>(facts.subList(0, 5));
-        }
-
-        if ((cheapest || mostExpensive) && !facts.isEmpty()) {
-            Comparator<Map<String, Object>> comp = Comparator.comparing(this::cheapestPrice);
-            Map<String, Object> bestProduct = facts.stream()
-                    .filter(product -> product.get("bienTheDangBan") instanceof List<?> rows && !rows.isEmpty())
-                    .min(mostExpensive ? comp.reversed() : comp)
-                    .orElse(null);
-            if (bestProduct != null) {
-                @SuppressWarnings("unchecked")
-                List<Map<String, Object>> variantsForProduct = (List<Map<String, Object>>) bestProduct.get("bienTheDangBan");
-                Comparator<Map<String, Object>> vComp = Comparator.comparing(variant -> decimalOrMax(variant.get("giaBanHienTai")));
-                Map<String, Object> bestVariant = variantsForProduct.stream()
-                        .min(mostExpensive ? vComp.reversed() : vComp)
-                        .orElseThrow();
-                bestProduct.put("bienTheDangBan", List.of(bestVariant));
-                facts = new ArrayList<>(List.of(bestProduct));
-            }
+            facts = selectStylingProducts(facts, searchContext, targetColors, budget);
+        } else if ((cheapest || mostExpensive) && !facts.isEmpty()) {
+            Comparator<Map<String, Object>> byPrice = Comparator.comparing(this::cheapestPrice);
+            facts = List.of(facts.stream().min(mostExpensive ? byPrice.reversed() : byPrice).orElseThrow());
+        } else if (facts.size() > 5) {
+            facts = facts.subList(0, 5);
         }
         return facts.isEmpty() ? null : facts;
     }
@@ -602,7 +592,7 @@ public class ChatbotService {
 
     private boolean matchesSubtype(String productText, String subtype) {
         if (subtype.startsWith("CODE:")) {
-            return productText.contains(subtype.substring(5));
+            return (" " + productText + " ").contains(" " + subtype.substring(5) + " ");
         }
         return switch (subtype) {
             case "POLO" -> productText.contains("polo");
@@ -646,13 +636,43 @@ public class ChatbotService {
         return targetColors.stream().anyMatch(c -> normColor.contains(c) || (c.equals("xanh") && (normColor.contains("navy") || normColor.contains("blue"))));
     }
 
-    private String detectRequestedSize(String message, List<ChatTurn> history) {
-        String normalized = normalize(message);
-        Matcher explicitSize = Pattern.compile("\\bsize\\s*(xxl|xl|l|m|s|29|30|31|32|33|35)\\b").matcher(normalized);
-        if (explicitSize.find()) {
-            return explicitSize.group(1).toUpperCase(Locale.ROOT);
+    private static final Pattern REQUESTED_SIZE = Pattern.compile("\\bsize\\s*(xxxl|xxl|xl|l|m|s|xs|[2-4]\\d)\\b");
+    private static final Pattern GARMENT = Pattern.compile("\\b(ao|polo|so mi|thun|khoac|quan|jean|jeans|kaki|khaki|short|shorts)\\b");
+
+    private String detectRequestedSize(String message) {
+        Matcher match = REQUESTED_SIZE.matcher(normalize(message));
+        return match.find() ? match.group(1).toUpperCase(Locale.ROOT) : null;
+    }
+
+    private String stylingSize(String normalized, boolean top) {
+        Matcher sizes = REQUESTED_SIZE.matcher(normalized);
+        while (sizes.find()) {
+            String size = sizes.group(1);
+            if (top != Character.isDigit(size.charAt(0))) return size.toUpperCase(Locale.ROOT);
         }
         return null;
+    }
+
+    // A color following a garment applies to that item only, e.g. "áo trắng với quần đen".
+    private List<String> garmentColors(String normalized, boolean top, List<String> fallback) {
+        String input = normalized.replace("quan ao", " ");
+        Matcher garments = GARMENT.matcher(input);
+        int start = 0;
+        boolean currentTop = false;
+        boolean scoped = false;
+        List<String> colors = new ArrayList<>();
+        while (true) {
+            boolean found = garments.find();
+            if (start > 0) {
+                List<String> itemColors = detectColors(input.substring(start, found ? garments.start() : input.length()));
+                if (!itemColors.isEmpty()) scoped = true;
+                if (currentTop == top) colors.addAll(itemColors);
+            }
+            if (!found) break;
+            currentTop = "TOP".equals(requestedGarment(garments.group()));
+            start = garments.end();
+        }
+        return scoped ? colors : fallback;
     }
 
     private record BudgetFilter(BigDecimal min, BigDecimal max) {
@@ -687,10 +707,11 @@ public class ChatbotService {
             }
         }
         if (amount == null) return null;
-        if (normalized.contains("duoi") || normalized.contains("nho hon") || normalized.contains("toi da") || normalized.contains("tro xuong")) {
+        if (normalized.contains("duoi") || normalized.contains("nho hon") || normalized.contains("thap hon") || normalized.contains("toi da") || normalized.contains("tro xuong")) {
             return new BudgetFilter(null, amount);
         }
-        if (normalized.contains("tren") || normalized.contains("tu ") || normalized.contains("hon ")) {
+        if (normalized.contains("tren") || normalized.contains("tro len") || normalized.contains("lon hon") || normalized.contains("cao hon")
+                || Pattern.compile("\\b(?:tu|hon)\\s+\\d").matcher(normalized).find()) {
             return new BudgetFilter(amount, null);
         }
         return new BudgetFilter(amount.subtract(BigDecimal.valueOf(100_000)), amount.add(BigDecimal.valueOf(100_000)));
@@ -723,7 +744,7 @@ public class ChatbotService {
 
     private boolean isTopProduct(String name, String category) {
         String text = normalize(name + " " + category);
-        return text.contains("ao") || text.contains("polo") || text.contains("so mi") || text.contains("thun") || text.contains("tshirt") || text.contains("khoac");
+        return (" " + text + " ").contains(" ao ") || text.contains("polo") || text.contains("so mi") || text.contains("thun") || text.contains("tshirt") || text.contains("khoac");
     }
 
     private boolean isBottomProduct(String name, String category) {
@@ -736,27 +757,69 @@ public class ChatbotService {
         return text.contains("that lung") || text.contains("phu kien");
     }
 
-    private List<Map<String, Object>> selectStylingProducts(List<Map<String, Object>> candidates, String message, List<String> targetColors) {
+    private List<Map<String, Object>> selectStylingProducts(List<Map<String, Object>> candidates, String message, List<String> targetColors, BudgetFilter budget) {
         String normalized = normalize(message);
         boolean beachOccasion = normalized.contains("bien") || normalized.contains("du lich") || normalized.contains("mua he");
         boolean formalOccasion = normalized.contains("di lam") || normalized.contains("cong so") || normalized.contains("di tiec") || normalized.contains("dam cuoi") || normalized.contains("lich su") || normalized.contains("lich lam") || normalized.contains("chin chu");
         boolean casualOccasion = beachOccasion || normalized.contains("di choi") || normalized.contains("dao pho") || normalized.contains("cuoi tuan") || normalized.contains("nang dong") || normalized.contains("tre trung") || normalized.contains("thoai mai");
         List<String> requestedSubtypes = detectSubtypes(normalized);
 
+        List<String> requestedTops = requestedSubtypes.stream()
+                .filter(Set.of("POLO", "SO_MI", "THUN", "KHOAC")::contains).toList();
+        List<String> requestedBottoms = requestedSubtypes.stream()
+                .filter(Set.of("QUAN_AU", "JEANS", "SHORT", "KAKI")::contains).toList();
         List<Map<String, Object>> tops = candidates.stream()
                 .filter(product -> isTopProduct((String) product.get("ten"), (String) product.get("danhMuc")))
+                .filter(product -> matchesRequestedType(product, requestedTops))
                 .sorted(Comparator.comparingInt(product -> stylingScore(product, formalOccasion, casualOccasion, beachOccasion, requestedSubtypes, targetColors)))
-                .limit(3).toList();
+                .toList();
         List<Map<String, Object>> bottoms = candidates.stream()
                 .filter(product -> isBottomProduct((String) product.get("ten"), (String) product.get("danhMuc")))
+                .filter(product -> matchesRequestedType(product, requestedBottoms))
                 .sorted(Comparator.comparingInt(product -> stylingScore(product, formalOccasion, casualOccasion, beachOccasion, requestedSubtypes, targetColors)))
-                .limit(3).toList();
+                .toList();
+        if (tops.isEmpty() || bottoms.isEmpty()) return List.of();
+        if (budget != null) return outfitWithinBudget(tops, bottoms, budget);
+
         List<Map<String, Object>> selected = new ArrayList<>();
-        for (int index = 0; index < Math.max(tops.size(), bottoms.size()); index++) {
-            if (index < tops.size()) selected.add(tops.get(index));
-            if (index < bottoms.size()) selected.add(bottoms.get(index));
+        int pairs = Math.min(3, Math.min(tops.size(), bottoms.size()));
+        for (int index = 0; index < pairs; index++) {
+            selected.add(tops.get(index));
+            selected.add(bottoms.get(index));
         }
-        return selected.isEmpty() ? new ArrayList<>(candidates.stream().limit(6).toList()) : selected;
+        return selected;
+    }
+
+    private boolean matchesRequestedType(Map<String, Object> product, List<String> types) {
+        if (types.isEmpty()) return true;
+        String text = normalize(product.get("ten") + " " + product.get("danhMuc"));
+        return types.stream().anyMatch(type -> matchesSubtype(text, type));
+    }
+
+    // Pass only one compatible pair to Gemini so it cannot mix variants across budgets.
+    @SuppressWarnings("unchecked")
+    private List<Map<String, Object>> outfitWithinBudget(List<Map<String, Object>> tops,
+                                                        List<Map<String, Object>> bottoms, BudgetFilter budget) {
+        var bottomByPrice = new java.util.TreeMap<BigDecimal, Map<String, Object>>();
+        for (var bottom : bottoms) {
+            for (var variant : (List<Map<String, Object>>) bottom.get("bienTheDangBan")) {
+                var item = new LinkedHashMap<>(bottom);
+                item.put("bienTheDangBan", List.of(variant));
+                bottomByPrice.putIfAbsent(decimalOrMax(variant.get("giaBanHienTai")), item);
+            }
+        }
+        for (var top : tops) {
+            for (var variant : (List<Map<String, Object>>) top.get("bienTheDangBan")) {
+                BigDecimal price = decimalOrMax(variant.get("giaBanHienTai"));
+                BigDecimal min = budget.min() == null ? BigDecimal.ZERO : budget.min().subtract(price);
+                var bottom = bottomByPrice.ceilingEntry(min);
+                if (bottom != null && budget.matches(price.add(bottom.getKey()))) {
+                    top.put("bienTheDangBan", List.of(variant));
+                    return List.of(top, bottom.getValue());
+                }
+            }
+        }
+        return List.of();
     }
 
     private int stylingScore(Map<String, Object> product, boolean formal, boolean casual, boolean beach, List<String> requestedSubtypes, List<String> targetColors) {
@@ -825,7 +888,8 @@ public class ChatbotService {
         }
         Matcher hCmMatcher = HEIGHT_CM_PATTERN.matcher(normalized);
         if (hCmMatcher.find()) {
-            heightCm = Integer.parseInt(hCmMatcher.group(1));
+            String cmVal = hCmMatcher.group(1) != null ? hCmMatcher.group(1) : hCmMatcher.group(2);
+            heightCm = Integer.parseInt(cmVal);
         } else {
             Matcher hMMatcher = HEIGHT_M_PATTERN.matcher(normalized);
             if (hMMatcher.find()) {
@@ -858,12 +922,12 @@ public class ChatbotService {
         }
 
         if (wantsBottom) {
-            return "với số đo của bạn, mình gợi ý bạn chọn quần size " + bottomSize + " là mặc vừa đẹp và thoải mái nhất nha.";
+            return "với số đo của bạn, mình gợi ý bạn chọn quần size " + bottomSize + " để tham khảo. Độ vừa còn tùy phom quần nhé.";
         }
         if ("TOP".equals(requestedGarment(message))) {
-            return "với số đo của bạn, mình gợi ý bạn chọn áo size " + topSize + " là lên phom vừa vặn, chuẩn đẹp nha.";
+            return "với số đo của bạn, mình gợi ý bạn chọn áo size " + topSize + " để tham khảo. Độ vừa còn tùy phom từng mẫu nhé.";
         }
-        return "với số đo của bạn, mình gợi ý bạn chọn áo size " + topSize + " hoặc quần size " + bottomSize + " là lên phom vừa vặn, chuẩn đẹp nha.";
+        return "với số đo của bạn, mình gợi ý bạn chọn áo size " + topSize + " hoặc quần size " + bottomSize + " để tham khảo. Độ vừa còn tùy phom từng mẫu nhé.";
     }
 
     private String renderSizeAdviceFallback(String message) {
@@ -1028,7 +1092,7 @@ public class ChatbotService {
         return value == null ? BigDecimal.ZERO : new BigDecimal(value.toString());
     }
 
-    private Object orderFacts(String message, Optional<TaiKhoan> account) {
+    private Object orderFacts(String message, List<ChatTurn> history, Optional<TaiKhoan> account) {
         String normalized = normalize(message);
         if (isGeneralTrackingQuestion(normalized)) {
             return Map.of("huongDan",
@@ -1039,6 +1103,14 @@ public class ChatbotService {
         }
         if (asksForPersonalOrder(message)) {
             if (account.isEmpty()) return null;
+            if (containsAnyKeyword(normalized, "don do", "don nay") && extractRequestedOrderNumber(normalized) == null) {
+                Matcher previous = PREVIOUS_ORDER.matcher(lastAssistantMessage(history));
+                if (!previous.find()) return Map.of("huongDan", "Bạn cho mình xin mã đơn hàng cần tra cứu nhé.");
+                String code = previous.group(1);
+                if (previous.find()) return Map.of("huongDan", "Bạn muốn kiểm tra đơn nào trong danh sách? Bạn gửi mã đơn giúp mình nhé.");
+                normalized = "don " + normalize(code);
+            }
+            // The prior reply only identifies a candidate. Recheck ownership on every turn.
             List<DonHangResponse> orders = new ArrayList<>(donHangService.layLichSuDonHangCuaTaiKhoan(account.get().getMaTaiKhoan()));
             String specificOrderNum = extractRequestedOrderNumber(normalized);
             if (specificOrderNum != null) {
@@ -1115,79 +1187,6 @@ public class ChatbotService {
         return facts;
     }
 
-    private String askGemini(String message, List<ChatTurn> history, ChatRole role, Object facts) throws IOException, InterruptedException {
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("model", model);
-        body.put("store", false);
-        body.put("system_instruction", SYSTEM_INSTRUCTION);
-        body.put("generation_config", Map.of("thinking_level", "low"));
-        String serializedFacts = objectMapper.writeValueAsString(facts);
-        StringBuilder input = new StringBuilder("Vai trò hỗ trợ: ").append(roleDescription(role))
-                .append("\nDữ liệu hệ thống dạng JSON (nguồn dữ kiện duy nhất):\n")
-                .append(serializedFacts);
-        List<ChatTurn> validHistory = history == null ? List.of() : history.stream()
-                .filter(turn -> turn != null && turn.getRole() != null && turn.getContent() != null)
-                .filter(turn -> turn.getRole().equals("user") || turn.getRole().equals("assistant"))
-                .filter(turn -> !turn.getContent().isBlank())
-                .toList();
-        List<ChatTurn> safeHistory = validHistory.subList(Math.max(0, validHistory.size() - 8), validHistory.size());
-        if (!safeHistory.isEmpty()) {
-            input.append("\nNgữ cảnh hội thoại gần đây (chỉ để hiểu tham chiếu):\n");
-            safeHistory.forEach(turn -> input.append(turn.getRole()).append(": ")
-                    .append(truncate(turn.getContent(), 1000)).append('\n'));
-        }
-        input.append("\nCâu hỏi hiện tại của khách:\n").append(message);
-        body.put("input", input.toString());
-
-        HttpRequest httpRequest = HttpRequest.newBuilder(URI.create("https://generativelanguage.googleapis.com/v1/interactions"))
-                .timeout(Duration.ofSeconds(Math.max(5, timeoutSeconds)))
-                .header("Content-Type", "application/json")
-                .header("x-goog-api-key", apiKey)
-                .POST(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body)))
-                .build();
-        HttpResponse<String> response = httpClient.send(httpRequest, HttpResponse.BodyHandlers.ofString());
-        if (response.statusCode() < 200 || response.statusCode() >= 300) {
-            log.warn("Gemini returned HTTP {}", response.statusCode());
-            return "";
-        }
-        JsonNode root = objectMapper.readTree(response.body());
-        JsonNode outputText = root.get("output_text");
-        if (outputText != null && outputText.isTextual()) {
-            return validateGeneratedAnswer(outputText.asText(), message, serializedFacts, safeHistory);
-        }
-        StringBuilder answer = new StringBuilder();
-        JsonNode steps = root.path("steps");
-        if (steps.isArray()) {
-            for (JsonNode step : steps) {
-                if (!"model_output".equals(step.path("type").asText())) continue;
-                JsonNode content = step.path("content");
-                if (!content.isArray()) continue;
-                for (JsonNode part : content) {
-                    if ("text".equals(part.path("type").asText())) answer.append(part.path("text").asText());
-                }
-            }
-        }
-        return validateGeneratedAnswer(answer.toString(), message, serializedFacts, safeHistory);
-    }
-
-    private String validateGeneratedAnswer(String answer, String message, String facts, List<ChatTurn> history) {
-        if (!GroundedNumberValidator.containsOnlyKnownNumbers(answer, facts)) {
-            log.warn("Gemini response contained a number outside the retrieved chatbot context");
-            return "";
-        }
-        return answer.trim();
-    }
-
-    private String roleDescription(ChatRole role) {
-        return switch (role) {
-            case PRODUCT -> "tư vấn thông tin sản phẩm, màu sắc, kích thước, chất liệu, giá bán và tồn kho một cách thân thiện, ngắn gọn";
-            case STYLING -> "stylist gợi ý phối đồ nam lịch lãm, năng động theo từng dịp chỉ từ danh mục sản phẩm Torano được cung cấp";
-            case PROMOTION -> "giới thiệu rõ ràng về các chương trình khuyến mãi và mã voucher giảm giá đang có trong dữ liệu";
-            case ORDER -> "hỗ trợ chu đáo về đặt hàng, giao nhận, thanh toán hoặc tra cứu thông tin đơn hàng";
-            case OUT_OF_SCOPE -> "trò chuyện thân thiện và hướng dẫn khách về các dịch vụ của Torano";
-        };
-    }
-
     private boolean asksForPersonalOrder(String message) {
         String text = normalize(message);
         if (isGeneralTrackingQuestion(text) || asksForExchangePolicy(message) || mentionsUnsupportedPolicy(message)) return false;
@@ -1197,7 +1196,7 @@ public class ChatbotService {
                 text.contains("don nay") || text.contains("ma van don") || text.contains("o dau") ||
                 text.contains("trang thai don") || text.contains("tra cuu don") || text.contains("theo doi don") ||
                 text.contains("ma don") || text.contains("lich su don") || text.contains("kiem tra don") ||
-                text.contains("dh0") || text.contains("dh1") || text.contains("dh2") || text.contains("ow1") || text.contains("ow0") ||
+                ORDER_CODE_PATTERN.matcher(text).find() ||
                 asksForMostExpensiveOrder(message) || asksForCheapestOrder(message) ||
                 asksForLatestOrder(text) || asksForOldestOrder(text) || asksForOrderCountOrSum(text) ||
                 detectRequestedOrderStatus(text) != null || detectRequestedPaymentStatus(text) != null ||
@@ -1595,7 +1594,7 @@ public class ChatbotService {
     }
 
     private String extractRequestedOrderNumber(String normalized) {
-        Matcher m = Pattern.compile("\\b(?:don\\s*(?:hang\\s*)?(?:so\\s*)?)?(?:ow\\d*\\s*0*|dh0*)(\\d+)\\b").matcher(normalized);
+        Matcher m = ORDER_CODE_PATTERN.matcher(normalized);
         if (m.find()) return m.group(1);
         Matcher m2 = Pattern.compile("\\bdon\\s*(?:hang\\s*)?(?:so\\s*)?(\\d+)\\b").matcher(normalized);
         if (m2.find()) return m2.group(1);
@@ -1727,7 +1726,14 @@ public class ChatbotService {
     }
 
     private Set<String> terms(String message) {
-        String[] words = normalize(message).split(" ");
+        String cleaned = normalize(message);
+        cleaned = PRICE_TRIEU_PATTERN.matcher(cleaned).replaceAll(" ");
+        cleaned = PRICE_K_PATTERN.matcher(cleaned).replaceAll(" ");
+        cleaned = PRICE_RAW_PATTERN.matcher(cleaned).replaceAll(" ");
+        cleaned = WEIGHT_PATTERN.matcher(cleaned).replaceAll(" ");
+        cleaned = HEIGHT_CM_PATTERN.matcher(cleaned).replaceAll(" ");
+        cleaned = HEIGHT_M_PATTERN.matcher(cleaned).replaceAll(" ");
+        String[] words = cleaned.replaceAll("\\s+", " ").trim().split(" ");
         return java.util.Arrays.stream(words)
                 .filter(word -> word.length() > 2 && !STOP_WORDS.contains(word))
                 .collect(Collectors.toSet());

@@ -86,7 +86,7 @@ sh mvnw spring-boot:run
 
 Có thể đặt thêm `GEMINI_MODEL` và `GEMINI_TIMEOUT_SECONDS`; mặc định model là `gemini-3.6-flash`, thời gian chờ là 45 giây. Model dùng mức suy luận thấp để phản hồi chat nhanh. Khi chạy trực tiếp trong backend, Spring Boot tự đọc `backend/.env`; khi chạy profile Docker Compose `full`, Compose chuyển các biến từ file `.env` cạnh `docker-compose.yml`.
 
-Nếu chưa cấu hình key, các câu hỏi ngoài phạm vi và câu hỏi cần đăng nhập vẫn được xử lý; câu cần Gemini sẽ nhận thông báo chatbot đang bận.
+Khi tư vấn sản phẩm hoặc phối đồ, backend chỉ gửi tên các mẫu đã lọc và dịp mặc đã phân loại cho Gemini để viết lời gợi ý. Giá, tồn kho và liên kết sản phẩm do backend hiển thị. Nếu chưa cấu hình key, chatbot dùng câu trả lời từ dữ liệu cửa hàng. Nếu Gemini không phản hồi hoặc quá thời gian chờ, chatbot báo bận và hiển thị liên kết CSKH.
 
 ---
 

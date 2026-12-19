@@ -13,6 +13,8 @@ public class ChatIntentClassifier {
 
     private static final Pattern PRODUCT_CODE = Pattern.compile(
             "\\b(?:hstp|hstb|hatb|hsts|habf|habt|habi|gwcw|gwbw|gabj|hssb|gsbw|fsbk|gwcp|gwcf|gwcu|gaal|hsbk)\\d+\\b");
+    private static final Pattern VOUCHER_CODE = Pattern.compile(
+            "\\b(?:torano|giam)\\d+[a-z]*\\b|\\bma [a-z][a-z0-9]*\\d[a-z0-9]* (?:dung|ap dung) cho don\\b");
     private static final Pattern ORDER_CODE = Pattern.compile("\\b(?:dh\\d+|ow[01]\\d*|don (?:so )?\\d+)\\b");
     private static final Pattern BUDGET = Pattern.compile("\\b(?:duoi|tren|khoang|tam) \\d");
     private static final Pattern MEASUREMENTS = Pattern.compile("\\b(?:\\d{2,3}kg|1?m[4-9]\\d?|size(?:xxl|xl|l|m|s|\\d{2}))\\b");
@@ -28,6 +30,7 @@ public class ChatIntentClassifier {
                 || (containsAny(normalized, "hop voi") && !containsAny(normalized, "phu hop voi toi"))) {
             return ChatRole.STYLING;
         }
+        if (VOUCHER_CODE.matcher(normalized).find()) return ChatRole.PROMOTION;
         if (containsAny(normalized,
                 "khuyen mai", "voucher", "coupon", "ma giam", "ma nao", "uu dai",
                 "giam gia", "sale", "deal", "ap ma", "dung ma", "ap dung ma",

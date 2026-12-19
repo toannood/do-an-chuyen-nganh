@@ -446,6 +446,11 @@ class ChatbotServiceTest {
         ChatbotResponse r18 = service.reply(req("Có thanh toán khi nhận hàng không?"), null);
         assertTrue(r18.message().contains("COD"));
 
+        ChatbotResponse cod = service.reply(req("Shop có giao hàng COD không?"), null);
+        assertTrue(cod.message().contains("COD") && !cod.message().contains("Phí ship"));
+        ChatbotResponse combined = service.reply(req("Có COD và phí giao hàng bao nhiêu?"), null);
+        assertTrue(combined.message().contains("COD") && combined.message().contains("30.000đ"));
+
         ChatbotResponse r19 = service.reply(req("Phí vận chuyển hiện tại là bao nhiêu?"), null);
         assertTrue(r19.message().contains("30.000đ"));
 

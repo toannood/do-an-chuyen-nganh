@@ -37,7 +37,7 @@ class GeminiAdviceClient {
     @Autowired
     GeminiAdviceClient(@Value("${gemini.api-key:}") String apiKey,
                        @Value("${gemini.model}") String model,
-                       @Value("${gemini.timeout-seconds:45}") int seconds) {
+                       @Value("${gemini.timeout-seconds:3}") int seconds) {
         this(apiKey, model, seconds, HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build());
     }
 

@@ -39,7 +39,7 @@ cloudinary:
 gemini:
   api-key: ${GEMINI_API_KEY:}
   model: ${GEMINI_MODEL:gemini-3.6-flash}
-  timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:45}
+  timeout-seconds: ${GEMINI_TIMEOUT_SECONDS:3}
 
 jwt:
   secretKey: ${JWT_SECRET_KEY:dev-only-secret-key-do-not-use-in-production-must-be-at-least-64-chars-long-for-hs512}

@@ -1,0 +1,35 @@
+$kind: http-request
+name: TC38.1 - Phương thức thanh toán
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Torano hiện hỗ trợ thanh toán bằng những phương thức nào?",
+      "history": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC38.1 - Phương thức thanh toán", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("ORDER");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/COD/);
+        pm.expect(m).to.match(/VietQR/i);
+        pm.expect(m).to.match(/VNPAY/i);
+        pm.expect(m).to.match(/Visa/i);
+      });
+    language: text/javascript
+order: 1000

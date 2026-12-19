@@ -1,0 +1,36 @@
+$kind: http-request
+name: TC31.1 - Hỏi giá HSTP904
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Giá hiện tại của mẫu Áo polo trơn bo kẻ HSTP904 là bao nhiêu?",
+      "history": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC31.1 - Hỏi giá HSTP904", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("PRODUCT");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/HSTP904/);
+        pm.expect(m).to.match(/359\.200đ/);
+        const h = [];
+        h.push({role:"user",content:"Giá hiện tại của mẫu Áo polo trơn bo kẻ HSTP904 là bao nhiêu?"},{role:"assistant",content:m});
+        pm.variables.set("uc02_history",JSON.stringify(h.slice(-8)));
+      });
+    language: text/javascript
+order: 12000

@@ -1,0 +1,33 @@
+$kind: http-request
+name: TC28.2 - Biến thể không có
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Màu Hồng, size 5XL của mẫu HSTP904 còn hàng không?",
+      "history": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC28.2 - Biến thể không có", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("PRODUCT");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.match(/^(mailto:|https?:|tel:).+/);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/chưa tìm thấy|không có|hết hàng/i);
+        pm.expect(m).to.match(/thử chọn/i);
+      });
+    language: text/javascript
+order: 6000

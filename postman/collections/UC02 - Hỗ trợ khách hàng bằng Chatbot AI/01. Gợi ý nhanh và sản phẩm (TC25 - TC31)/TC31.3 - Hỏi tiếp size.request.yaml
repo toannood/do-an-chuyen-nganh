@@ -1,0 +1,51 @@
+$kind: http-request
+name: TC31.3 - Hỏi tiếp size
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Size nào còn hàng?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Giá hiện tại của mẫu Áo polo trơn bo kẻ HSTP904 là bao nhiêu?"
+        },
+        {
+          "role": "assistant",
+          "content": ""
+        }
+      ]
+    }
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    code: |-
+      const body = JSON.parse(pm.request.body.raw);
+      body.history = JSON.parse(pm.variables.get("uc02_history"));
+      pm.request.body.update(JSON.stringify(body));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("TC31.3 - Hỏi tiếp size", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("PRODUCT");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/HSTP904/);
+        pm.expect(m).to.match(/size.*M/i);
+        const h = JSON.parse(pm.variables.get("uc02_history"));
+        h.push({role:"user",content:"Size nào còn hàng?"},{role:"assistant",content:m});
+        pm.variables.set("uc02_history",JSON.stringify(h.slice(-8)));
+      });
+    language: text/javascript
+order: 14000

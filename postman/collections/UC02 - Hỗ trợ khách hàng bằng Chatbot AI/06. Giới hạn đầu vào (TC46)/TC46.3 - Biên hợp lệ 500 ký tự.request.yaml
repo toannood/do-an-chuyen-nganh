@@ -1,0 +1,32 @@
+$kind: http-request
+name: TC46.3 - Biên hợp lệ 500 ký tự
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "history": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC46.3 - Biên hợp lệ 500 ký tự", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("OUT_OF_SCOPE");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.match(/^(mailto:|https?:|tel:).+/);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/ngoài phạm vi/i);
+      });
+    language: text/javascript
+order: 3000

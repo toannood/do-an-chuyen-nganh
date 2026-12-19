@@ -1,0 +1,35 @@
+$kind: http-request
+name: TC33 - Phối đồ đi làm
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Gợi ý phối đồ đi làm lịch sự, trẻ trung tông trung tính",
+      "history": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC33 - Phối đồ đi làm", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("STYLING");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/áo/i);
+        pm.expect(m).to.match(/quần/i);
+        pm.expect(m).to.match(/còn hàng[\s\S]*còn hàng/i);
+        pm.expect(m).to.match(/\/san-pham\/\d+[\s\S]*\/san-pham\/\d+/);
+      });
+    language: text/javascript
+order: 2000

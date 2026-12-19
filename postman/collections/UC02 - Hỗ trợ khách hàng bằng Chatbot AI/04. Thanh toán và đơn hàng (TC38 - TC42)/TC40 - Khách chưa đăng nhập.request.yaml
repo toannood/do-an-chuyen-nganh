@@ -1,0 +1,33 @@
+$kind: http-request
+name: TC40 - Khách chưa đăng nhập
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Đơn của tôi đang ở đâu?",
+      "history": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC40 - Khách chưa đăng nhập", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("ORDER");
+        pm.expect(d.loginRequired).to.equal(true);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/đăng nhập/i);
+        pm.expect(m).to.match(/^(?![\s\S]*Đơn #)/i);
+      });
+    language: text/javascript
+order: 5000

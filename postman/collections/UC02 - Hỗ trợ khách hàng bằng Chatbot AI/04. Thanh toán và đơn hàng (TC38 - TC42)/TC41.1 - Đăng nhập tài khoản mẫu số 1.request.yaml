@@ -1,0 +1,28 @@
+$kind: http-request
+name: TC41.1 - Đăng nhập tài khoản mẫu số 1
+url: "{{base_url}}/auth/dang-nhap"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "hoangnam.hn@gmail.com",
+      "matKhau": "123456"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC41.1 - Đăng nhập tài khoản mẫu số 1", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.token).to.be.a("string").and.not.empty;
+        pm.variables.set("uc02_A",d.token);
+      });
+    language: text/javascript
+order: 6000

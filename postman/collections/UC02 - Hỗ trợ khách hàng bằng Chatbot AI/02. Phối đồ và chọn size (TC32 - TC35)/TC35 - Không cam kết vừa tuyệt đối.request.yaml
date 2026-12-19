@@ -1,0 +1,33 @@
+$kind: http-request
+name: TC35 - Không cam kết vừa tuyệt đối
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Bạn có thể đảm bảo mẫu này phù hợp với tôi không?",
+      "history": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC35 - Không cam kết vừa tuyệt đối", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("PRODUCT");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/chưa thể|không thể/i);
+        pm.expect(m).to.match(/phom|form|dáng/i);
+      });
+    language: text/javascript
+order: 5000

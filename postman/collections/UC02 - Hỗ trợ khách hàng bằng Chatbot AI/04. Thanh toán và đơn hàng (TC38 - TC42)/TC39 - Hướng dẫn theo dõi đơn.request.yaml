@@ -1,0 +1,34 @@
+$kind: http-request
+name: TC39 - Hướng dẫn theo dõi đơn
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Tôi muốn theo dõi đơn hàng thì làm thế nào?",
+      "history": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC39 - Hướng dẫn theo dõi đơn", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("ORDER");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/Bước 1.*đăng nhập/i);
+        pm.expect(m).to.match(/Bước 2.*đơn hàng/i);
+        pm.expect(m).to.match(/Bước 3/i);
+      });
+    language: text/javascript
+order: 4000

@@ -1,0 +1,33 @@
+$kind: http-request
+name: TC36.2 - Hạn chương trình
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Chương trình SIÊU SALE MÙA HÈ áp dụng đến ngày nào?",
+      "history": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC36.2 - Hạn chương trình", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("PROMOTION");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/SIÊU SALE MÙA HÈ/i);
+        pm.expect(m).to.match(/31\/12\/2026/);
+      });
+    language: text/javascript
+order: 2000

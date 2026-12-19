@@ -1,0 +1,35 @@
+$kind: http-request
+name: TC41.3 - Từ chối đơn tài khoản khác
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Đơn hàng OW1-000014 đang ở đâu?",
+      "history": []
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{uc02_A}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC41.3 - Từ chối đơn tài khoản khác", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("ORDER");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/chưa thấy|không tìm thấy/i);
+        pm.expect(m).to.match(/^(?![\s\S]*(OW1-000014|Đơn #|Tổng:|Ngày đặt:))/i);
+      });
+    language: text/javascript
+order: 8000

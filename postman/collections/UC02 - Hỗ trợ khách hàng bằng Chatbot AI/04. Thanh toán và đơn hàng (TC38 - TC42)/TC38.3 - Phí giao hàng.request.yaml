@@ -1,0 +1,34 @@
+$kind: http-request
+name: TC38.3 - Phí giao hàng
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Torano đang có những phương thức giao hàng nào? Phí vận chuyển hiện tại là bao nhiêu?",
+      "history": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC38.3 - Phí giao hàng", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("ORDER");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/tiêu chuẩn.*30\.000đ/i);
+        pm.expect(m).to.match(/hỏa tốc.*50\.000đ/i);
+        pm.expect(m).to.match(/tiết kiệm.*25\.000đ/i);
+      });
+    language: text/javascript
+order: 3000

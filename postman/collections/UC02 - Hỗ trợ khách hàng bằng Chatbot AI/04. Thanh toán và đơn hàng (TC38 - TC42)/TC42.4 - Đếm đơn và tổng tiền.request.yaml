@@ -1,0 +1,35 @@
+$kind: http-request
+name: TC42.4 - Đếm đơn và tổng tiền
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "tôi đã đặt bao nhiêu đơn hàng",
+      "history": []
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{uc02_A}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC42.4 - Đếm đơn và tổng tiền", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("ORDER");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/5 đơn hàng/i);
+        pm.expect(m).to.match(/3\.826\.200đ/);
+      });
+    language: text/javascript
+order: 12000

@@ -1,0 +1,33 @@
+$kind: http-request
+name: TC34.1 - Chọn size 68kg
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Bạn có thể tư vấn size nếu tôi cao 1m72, nặng 68kg không?",
+      "history": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC34.1 - Chọn size 68kg", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("PRODUCT");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/áo size L\b/i);
+        pm.expect(m).to.match(/quần size 31/i);
+      });
+    language: text/javascript
+order: 3000

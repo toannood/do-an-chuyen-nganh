@@ -1,0 +1,35 @@
+$kind: http-request
+name: TC29 - Polo đen dưới 500k
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Có mẫu áo polo nào màu Đen, giá dưới 500k không?",
+      "history": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC29 - Polo đen dưới 500k", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("PRODUCT");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.include("HSTP904");
+        const prices = m.match(/[0-9.]+đ/g) || [];
+        pm.expect(prices).not.to.be.empty;
+        prices.forEach(p => pm.expect(Number(p.replace(/[^0-9]/g, ""))).to.be.below(500000));
+      });
+    language: text/javascript
+order: 7000

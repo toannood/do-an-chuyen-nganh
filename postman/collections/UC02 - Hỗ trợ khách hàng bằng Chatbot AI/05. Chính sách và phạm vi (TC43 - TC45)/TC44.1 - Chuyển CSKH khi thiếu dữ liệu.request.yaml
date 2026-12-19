@@ -1,0 +1,32 @@
+$kind: http-request
+name: TC44.1 - Chuyển CSKH khi thiếu dữ liệu
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Torano có bảo hành sản phẩm không?",
+      "history": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC44.1 - Chuyển CSKH khi thiếu dữ liệu", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("ORDER");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.match(/^(mailto:|https?:|tel:).+/);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.include("chưa có dữ liệu"); pm.expect(d.contactUrl).to.equal("mailto:cskh@torano.vn");
+      });
+    language: text/javascript
+order: 4000

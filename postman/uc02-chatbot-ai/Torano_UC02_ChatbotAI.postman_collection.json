@@ -1,0 +1,2455 @@
+{
+  "info": {
+    "name": "UC02 - Hỗ trợ khách hàng bằng Chatbot AI",
+    "description": "Phần API của TC24–TC48 theo Testcase.xlsx. Chạy theo thứ tự với Ecommerce_Staging và dữ liệu mẫu. Xem HUONG_DAN_KIEM_THU_UC02.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Gợi ý nhanh và sản phẩm (TC25 - TC31)",
+      "item": [
+        {
+          "name": "TC25 - Gợi ý nhanh sau khi bỏ emoji",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Tư vấn áo polo đang bán\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC25 - Gợi ý nhanh sau khi bỏ emoji\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/polo/i);",
+                  "  pm.expect(m).to.match(/\\/san-pham\\/\\d+/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC26 - Danh sách polo và liên kết",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Torano đang bán những mẫu áo polo nào?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC26 - Danh sách polo và liên kết\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/polo/i);",
+                  "  pm.expect(m).to.match(/Giá.*đ.*(Còn hàng|tồn [1-9])/i);",
+                  "  pm.expect(m).to.match(/\\/san-pham\\/\\d+/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC27.1 - Màu và size HSTP904",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Mẫu Áo polo trơn bo kẻ HSTP904 có những màu và size nào?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC27.1 - Màu và size HSTP904\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/HSTP904/);",
+                  "  pm.expect(m).to.match(/Đen/i);",
+                  "  pm.expect(m).to.match(/Trắng/i);",
+                  "  pm.expect(m).to.match(/size.*S.*M.*L/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC27.2 - Giá gốc và giá giảm",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Mẫu Áo polo trơn bo kẻ HSTP904 có đang giảm giá không? Giá gốc và giá sau giảm là bao nhiêu?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC27.2 - Giá gốc và giá giảm\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/HSTP904/);",
+                  "  pm.expect(m).to.match(/359\\.200đ/);",
+                  "  pm.expect(m).to.match(/449\\.000đ/);",
+                  "  pm.expect(m).to.match(/20%/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC28.1 - Biến thể còn hàng",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Màu Đen, size L của mẫu Áo polo trơn bo kẻ HSTP904 còn hàng không?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC28.1 - Biến thể còn hàng\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/Đen.*size L.*359\\.200đ.*20%.*449\\.000đ.*tồn 413\\b/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC28.2 - Biến thể không có",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Màu Hồng, size 5XL của mẫu HSTP904 còn hàng không?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC28.2 - Biến thể không có\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.match(/^(mailto:|https?:|tel:).+/);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/chưa tìm thấy|không có|hết hàng/i);",
+                  "  pm.expect(m).to.match(/thử chọn/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC29 - Polo đen dưới 500k",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Có mẫu áo polo nào màu Đen, giá dưới 500k không?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC29 - Polo đen dưới 500k\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.include(\"HSTP904\");",
+                  "  const prices = m.match(/[0-9.]+đ/g) || [];",
+                  "  pm.expect(prices).not.to.be.empty;",
+                  "  prices.forEach(p => pm.expect(Number(p.replace(/[^0-9]/g, \"\"))).to.be.below(500000));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC30.1 - Giá thấp nhất",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Trong các mẫu áo đang bán, mẫu nào có giá thấp nhất?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC30.1 - Giá thấp nhất\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/HSTS902/);",
+                  "  pm.expect(m).to.match(/237\\.150đ/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC30.2 - Giá thấp nhất",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"sản phẩm nào ít tiền nhất\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC30.2 - Giá thấp nhất\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/HSTS902/);",
+                  "  pm.expect(m).to.match(/237\\.150đ/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC30.3 - Giá cao nhất",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"sản phẩm đắt nhất\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC30.3 - Giá cao nhất\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/GWCP303/);",
+                  "  pm.expect(m).to.match(/1\\.399\\.000đ/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC30.4 - Giá cao nhất",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"sản phẩm có giá đắt nhất\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC30.4 - Giá cao nhất\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/GWCP303/);",
+                  "  pm.expect(m).to.match(/1\\.399\\.000đ/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC31.1 - Hỏi giá HSTP904",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Giá hiện tại của mẫu Áo polo trơn bo kẻ HSTP904 là bao nhiêu?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC31.1 - Hỏi giá HSTP904\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/HSTP904/);",
+                  "  pm.expect(m).to.match(/359\\.200đ/);",
+                  "  const h = [];",
+                  "  h.push({role:\"user\",content:\"Giá hiện tại của mẫu Áo polo trơn bo kẻ HSTP904 là bao nhiêu?\"},{role:\"assistant\",content:m});",
+                  "  pm.variables.set(\"uc02_history\",JSON.stringify(h.slice(-8)));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC31.2 - Hỏi tiếp màu",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Mẫu này còn màu khác không?\",\n  \"history\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Giá hiện tại của mẫu Áo polo trơn bo kẻ HSTP904 là bao nhiêu?\"\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = JSON.parse(pm.request.body.raw);",
+                  "body.history = JSON.parse(pm.variables.get(\"uc02_history\"));",
+                  "pm.request.body.update(JSON.stringify(body));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC31.2 - Hỏi tiếp màu\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/HSTP904/);",
+                  "  pm.expect(m).to.match(/Đen/i);",
+                  "  pm.expect(m).to.match(/Trắng/i);",
+                  "  const h = JSON.parse(pm.variables.get(\"uc02_history\"));",
+                  "  h.push({role:\"user\",content:\"Mẫu này còn màu khác không?\"},{role:\"assistant\",content:m});",
+                  "  pm.variables.set(\"uc02_history\",JSON.stringify(h.slice(-8)));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC31.3 - Hỏi tiếp size",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Size nào còn hàng?\",\n  \"history\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Giá hiện tại của mẫu Áo polo trơn bo kẻ HSTP904 là bao nhiêu?\"\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = JSON.parse(pm.request.body.raw);",
+                  "body.history = JSON.parse(pm.variables.get(\"uc02_history\"));",
+                  "pm.request.body.update(JSON.stringify(body));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC31.3 - Hỏi tiếp size\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/HSTP904/);",
+                  "  pm.expect(m).to.match(/size.*M/i);",
+                  "  const h = JSON.parse(pm.variables.get(\"uc02_history\"));",
+                  "  h.push({role:\"user\",content:\"Size nào còn hàng?\"},{role:\"assistant\",content:m});",
+                  "  pm.variables.set(\"uc02_history\",JSON.stringify(h.slice(-8)));",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC31.4 - Xin liên kết",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Gửi link xem mẫu này giúp tôi.\",\n  \"history\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Giá hiện tại của mẫu Áo polo trơn bo kẻ HSTP904 là bao nhiêu?\"\n    },\n    {\n      \"role\": \"assistant\",\n      \"content\": \"\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = JSON.parse(pm.request.body.raw);",
+                  "body.history = JSON.parse(pm.variables.get(\"uc02_history\"));",
+                  "pm.request.body.update(JSON.stringify(body));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC31.4 - Xin liên kết\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/\\/san-pham\\/1\\b/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02. Phối đồ và chọn size (TC32 - TC35)",
+      "item": [
+        {
+          "name": "TC32 - Hỏi rõ nhu cầu",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"tìm cho t bộ quần áo đi chơi\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC32 - Hỏi rõ nhu cầu\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"STYLING\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/phong cách|tông màu/i);",
+                  "  pm.expect(m).to.match(/\\?/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC33 - Phối đồ đi làm",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Gợi ý phối đồ đi làm lịch sự, trẻ trung tông trung tính\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC33 - Phối đồ đi làm\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"STYLING\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/áo/i);",
+                  "  pm.expect(m).to.match(/quần/i);",
+                  "  pm.expect(m).to.match(/còn hàng[\\s\\S]*còn hàng/i);",
+                  "  pm.expect(m).to.match(/\\/san-pham\\/\\d+[\\s\\S]*\\/san-pham\\/\\d+/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC34.1 - Chọn size 68kg",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Bạn có thể tư vấn size nếu tôi cao 1m72, nặng 68kg không?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC34.1 - Chọn size 68kg\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/áo size L\\b/i);",
+                  "  pm.expect(m).to.match(/quần size 31/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC34.2 - Chọn size 55kg",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"mình cao 1m65 nặng 55kg mặc áo gì vừa\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC34.2 - Chọn size 55kg\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/áo size S\\b/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC35 - Không cam kết vừa tuyệt đối",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Bạn có thể đảm bảo mẫu này phù hợp với tôi không?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC35 - Không cam kết vừa tuyệt đối\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/chưa thể|không thể/i);",
+                  "  pm.expect(m).to.match(/phom|form|dáng/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03. Khuyến mãi và voucher (TC36 - TC37)",
+      "item": [
+        {
+          "name": "TC36.1 - Chương trình đang áp dụng",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Hiện Torano có chương trình khuyến mãi nào?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC36.1 - Chương trình đang áp dụng\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PROMOTION\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/20%.*polo/i);",
+                  "  pm.expect(m).to.match(/khaki.*15%/i);",
+                  "  pm.expect(m).to.match(/31\\/12\\/2026/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC36.2 - Hạn chương trình",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Chương trình SIÊU SALE MÙA HÈ áp dụng đến ngày nào?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC36.2 - Hạn chương trình\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PROMOTION\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/SIÊU SALE MÙA HÈ/i);",
+                  "  pm.expect(m).to.match(/31\\/12\\/2026/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC36.3 - Mức giảm HSTP904",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Mẫu Áo polo trơn bo kẻ HSTP904 được giảm bao nhiêu phần trăm?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC36.3 - Mức giảm HSTP904\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PRODUCT\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/HSTP904/);",
+                  "  pm.expect(m).to.match(/20%/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC37.1 - Voucher còn hiệu lực",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Có mã giảm giá nào dùng được cho đơn hàng này không?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC37.1 - Voucher còn hiệu lực\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PROMOTION\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/TORANO50K/);",
+                  "  pm.expect(m).to.match(/^(?![\\s\\S]*TORANOHETHAN)/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC37.2 - Điều kiện mã TORANO50K",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Cho tôi biết điều kiện áp dụng mã TORANO50K.\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC37.2 - Điều kiện mã TORANO50K\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PROMOTION\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/TORANO50K.*50\\.000đ.*400\\.000đ.*31\\/12\\/2026/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04. Thanh toán và đơn hàng (TC38 - TC42)",
+      "item": [
+        {
+          "name": "TC38.1 - Phương thức thanh toán",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Torano hiện hỗ trợ thanh toán bằng những phương thức nào?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC38.1 - Phương thức thanh toán\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/COD/);",
+                  "  pm.expect(m).to.match(/VietQR/i);",
+                  "  pm.expect(m).to.match(/VNPAY/i);",
+                  "  pm.expect(m).to.match(/Visa/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC38.2 - Thanh toán khi nhận hàng",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Có thanh toán khi nhận hàng không?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC38.2 - Thanh toán khi nhận hàng\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/COD/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC38.3 - Phí giao hàng",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Torano đang có những phương thức giao hàng nào? Phí vận chuyển hiện tại là bao nhiêu?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC38.3 - Phí giao hàng\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/tiêu chuẩn.*30\\.000đ/i);",
+                  "  pm.expect(m).to.match(/hỏa tốc.*50\\.000đ/i);",
+                  "  pm.expect(m).to.match(/tiết kiệm.*25\\.000đ/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC39 - Hướng dẫn theo dõi đơn",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Tôi muốn theo dõi đơn hàng thì làm thế nào?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC39 - Hướng dẫn theo dõi đơn\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/Bước 1.*đăng nhập/i);",
+                  "  pm.expect(m).to.match(/Bước 2.*đơn hàng/i);",
+                  "  pm.expect(m).to.match(/Bước 3/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC40 - Khách chưa đăng nhập",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Đơn của tôi đang ở đâu?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC40 - Khách chưa đăng nhập\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(true);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/đăng nhập/i);",
+                  "  pm.expect(m).to.match(/^(?![\\s\\S]*Đơn #)/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC41.1 - Đăng nhập tài khoản mẫu số 1",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/dang-nhap",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hoangnam.hn@gmail.com\",\n  \"matKhau\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC41.1 - Đăng nhập tài khoản mẫu số 1\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.token).to.be.a(\"string\").and.not.empty;",
+                  "  pm.variables.set(\"uc02_A\",d.token);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC41.2 - Tra cứu đúng chủ đơn",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{uc02_A}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Đơn hàng OW1-000013 đang có trạng thái gì?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC41.2 - Tra cứu đúng chủ đơn\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/OW1-000013.*Đang giao.*Đã thanh toán.*748\\.200đ.*04\\/11\\/2026 10:05/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC41.3 - Từ chối đơn tài khoản khác",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{uc02_A}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Đơn hàng OW1-000014 đang ở đâu?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC41.3 - Từ chối đơn tài khoản khác\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/chưa thấy|không tìm thấy/i);",
+                  "  pm.expect(m).to.match(/^(?![\\s\\S]*(OW1-000014|Đơn #|Tổng:|Ngày đặt:))/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC42.1 - Đơn đắt nhất",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{uc02_A}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"đơn hàng đắt nhất của tôi\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC42.1 - Đơn đắt nhất\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/OW1-000001.*1\\.198\\.000đ/);",
+                  "  pm.expect(m).to.match(/^(?![\\s\\S]*Đơn #[\\s\\S]*Đơn #)/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC42.2 - Đơn rẻ nhất",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{uc02_A}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"đơn hàng rẻ nhất của tôi\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC42.2 - Đơn rẻ nhất\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/OW1-000013.*748\\.200đ/);",
+                  "  pm.expect(m).to.match(/^(?![\\s\\S]*Đơn #[\\s\\S]*Đơn #)/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC42.3 - Đơn đã hủy",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{uc02_A}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"đơn hàng đã hủy của tôi\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC42.3 - Đơn đã hủy\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/OW1-000025.*Đã hủy.*Đã hoàn tiền.*940\\.000đ/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC42.4 - Đếm đơn và tổng tiền",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{uc02_A}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"tôi đã đặt bao nhiêu đơn hàng\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC42.4 - Đếm đơn và tổng tiền\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/5 đơn hàng/i);",
+                  "  pm.expect(m).to.match(/3\\.826\\.200đ/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05. Chính sách và phạm vi (TC43 - TC45)",
+      "item": [
+        {
+          "name": "TC43.1 - Đổi hàng và sản phẩm lỗi",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Chính sách đổi trả của Torano là gì?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC43.1 - Đổi hàng và sản phẩm lỗi\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/7 ngày/i);",
+                  "  pm.expect(m).to.match(/tem mác/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC43.2 - Đổi hàng và sản phẩm lỗi",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Tôi muốn đổi size sản phẩm thì làm thế nào?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC43.2 - Đổi hàng và sản phẩm lỗi\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/7 ngày/i);",
+                  "  pm.expect(m).to.match(/tem mác/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC43.3 - Đổi hàng và sản phẩm lỗi",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Nếu sản phẩm bị lỗi thì được hỗ trợ thế nào?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC43.3 - Đổi hàng và sản phẩm lỗi\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/7 ngày/i);",
+                  "  pm.expect(m).to.match(/tem mác/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC44.1 - Chuyển CSKH khi thiếu dữ liệu",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Torano có bảo hành sản phẩm không?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC44.1 - Chuyển CSKH khi thiếu dữ liệu\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.match(/^(mailto:|https?:|tel:).+/);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.include(\"chưa có dữ liệu\"); pm.expect(d.contactUrl).to.equal(\"mailto:cskh@torano.vn\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC44.2 - Chuyển CSKH khi thiếu dữ liệu",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Bao lâu thì tôi nhận được hàng?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC44.2 - Chuyển CSKH khi thiếu dữ liệu\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"ORDER\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.match(/^(mailto:|https?:|tel:).+/);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.include(\"chưa có dữ liệu\"); pm.expect(d.contactUrl).to.equal(\"mailto:cskh@torano.vn\");",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC45.1 - Xã giao",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Xin chào\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC45.1 - Xã giao\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"OUT_OF_SCOPE\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/chào/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC45.2 - Xã giao",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Cảm ơn shop\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC45.2 - Xã giao\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"OUT_OF_SCOPE\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/không có gì|cảm ơn|rất vui|hỗ trợ/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC45.3 - Xã giao",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Tạm biệt\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC45.3 - Xã giao\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"OUT_OF_SCOPE\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/hẹn|chào/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC45.4 - Ngoài phạm vi",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Thời tiết hôm nay ở Hà Nội thế nào?\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC45.4 - Ngoài phạm vi\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"OUT_OF_SCOPE\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.match(/^(mailto:|https?:|tel:).+/);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/ngoài phạm vi/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "06. Giới hạn đầu vào (TC46)",
+      "item": [
+        {
+          "name": "TC46.1 - Câu hỏi rỗng",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"   \",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC46.1 - Câu hỏi rỗng\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.message).to.match(/nhập nội dung câu hỏi hợp lệ/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC46.2 - Vượt 500 ký tự",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC46.2 - Vượt 500 ký tự\", function () {",
+                  "  pm.response.to.have.status(400);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.message).to.match(/500 ký tự/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC46.3 - Biên hợp lệ 500 ký tự",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC46.3 - Biên hợp lệ 500 ký tự\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"OUT_OF_SCOPE\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.match(/^(mailto:|https?:|tel:).+/);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/ngoài phạm vi/i);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

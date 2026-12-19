@@ -1,2 +1,2 @@
 $kind: collection
-description: "Khung trống cho Use Case 02 - Hỗ trợ khách hàng bằng Chatbot AI (Phụ trách: Hồ Công Huy)."
+description: Phần API của TC24–TC48 theo Testcase.xlsx. Chạy theo thứ tự với Ecommerce_Staging và dữ liệu mẫu. Xem HUONG_DAN_KIEM_THU_UC02.md.

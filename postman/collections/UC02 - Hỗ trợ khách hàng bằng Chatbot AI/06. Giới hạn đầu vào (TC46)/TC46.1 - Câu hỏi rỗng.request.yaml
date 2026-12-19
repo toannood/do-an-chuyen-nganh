@@ -1,0 +1,25 @@
+$kind: http-request
+name: TC46.1 - Câu hỏi rỗng
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "   ",
+      "history": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC46.1 - Câu hỏi rỗng", function () {
+        pm.response.to.have.status(400);
+        const res = pm.response.json();
+        pm.expect(res.message).to.match(/nhập nội dung câu hỏi hợp lệ/i);
+      });
+    language: text/javascript
+order: 1000

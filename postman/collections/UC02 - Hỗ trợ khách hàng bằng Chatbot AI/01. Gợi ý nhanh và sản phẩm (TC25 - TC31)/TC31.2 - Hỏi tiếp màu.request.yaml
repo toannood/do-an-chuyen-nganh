@@ -1,0 +1,52 @@
+$kind: http-request
+name: TC31.2 - Hỏi tiếp màu
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Mẫu này còn màu khác không?",
+      "history": [
+        {
+          "role": "user",
+          "content": "Giá hiện tại của mẫu Áo polo trơn bo kẻ HSTP904 là bao nhiêu?"
+        },
+        {
+          "role": "assistant",
+          "content": ""
+        }
+      ]
+    }
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    code: |-
+      const body = JSON.parse(pm.request.body.raw);
+      body.history = JSON.parse(pm.variables.get("uc02_history"));
+      pm.request.body.update(JSON.stringify(body));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("TC31.2 - Hỏi tiếp màu", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("PRODUCT");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/HSTP904/);
+        pm.expect(m).to.match(/Đen/i);
+        pm.expect(m).to.match(/Trắng/i);
+        const h = JSON.parse(pm.variables.get("uc02_history"));
+        h.push({role:"user",content:"Mẫu này còn màu khác không?"},{role:"assistant",content:m});
+        pm.variables.set("uc02_history",JSON.stringify(h.slice(-8)));
+      });
+    language: text/javascript
+order: 13000

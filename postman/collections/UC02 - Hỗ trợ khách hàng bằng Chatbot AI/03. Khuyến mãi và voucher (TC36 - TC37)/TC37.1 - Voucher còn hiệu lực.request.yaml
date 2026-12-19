@@ -1,0 +1,33 @@
+$kind: http-request
+name: TC37.1 - Voucher còn hiệu lực
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Có mã giảm giá nào dùng được cho đơn hàng này không?",
+      "history": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("TC37.1 - Voucher còn hiệu lực", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("PROMOTION");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/TORANO50K/);
+        pm.expect(m).to.match(/^(?![\s\S]*TORANOHETHAN)/);
+      });
+    language: text/javascript
+order: 4000

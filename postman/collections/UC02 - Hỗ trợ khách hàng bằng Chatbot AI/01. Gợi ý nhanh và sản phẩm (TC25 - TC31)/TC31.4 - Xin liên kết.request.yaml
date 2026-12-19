@@ -1,0 +1,47 @@
+$kind: http-request
+name: TC31.4 - Xin liên kết
+url: "{{base_url}}/chatbot/message"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "message": "Gửi link xem mẫu này giúp tôi.",
+      "history": [
+        {
+          "role": "user",
+          "content": "Giá hiện tại của mẫu Áo polo trơn bo kẻ HSTP904 là bao nhiêu?"
+        },
+        {
+          "role": "assistant",
+          "content": ""
+        }
+      ]
+    }
+auth:
+  type: noauth
+scripts:
+  - type: beforeRequest
+    code: |-
+      const body = JSON.parse(pm.request.body.raw);
+      body.history = JSON.parse(pm.variables.get("uc02_history"));
+      pm.request.body.update(JSON.stringify(body));
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      pm.test("TC31.4 - Xin liên kết", function () {
+        pm.response.to.have.status(200);
+        const res = pm.response.json();
+        pm.expect(res.code).to.equal(200);
+        const d = res.data;
+        pm.expect(d.role).to.equal("PRODUCT");
+        pm.expect(d.loginRequired).to.equal(false);
+        pm.expect(d.contactUrl).to.equal(null);
+        const m = d.message;
+        pm.expect(m).to.be.a("string").and.not.empty;
+        pm.expect(m).to.match(/\/san-pham\/1\b/);
+      });
+    language: text/javascript
+order: 15000

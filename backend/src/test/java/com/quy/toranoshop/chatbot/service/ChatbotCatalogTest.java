@@ -41,6 +41,24 @@ class ChatbotCatalogTest {
     }
 
     @Test
+    void ranksAllShirtsBySellingPriceAndKeepsTiesUnlessCountIsSpecified() {
+        when(products.getAllSanPham()).thenReturn(List.of(product(1, "Áo polo"),
+                product(2, "Áo khoác GWCP303"), product(3, "Áo khoác GWCF303"), product(4, "Quần jean")));
+        when(variants.getAllChiTietSanPham()).thenReturn(List.of(
+                variant(1, "Đen", "M", 359200), variant(2, "Đen", "S", 900000),
+                variant(2, "Đen", "M", 1399000), variant(3, "Xám", "M", 1399000),
+                variant(4, "Đen", "30", 2000000)));
+        for (String query : List.of("áo nào có giá trị lớn nhất trong cửa hàng",
+                "ao gia lon nhat", "Áo có giá cao nhất", "Áo đắt nhất")) {
+            String answer = reply(query, "Áo polo dưới 400k");
+            assertTrue(answer.contains("GWCP303") && answer.contains("GWCF303")
+                    && answer.contains("1.399.000đ") && !answer.contains("polo") && !answer.contains("Quần jean"), answer);
+        }
+        assertTrue(reply("1 áo có giá trị lớn nhất", null).split("/san-pham/").length == 2);
+        assertTrue(reply("Áo nào có giá trị nhỏ nhất trong cửa hàng", null).contains("359.200đ"));
+    }
+
+    @Test
     void comparesActualHighestVariantPrices() {
         String text = reply("Áo polo đắt nhất", null);
         assertTrue(text.contains("600.000đ"), text);

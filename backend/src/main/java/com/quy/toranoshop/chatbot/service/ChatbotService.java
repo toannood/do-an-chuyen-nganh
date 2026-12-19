@@ -611,7 +611,11 @@ public class ChatbotService {
             facts.sort(mostExpensive ? byPrice.reversed() : byPrice);
         }
         if (!styling) {
-            int limit = selection.count() > 0 ? selection.count() : (cheapest || mostExpensive ? 1 : 5);
+            int limit = selection.count() > 0 ? selection.count() : 5;
+            if ((cheapest || mostExpensive) && selection.count() == 0 && !facts.isEmpty()) {
+                BigDecimal best = cheapestPrice(facts.get(0));
+                facts.removeIf(product -> cheapestPrice(product).compareTo(best) != 0);
+            }
             if (facts.size() > limit) facts = facts.subList(0, limit);
         }
         return facts.isEmpty() ? null : facts;
@@ -907,14 +911,14 @@ public class ChatbotService {
     private boolean asksForCheapest(String message) {
         String normalized = normalize(message);
         return containsAnyKeyword(normalized,
-                "re nhat", "re tien nhat", "it tien nhat", "gia thap nhat", "thap nhat",
+                "re nhat", "re tien nhat", "it tien nhat", "gia thap nhat", "thap nhat", "gia tri nho nhat", "gia nho nhat",
                 "gia mem nhat", "mem nhat", "cai re nhat", "mau re nhat", "gia re", "re tien", "it tien", "binh dan", "tiet kiem");
     }
 
     private boolean asksForMostExpensive(String message) {
         String normalized = normalize(message);
         return containsAnyKeyword(normalized,
-                "dat nhat", "dat tien nhat", "nhieu tien nhat", "gia cao nhat", "cao nhat",
+                "dat nhat", "dat tien nhat", "nhieu tien nhat", "gia cao nhat", "cao nhat", "gia tri lon nhat", "gia lon nhat",
                 "xin nhat", "cao cap nhat", "mac nhat", "dat tien");
     }
 
@@ -1355,7 +1359,11 @@ public class ChatbotService {
             answer.append("Dạ ").append(sizeAdvice).append("\n\n");
         }
         if ((cheapest || mostExpensive) && products.size() > 1) {
-            answer.append("Mình xếp các mẫu phù hợp theo giá ").append(cheapest ? "từ thấp đến cao:" : "từ cao đến thấp:");
+            if (cheapestPrice(products.get(0)).compareTo(cheapestPrice(products.get(products.size() - 1))) == 0) {
+                answer.append("Các mẫu sau cùng có giá bán ").append(cheapest ? "thấp nhất" : "cao nhất").append(" hiện tại:");
+            } else {
+                answer.append("Mình xếp các mẫu phù hợp theo giá ").append(cheapest ? "từ thấp đến cao:" : "từ cao đến thấp:");
+            }
         } else if (cheapest) {
             answer.append("Dạ đây là sản phẩm có mức giá mềm nhất hiện tại:");
         } else if (mostExpensive) {
@@ -1842,6 +1850,7 @@ public class ChatbotService {
 
     private Set<String> terms(String message) {
         String cleaned = normalize(message).replaceAll("\\b(so sanh|doi chieu|khac nhau|tot nhat|hai|bon|chiec)\\b", " ");
+        cleaned = cleaned.replaceAll("\\b(gia tri|gia lon nhat|gia nho nhat|lon nhat|nho nhat|cua hang|nao)\\b", " ");
         cleaned = PRICE.matcher(cleaned).replaceAll(" ");
         cleaned = WEIGHT_PATTERN.matcher(cleaned).replaceAll(" ");
         cleaned = HEIGHT_CM_PATTERN.matcher(cleaned).replaceAll(" ");

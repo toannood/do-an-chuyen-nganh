@@ -68,22 +68,22 @@
 
 .sp-alert {
   padding: 14px 18px;
-  border-radius: var(--owen-radius-sm);
+  border-radius: 0;
+  border: 1px solid var(--owen-black);
+  border-left: 4px solid var(--owen-black);
   margin-bottom: 20px;
   font-size: 14px;
   font-weight: 600;
 }
 
 .sp-alert-error {
-  background-color: #FFF5F5;
-  color: var(--owen-sale-red);
-  border: 1px solid var(--owen-sale-red);
+  background-color: var(--owen-white);
+  color: var(--owen-black);
 }
 
 .sp-alert-success {
-  background-color: var(--owen-white);
+  background-color: var(--owen-bg-subtle);
   color: var(--owen-black);
-  border: 1px solid var(--owen-black);
 }
 
 .quick-master-grid {

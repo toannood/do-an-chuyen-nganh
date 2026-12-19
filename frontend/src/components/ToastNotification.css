@@ -1,35 +1,32 @@
 .owen-toast {
   position: fixed;
-  top: 24px;
+  top: 76px;
   right: 24px;
-  z-index: 1050;
-  min-width: 320px;
-  max-width: 440px;
+  z-index: 99999;
+  min-width: 300px;
+  max-width: 420px;
   background-color: var(--owen-white);
-  border: 1px solid var(--owen-border-light);
-  border-left: 5px solid var(--owen-black);
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
-  padding: 16px 18px;
+  color: var(--owen-text-main);
+  border: 1px solid var(--owen-black);
+  border-left: 4px solid var(--owen-black);
+  border-radius: 0;
+  box-shadow: none;
+  padding: 14px 16px;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
   gap: 14px;
-  animation: owenToastIn 0.2s ease-out;
+  font-family: var(--owen-font);
+  animation: owenToastIn 0.18s ease-out;
 }
 
-.owen-toast-error {
-  border-left-color: var(--owen-sale-red);
-}
-
-.owen-toast-warning {
-  border-left-color: var(--owen-dark);
-}
-
-.owen-toast-success {
-  border-left-color: var(--owen-black);
+body:has(.header) .owen-toast {
+  top: calc(var(--h-announce, 36px) + var(--h-header, 65px) + var(--h-nav, 40px) + 16px);
 }
 
 .owen-toast-content {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -37,55 +34,80 @@
 
 .owen-toast-label {
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.8px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
   text-transform: uppercase;
   color: var(--owen-black);
 }
 
-.owen-toast-error .owen-toast-label {
-  color: var(--owen-sale-red);
-}
-
 .owen-toast-text {
-  font-size: 13px;
-  font-weight: 500;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
   color: var(--owen-text-main);
-  line-height: 1.45;
+  line-height: 1.5;
+  word-break: break-word;
 }
 
 .owen-toast-close {
-  background: transparent;
-  border: none;
-  font-size: 20px;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  margin: -4px -6px 0 0;
+  background-color: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--owen-radius-sm);
+  font-size: 18px;
   line-height: 1;
-  color: var(--owen-text-light);
+  color: var(--owen-text-muted);
   cursor: pointer;
-  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .owen-toast-close:hover {
+  color: var(--owen-black);
+  background-color: var(--owen-bg-subtle);
+  border-color: var(--owen-border-light);
+}
+
+.owen-toast-close:focus-visible {
+  outline: 2px solid var(--owen-black);
+  outline-offset: 2px;
   color: var(--owen-black);
 }
 
 @keyframes owenToastIn {
   from {
     opacity: 0;
-    transform: translateX(20px);
+    transform: translateY(-6px);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 1024px) {
+  body:has(.header) .owen-toast {
+    top: calc(var(--h-announce, 34px) + var(--h-header, 58px) + 12px);
   }
 }
 
 @media (max-width: 640px) {
   .owen-toast {
-    top: 12px;
+    top: 72px;
     left: 12px;
     right: 12px;
     min-width: 0;
     max-width: none;
     padding: 12px 14px;
+  }
+
+  body:has(.header) .owen-toast {
+    top: calc(var(--h-announce, 34px) + var(--h-header, 58px) + 10px);
   }
 }

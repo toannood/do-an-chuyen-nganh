@@ -1,32 +1,41 @@
 import { useEffect } from 'react'
 import './ToastNotification.css'
 
-function ToastNotification({ toast, onClose }) {
+function resolveDefaultLabel(type) {
+  switch (type) {
+    case 'error':
+      return 'THÔNG BÁO LỖI'
+    case 'warning':
+      return 'LƯU Ý'
+    case 'success':
+      return 'THÀNH CÔNG'
+    default:
+      return 'THÔNG BÁO'
+  }
+}
+
+function ToastNotification({ toast, onClose, autoHideMs = 4000 }) {
   useEffect(() => {
-    if (!toast || !toast.message) return
-    const timer = setTimeout(() => {
+    if (!toast || !toast.message || autoHideMs <= 0) return undefined
+    const timer = window.setTimeout(() => {
       onClose()
-    }, 4000)
-    return () => clearTimeout(timer)
-  }, [toast, onClose])
+    }, autoHideMs)
+    return () => window.clearTimeout(timer)
+  }, [toast, onClose, autoHideMs])
 
   if (!toast || !toast.message) return null
 
+  const label = toast.title || resolveDefaultLabel(toast.type)
+
   return (
     <div
-      className={`owen-toast owen-toast-${toast.type || 'success'}`}
+      key={toast.id || toast.message}
+      className="owen-toast"
       role="status"
       aria-live="polite"
     >
       <div className="owen-toast-content">
-        <span className="owen-toast-label">
-          {toast.title ||
-            (toast.type === 'error'
-              ? 'THÔNG BÁO LỖI'
-              : toast.type === 'warning'
-                ? 'ĐÃ NGỪNG KINH DOANH'
-                : 'THÀNH CÔNG')}
-        </span>
+        <span className="owen-toast-label">{label}</span>
         <p className="owen-toast-text">{toast.message}</p>
       </div>
       <button

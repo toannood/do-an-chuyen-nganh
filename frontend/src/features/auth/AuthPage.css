@@ -166,21 +166,21 @@
 
 .owen-alert {
   padding: 13px 16px;
-  border-radius: var(--owen-radius-sm);
+  border-radius: 0;
+  border: 1px solid var(--owen-black);
+  border-left: 4px solid var(--owen-black);
   font-size: 14px;
   margin-bottom: 20px;
 }
 
 .owen-alert-error {
-  background-color: #FFF5F5;
-  color: var(--owen-sale-red);
-  border: 1px solid var(--owen-sale-red);
+  background-color: var(--owen-white);
+  color: var(--owen-black);
 }
 
 .owen-alert-success {
   background-color: var(--owen-bg-subtle);
   color: var(--owen-black);
-  border: 1px solid var(--owen-black);
 }
 
 .owen-account-details {

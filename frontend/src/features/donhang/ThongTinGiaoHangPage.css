@@ -260,22 +260,28 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background: #E8F5E9;
-  border: 1px solid #A5D6A7;
-  border-radius: 4px;
-  padding: 8px 14px;
+  background: var(--owen-bg-subtle);
+  border: 1px solid var(--owen-black);
+  border-left: 4px solid var(--owen-black);
+  border-radius: 0;
+  padding: 10px 14px;
   font-size: 13px;
-  color: #2E7D32;
+  color: var(--owen-black);
   margin-bottom: 4px;
 }
 
 .owen-applied-voucher-remove {
   background: none;
   border: none;
-  color: #DB2C38;
+  color: var(--owen-black);
   font-size: 13px;
   font-weight: 700;
+  text-decoration: underline;
   cursor: pointer;
+}
+
+.owen-applied-voucher-remove:hover {
+  color: var(--owen-text-muted);
 }
 
 .owen-summary-actions-section {

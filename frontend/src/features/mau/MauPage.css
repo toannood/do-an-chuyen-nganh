@@ -211,10 +211,11 @@
 
 .adm-mau-alert-error {
   padding: 12px 16px;
-  background-color: #fff6f4;
-  color: #9d372a;
-  border: 1px solid #efc6bf;
-  border-radius: 10px;
+  background-color: var(--owen-white);
+  color: var(--owen-black);
+  border: 1px solid var(--owen-black);
+  border-left: 4px solid var(--owen-black);
+  border-radius: 0;
   margin-bottom: 16px;
   font-size: 13px;
   font-weight: 600;

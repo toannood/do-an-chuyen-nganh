@@ -1,0 +1,30 @@
+$kind: http-request
+name: "TC70 - Đăng nhập Admin"
+description: "Lấy token quản trị và lưu vào biến môi trường admin_token."
+url: "{{base_url}}/auth/dang-nhap"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "{{admin_email}}",
+      "matKhau": "{{admin_password}}"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('Đăng nhập Admin thành công', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+          pm.expect(res.data.token).to.be.a('string').and.not.empty;
+      });
+      if (res && res.data && res.data.token) {
+          pm.environment.set('admin_token', res.data.token);
+      }
+    language: text/javascript
+order: 1000

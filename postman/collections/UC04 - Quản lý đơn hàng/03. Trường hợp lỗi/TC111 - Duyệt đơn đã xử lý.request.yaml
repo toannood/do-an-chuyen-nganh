@@ -1,0 +1,19 @@
+$kind: http-request
+name: "TC111 - Duyệt đơn không ở trạng thái Chưa duyệt (409 / 1031)"
+description: "Cần existing_non_pending_order_id tồn tại ở trạng thái DANG_XU_LY hoặc DA_HUY."
+url: "{{base_url}}/don-hang/admin/{{existing_non_pending_order_id}}/duyet"
+method: PATCH
+headers:
+  Authorization: "Bearer {{admin_token}}"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('Từ chối duyệt lại đơn đã xử lý', function () {
+          pm.response.to.have.status(409);
+          pm.expect(res.code).to.eql(1031);
+      });
+    language: text/javascript
+order: 1000

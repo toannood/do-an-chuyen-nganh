@@ -4,6 +4,7 @@ import { donHangApi } from './donHangApi'
 import { sanPhamApi } from '../sanpham/sanPhamApi'
 import { getWishlist, setWishlist } from '../sanpham/wishlistStorage'
 import { useAuth } from '../../context/AuthContext'
+import { useToast } from '../../context/ToastContext'
 import './DonHangPage.css'
 
 function formatStatusLabel(status) {
@@ -33,6 +34,7 @@ function formatStatusColor(status) {
 
 export default function DonHangPage({ onNavigate }) {
   const { user: currentUser, logout, isAdmin } = useAuth()
+  const { showToast } = useToast()
   const [activeMenu, setActiveMenu] = useState('don-hang')
   const [orders, setOrders] = useState([])
   const [savedAddresses, setSavedAddresses] = useState([])
@@ -94,9 +96,9 @@ export default function DonHangPage({ onNavigate }) {
       const updated = res?.data || { ...selectedOrder, trangThai: 'DA_HUY' }
       setSelectedOrder(updated)
       setOrders((prev) => prev.map((o) => ((o.maDonHang === targetId || o.id === targetId) ? { ...o, trangThai: 'DA_HUY' } : o)))
-      alert('Đã hủy đơn hàng thành công.')
+      showToast('Đã hủy đơn hàng thành công.', 'success')
     } catch (err) {
-      alert(err?.response?.data?.message || err?.message || 'Không thể hủy đơn hàng, vui lòng thử lại.')
+      showToast(err?.response?.data?.message || err?.message || 'Không thể hủy đơn hàng, vui lòng thử lại.', 'error')
     } finally {
       setCancelling(false)
     }

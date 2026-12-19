@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import ToastNotification from '../components/ToastNotification'
 
 const ToastContext = createContext(null)
 
@@ -6,13 +7,28 @@ function detectToastType(msg, explicitType) {
   if (explicitType) return explicitType
   const lower = (msg || '').toLowerCase()
   if (
+    lower.includes('lỗi') ||
+    lower.includes('thất bại') ||
+    lower.includes('không thể') ||
+    lower.includes('sai')
+  ) {
+    return 'error'
+  }
+  if (
+    lower.includes('không hợp lệ') ||
+    lower.includes('không đủ') ||
+    lower.includes('không có') ||
     lower.includes('tối đa') ||
+    lower.includes('tối thiểu') ||
     lower.includes('chỉ còn') ||
     lower.includes('vượt quá') ||
     lower.includes('hết hàng') ||
+    lower.includes('hết hạn') ||
+    lower.includes('hết lượt') ||
     lower.includes('vui lòng') ||
     lower.includes('chưa') ||
-    lower.includes('hết hạn')
+    lower.includes('phải gồm') ||
+    lower.includes('phải đúng')
   ) {
     return 'warning'
   }
@@ -21,17 +37,13 @@ function detectToastType(msg, explicitType) {
     lower.includes('đã thêm') ||
     lower.includes('đã xóa') ||
     lower.includes('đã cập nhật') ||
+    lower.includes('đã lưu') ||
+    lower.includes('đã duyệt') ||
+    lower.includes('đã hủy') ||
+    lower.includes('đã tự động') ||
     lower.includes('áp dụng')
   ) {
     return 'success'
-  }
-  if (
-    lower.includes('lỗi') ||
-    lower.includes('thất bại') ||
-    lower.includes('không thể') ||
-    lower.includes('sai')
-  ) {
-    return 'error'
   }
   return 'info'
 }
@@ -48,7 +60,7 @@ export function ToastProvider({ children }) {
   const showToast = useCallback((nextMessage = 'Chức năng chưa sẵn sàng', explicitType = null) => {
     window.clearTimeout(timerRef.current)
     const type = detectToastType(nextMessage, explicitType)
-    setToast({ message: nextMessage, type })
+    setToast({ id: Date.now(), message: nextMessage, type })
     const duration = nextMessage.length > 50 ? 5000 : 4200
     timerRef.current = window.setTimeout(() => setToast(null), duration)
   }, [])
@@ -60,27 +72,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <div
-        className={`toast type-${toast?.type || 'info'}${toast ? ' on' : ''}`}
-        role="status"
-        aria-live="polite"
-      >
-        <span className="toast-icon">
-          {toast?.type === 'warning' && '!'}
-          {toast?.type === 'success' && '✓'}
-          {toast?.type === 'error' && '✕'}
-          {toast?.type === 'info' && 'i'}
-        </span>
-        <span className="toast-msg">{toast?.message}</span>
-        <button
-          type="button"
-          className="toast-close"
-          onClick={hideToast}
-          aria-label="Đóng thông báo"
-        >
-          ×
-        </button>
-      </div>
+      <ToastNotification toast={toast} onClose={hideToast} autoHideMs={0} />
     </ToastContext.Provider>
   )
 }

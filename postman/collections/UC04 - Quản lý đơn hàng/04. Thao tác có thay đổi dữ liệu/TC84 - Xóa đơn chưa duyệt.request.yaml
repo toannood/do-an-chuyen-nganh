@@ -1,0 +1,19 @@
+$kind: http-request
+name: "TC84 - Xóa đơn CHO_XAC_NHAN và hoàn tồn kho"
+description: "PHÁ HỦY DỮ LIỆU. Chỉ chạy trên database kiểm thử với deletable_order_id đã xác nhận ở trạng thái CHO_XAC_NHAN."
+url: "{{base_url}}/don-hang/admin/{{deletable_order_id}}"
+method: DELETE
+headers:
+  Authorization: "Bearer {{admin_token}}"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('Xóa đơn và hoàn tồn kho thành công', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+      });
+    language: text/javascript
+order: 1000

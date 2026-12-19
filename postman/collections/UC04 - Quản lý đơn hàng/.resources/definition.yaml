@@ -1,2 +1,2 @@
 $kind: collection
-description: "Khung trống cho Use Case 04 - Quản lý đơn hàng (Phụ trách: Nguyễn Thị Thanh)."
+description: "Bộ kiểm thử API quản lý đơn hàng theo Testcase.xlsx (TC70-TC112). Collection Postman có thể import: postman/uc04-quan-ly-don-hang/Torano_UC04_QuanLyDonHang.postman_collection.json. Hướng dẫn: postman/uc04-quan-ly-don-hang/README.md."

@@ -1,0 +1,19 @@
+$kind: http-request
+name: "TC110 - Chi tiết đơn không tồn tại (404 / 1022)"
+description: "Đối chiếu testcase API TC110 trong Testcase.xlsx."
+url: "{{base_url}}/don-hang/999999"
+method: GET
+headers:
+  Authorization: "Bearer {{customer_token}}"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('Không tìm thấy đơn hàng', function () {
+          pm.response.to.have.status(404);
+          pm.expect(res.code).to.eql(1022);
+      });
+    language: text/javascript
+order: 1000

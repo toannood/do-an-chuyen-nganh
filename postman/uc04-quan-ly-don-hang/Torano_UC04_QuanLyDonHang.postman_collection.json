@@ -1,0 +1,170 @@
+{
+  "info": {
+    "_postman_id": "a4d445ba-cc04-4dd8-9e46-0c0400000001",
+    "name": "UC04 - Quản lý đơn hàng",
+    "description": "Tự động hóa các testcase API của mục Quản lý đơn hàng trong Testcase.xlsx (TC70–TC112). Các thao tác UI và DB outage được ghi rõ trong README.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": { "type": "noauth" },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8080/api" }
+  ],
+  "item": [
+    {
+      "name": "01. Đăng nhập",
+      "item": [
+        {
+          "name": "TC70 - Đăng nhập Admin",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"matKhau\": \"{{admin_password}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{base_url}}/auth/dang-nhap", "description": "Chuẩn bị token QUAN_TRI dùng cho TC70, TC90, TC94–TC104 và TC110–TC112." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('Đăng nhập admin thành công', () => { pm.response.to.have.status(200); pm.expect(r.code).to.eql(200); pm.expect(r.data.token).to.be.a('string').and.not.empty; });", "if (r.data && r.data.token) pm.environment.set('admin_token', r.data.token);"] } }]
+        },
+        {
+          "name": "Chuẩn bị - Đăng nhập khách hàng",
+          "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{customer_email}}\",\n  \"matKhau\": \"{{customer_password}}\"\n}", "options": { "raw": { "language": "json" } } }, "url": "{{base_url}}/auth/dang-nhap", "description": "Chuẩn bị token khách hàng để kiểm tra lịch sử và chi tiết đơn của chính tài khoản." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('Đăng nhập khách hàng thành công', () => { pm.response.to.have.status(200); pm.expect(r.code).to.eql(200); pm.expect(r.data.token).to.be.a('string').and.not.empty; });", "if (r.data && r.data.token) pm.environment.set('customer_token', r.data.token);"] } }]
+        }
+      ]
+    },
+    {
+      "name": "02. Danh sách & bộ lọc (TC70, TC90, TC94–TC103)",
+      "item": [
+        {
+          "name": "TC70 - Lấy toàn bộ đơn hàng Admin",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin", "description": "Kiểm tra API danh sách admin. Endpoint trả danh sách đầy đủ; thống kê và phân trang là xử lý UI." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('HTTP 200 và data là danh sách', () => { pm.response.to.have.status(200); pm.expect(r.code).to.eql(200); pm.expect(r.data).to.be.an('array'); });", "if (r.data && r.data.length) { pm.environment.set('order_id', String(r.data[0].maDonHang)); pm.test('Phần tử đơn hàng có các trường chính', () => { pm.expect(r.data[0]).to.have.property('maDonHang'); pm.expect(r.data[0]).to.have.property('trangThai'); pm.expect(r.data[0]).to.have.property('thanhTien'); }); }"] } }]
+        },
+        {
+          "name": "TC88 - Lọc trạng thái Chưa duyệt",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin?filterStatuses=true&statuses=CHO_XAC_NHAN", "description": "Ánh xạ bộ lọc trạng thái trong UI sang filterStatuses/statuses." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('Mọi đơn đều CHO_XAC_NHAN', () => { pm.response.to.have.status(200); r.data.forEach(o => pm.expect(o.trangThai).to.eql('CHO_XAC_NHAN')); });"] } }]
+        },
+        {
+          "name": "TC89 - Lọc trạng thái không có kết quả",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin?filterStatuses=true&statuses=DA_HUY", "description": "Workbook dự kiến trạng thái đã được xác nhận là không có đơn; nếu dataset có đơn DA_HUY thì sửa status sang trạng thái không hiện diện." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('Danh sách theo trạng thái đã chọn', () => { pm.response.to.have.status(200); pm.expect(r.data).to.be.an('array'); r.data.forEach(o => pm.expect(o.trangThai).to.eql('DA_HUY')); });"] } }]
+        },
+        {
+          "name": "TC91 - Kết hợp trạng thái và khoảng ngày",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin?filterStatuses=true&statuses=CHO_XAC_NHAN&dateFrom={{date_from}}&dateTo={{date_to}}", "description": "Kiểm tra đồng thời các điều kiện mà UI áp dụng lên danh sách." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('Các đơn thỏa bộ lọc kết hợp', () => { pm.response.to.have.status(200); r.data.forEach(o => pm.expect(o.trangThai).to.eql('CHO_XAC_NHAN')); });"] } }]
+        },
+        {
+          "name": "TC92 - Lọc trạng thái thanh toán Đã thanh toán",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin?filterPayments=true&paid=true", "description": "paid=true tương ứng trạng thái DA_THANH_TOAN trong API." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('Mọi đơn đã thanh toán', () => { pm.response.to.have.status(200); r.data.forEach(o => pm.expect(o.trangThaiThanhToan).to.eql('DA_THANH_TOAN')); });"] } }]
+        },
+        {
+          "name": "TC90 - Lọc nhanh trạng thái Chưa duyệt",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin?filterStatuses=true&statuses=CHO_XAC_NHAN", "description": "API tương đương lọc trạng thái; bỏ filterStatuses để bỏ lọc. Workbook TC90 kiểm tra thẻ lọc UI." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('Chỉ trả các đơn CHO_XAC_NHAN', () => { pm.response.to.have.status(200); pm.expect(r.data).to.be.an('array'); r.data.forEach(o => pm.expect(o.trangThai).to.eql('CHO_XAC_NHAN')); });"] } }]
+        },
+        {
+          "name": "TC94 - Lọc khoảng ngày hợp lệ",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin?dateFrom={{date_from}}&dateTo={{date_to}}", "description": "Ngày ISO yyyy-MM-dd. Backend lọc từ đầu ngày bắt đầu đến hết ngày kết thúc." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('Lọc ngày trả HTTP 200 và danh sách', () => { pm.response.to.have.status(200); pm.expect(r.data).to.be.an('array'); });", "const from = new Date(pm.environment.get('date_from') + 'T00:00:00'); const to = new Date(pm.environment.get('date_to') + 'T23:59:59');", "pm.test('Ngày lập thuộc khoảng đã chọn', () => r.data.forEach(o => { const d = new Date(o.ngayLap); pm.expect(d.getTime()).to.be.at.least(from.getTime()); pm.expect(d.getTime()).to.be.at.most(to.getTime()); }));"] } }]
+        },
+        {
+          "name": "TC98 - Lọc theo tỉnh/thành",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin?filterProvinces=true&provinceAliases={{province_alias}}", "description": "Ánh xạ bộ lọc địa chỉ UI sang provinceAliases của API." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('Lọc tỉnh trả danh sách', () => { pm.response.to.have.status(200); pm.expect(r.data).to.be.an('array'); });", "const alias = (pm.environment.get('province_alias') || '').toLocaleLowerCase();", "pm.test('Mỗi kết quả có địa chỉ khớp alias', () => r.data.forEach(o => pm.expect((o.diaChiGiaoHang || '').toLocaleLowerCase()).to.include(alias)));"] } }]
+        },
+        {
+          "name": "TC99 - Tỉnh không có đơn (kết quả rỗng)",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin?filterProvinces=true&provinceAliases=Ngh%E1%BB%87%20An", "description": "Đảm bảo API trả danh sách rỗng nếu không có địa chỉ khớp. Dữ liệu môi trường cần xác nhận không có đơn Nghệ An." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('Không có kết quả khớp Nghệ An', () => { pm.response.to.have.status(200); pm.expect(r.data).to.be.an('array').that.is.empty; });"] } }]
+        },
+        {
+          "name": "TC100 - Tìm từ khóa không tồn tại",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin?keyword=DH9999", "description": "Tìm theo mã đơn hoặc tên khách; API trả mảng rỗng nếu không khớp." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('Từ khóa không có kết quả', () => { pm.response.to.have.status(200); pm.expect(r.data).to.be.an('array').that.is.empty; });"] } }]
+        },
+        {
+          "name": "TC101 - Tìm theo mã đơn và tên khách hàng",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin?keyword={{order_id}}", "description": "Lấy mã đơn từ biến order_id (được tự điền từ TC70) và tìm bằng endpoint admin." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json(); const id = String(pm.environment.get('order_id') || '');", "pm.test('Tìm thấy đơn theo mã', () => { pm.response.to.have.status(200); pm.expect(r.data).to.be.an('array').that.is.not.empty; pm.expect(r.data.some(o => String(o.maDonHang).includes(id))).to.eql(true); });"] } }]
+        },
+        {
+          "name": "TC101 - Tìm theo tên khách hàng",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin?keyword={{existing_customer_name}}", "description": "Backend tìm theo tên khách, không phân biệt hoa thường." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json(); const name = (pm.environment.get('existing_customer_name') || '').toLocaleLowerCase();", "pm.test('Tìm thấy tên khách', () => { pm.response.to.have.status(200); pm.expect(r.data).to.be.an('array').that.is.not.empty; r.data.forEach(o => pm.expect((o.tenKhachHang || '').toLocaleLowerCase()).to.include(name)); });"] } }]
+        },
+        {
+          "name": "TC103 - Từ khóa có khoảng trắng đầu/cuối",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin?keyword=%20%20{{order_id}}%20%20", "description": "Service trim khoảng trắng trước khi tìm kiếm." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json(); const id = String(pm.environment.get('order_id') || '');", "pm.test('Trim khoảng trắng vẫn tìm ra đơn', () => { pm.response.to.have.status(200); pm.expect(r.data.some(o => String(o.maDonHang).includes(id))).to.eql(true); });"] } }]
+        }
+      ]
+    },
+    {
+      "name": "03. Lịch sử & chi tiết đơn (TC110)",
+      "item": [
+        {
+          "name": "TC71 - Lịch sử đơn hàng khách hàng",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }], "url": "{{base_url}}/don-hang", "description": "Lịch sử đơn hàng của tài khoản đã đăng nhập; có thể dùng để xác định customer_order_id." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('Lịch sử là danh sách đơn hàng', () => { pm.response.to.have.status(200); pm.expect(r.code).to.eql(200); pm.expect(r.data).to.be.an('array'); });", "if (r.data && r.data.length) pm.environment.set('customer_order_id', String(r.data[0].maDonHang));"] } }]
+        },
+        {
+          "name": "TC110 - Chi tiết đơn của khách hàng",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }], "url": "{{base_url}}/don-hang/{{customer_order_id}}", "description": "Cần customer_order_id thuộc khách hàng đã đăng nhập; ID khác chủ sở hữu được che thành 404." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('Đọc chi tiết đơn của chính khách hàng', () => { pm.response.to.have.status(200); pm.expect(r.code).to.eql(200); pm.expect(r.data.maDonHang).to.eql(Number(pm.environment.get('customer_order_id'))); });"] } }]
+        },
+        {
+          "name": "TC110 - Chi tiết đơn không tồn tại (404 / 1022)",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }], "url": "{{base_url}}/don-hang/999999", "description": "Testcase TC110: ID không tồn tại." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('404 và code 1022', () => { pm.response.to.have.status(404); pm.expect(r.code).to.eql(1022); pm.expect(r.message).to.be.a('string').and.not.empty; pm.expect(r).to.not.have.property('data'); });"] } }]
+        }
+      ]
+    },
+    {
+      "name": "04. Kiểm tra quyền & lỗi (TC111–TC112)",
+      "item": [
+        {
+          "name": "TC75 - Chặn truy cập Admin khi chưa đăng nhập (401)",
+          "request": { "method": "GET", "url": "{{base_url}}/don-hang/admin", "description": "Không gửi Authorization. Kiểm tra yêu cầu đăng nhập cho API quản trị." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('401 Unauthorized', () => pm.response.to.have.status(401));"] } }]
+        },
+        {
+          "name": "TC75 - Tài khoản khách hàng bị chặn khỏi API Admin",
+          "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{customer_token}}" }], "url": "{{base_url}}/don-hang/admin", "description": "Kiểm tra quyền của endpoint quản trị." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Từ chối quyền admin', () => pm.response.to.have.status(403));"] } }]
+        },
+        {
+          "name": "TC111 - Duyệt đơn đã xử lý (409 / 1031)",
+          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin/{{existing_non_pending_order_id}}/duyet", "description": "Cần ID hiện có ở trạng thái DANG_XU_LY hoặc DA_HUY. Không sửa dữ liệu khi trạng thái vốn không phải CHO_XAC_NHAN." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('409 / code 1031 và trạng thái không được duyệt lại', () => { pm.response.to.have.status(409); pm.expect(r.code).to.eql(1031); pm.expect(r.message).to.be.a('string').and.not.empty; });"] } }]
+        },
+        {
+          "name": "TC112 - Duyệt ID không tồn tại (404 / 1022)",
+          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin/999999/duyet", "description": "ID 999999 cần không tồn tại trong DB kiểm thử." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('404 / code 1022', () => { pm.response.to.have.status(404); pm.expect(r.code).to.eql(1022); pm.expect(r.message).to.be.a('string').and.not.empty; });"] } }]
+        },
+        {
+          "name": "TC112 - Xóa ID không tồn tại (404 / 1022)",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin/999999", "description": "ID 999999 cần không tồn tại trong DB kiểm thử." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('404 / code 1022', () => { pm.response.to.have.status(404); pm.expect(r.code).to.eql(1022); pm.expect(r.message).to.be.a('string').and.not.empty; });"] } }]
+        }
+      ]
+    },
+    {
+      "name": "05. Thao tác làm thay đổi dữ liệu (chạy có chủ đích)",
+      "description": "Các request bên dưới làm thay đổi DB. Chỉ chạy trên DB kiểm thử sau khi xác nhận ID và trạng thái.",
+      "item": [
+        {
+          "name": "TC79 - Duyệt đơn CHO_XAC_NHAN",
+          "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin/{{order_id}}/duyet", "description": "Gọi API duyệt đơn, chuyển CHO_XAC_NHAN → DANG_XU_LY. Hủy hộp thoại TC78 là thao tác UI và không gửi request." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('Duyệt thành công', () => { pm.response.to.have.status(200); pm.expect(r.code).to.eql(200); pm.expect(r.data.trangThai).to.eql('DANG_XU_LY'); });"] } }]
+        },
+        {
+          "name": "TC84 - Xóa đơn CHO_XAC_NHAN và hoàn kho",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin/{{deletable_order_id}}", "description": "PHÁ HỦY DỮ LIỆU. Chỉ chạy với đơn CHO_XAC_NHAN trong DB kiểm thử. Backend xóa đơn và chi tiết, đồng thời hoàn tồn kho." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('Xóa và hoàn kho thành công', () => { pm.response.to.have.status(200); pm.expect(r.code).to.eql(200); });"] } }]
+        },
+        {
+          "name": "TC87 - Không cho xóa đơn đã duyệt/hủy (409 / 1031)",
+          "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": "{{base_url}}/don-hang/admin/{{existing_non_pending_order_id}}", "description": "Cần ID trạng thái DANG_XU_LY hoặc DA_HUY; API phải từ chối và giữ nguyên dữ liệu." },
+          "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('409 / code 1031', () => { pm.response.to.have.status(409); pm.expect(r.code).to.eql(1031); pm.expect(r.message).to.be.a('string').and.not.empty; });"] } }]
+        }
+      ]
+    }
+  ]
+}

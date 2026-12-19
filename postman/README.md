@@ -9,7 +9,7 @@ Thư mục `postman/` được phân bổ cho **5 Use Case kiểm thử** của 
 | **UC01** | Mua hàng | Phan Trường Giang | `collections/UC01 - Mua hàng/` | `uc01-mua-hang/` | **Đã hoàn thiện (TC01–TC23)** |
 | **UC02** | Hỗ trợ khách hàng bằng Chatbot AI | Hồ Công Huy | `collections/UC02 - Hỗ trợ khách hàng bằng Chatbot AI/` | `uc02-chatbot-ai/` | Trống |
 | **UC03** | Quản lý sản phẩm | Hồ Cảnh Quý | `collections/UC03 - Quản lý sản phẩm/` | `uc03-quan-ly-san-pham/` | Trống |
-| **UC04** | Quản lý đơn hàng | Nguyễn Thị Thanh | `collections/UC04 - Quản lý đơn hàng/` | `uc04-quan-ly-don-hang/` | Trống |
+| **UC04** | Quản lý đơn hàng | Nguyễn Thị Thanh | `collections/UC04 - Quản lý đơn hàng/` | `uc04-quan-ly-don-hang/` | Đã tạo API collection theo `Testcase.xlsx` (TC70–TC112) |
 | **UC05** | Quản lý giỏ hàng | Nguyễn Văn Toàn | `collections/UC05 - Quản lý giỏ hàng/` | `uc05-quan-ly-gio-hang/` | Trống |
 
 ## Biến Môi Trường Dùng Chung (`Ecommerce_Staging`)

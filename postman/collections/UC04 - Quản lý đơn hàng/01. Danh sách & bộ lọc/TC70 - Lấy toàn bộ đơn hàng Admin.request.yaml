@@ -1,0 +1,23 @@
+$kind: http-request
+name: "TC70 - Lấy toàn bộ đơn hàng Admin"
+description: "Lấy danh sách đơn Admin và lưu ID đơn đầu tiên vào order_id để dùng trong các request theo sau."
+url: "{{base_url}}/don-hang/admin"
+method: GET
+headers:
+  Authorization: "Bearer {{admin_token}}"
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('Danh sách đơn hàng trả HTTP 200', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+          pm.expect(res.data).to.be.an('array');
+      });
+      if (res && res.data && res.data.length) {
+          pm.environment.set('order_id', String(res.data[0].maDonHang));
+      }
+    language: text/javascript
+order: 2000

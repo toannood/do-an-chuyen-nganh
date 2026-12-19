@@ -41,6 +41,24 @@ class ChatbotCatalogTest {
     }
 
     @Test
+    void searchesColorsOnInStockVariantsAndDisplaysTheirActualShades() {
+        var unavailable = variant(2, "Nâu", "L", 200000);
+        unavailable.setSoLuongTon(0);
+        when(variants.getAllChiTietSanPham()).thenReturn(List.of(
+                variant(1, "Nâu nhạt", "M", 520000), variant(1, "Đen", "M", 150000),
+                variant(2, "Trắng", "L", 350000), unavailable, variant(3, "Nâu", "30", 250000)));
+        for (String query : List.of("có áo nào màu nâu kh", "Có áo nào màu nâu không?", "ao nau")) {
+            String text = reply(query, null);
+            assertTrue(text.contains("Classic") && text.contains("Nâu nhạt") && text.contains("520.000đ")
+                    && !text.contains("Basic") && !text.contains("short") && !text.contains("Đen"), text);
+        }
+        assertTrue(reply("Áo màu nâu dưới 400k", null).contains("chưa tìm thấy"));
+        assertTrue(reply("Áo nâu size L", null).contains("chưa tìm thấy"));
+        assertTrue(reply("Áo màu trắng", null).contains("Basic"));
+        assertTrue(reply("Áo màu đen", null).contains("Classic"));
+    }
+
+    @Test
     void ranksAllShirtsBySellingPriceAndKeepsTiesUnlessCountIsSpecified() {
         when(products.getAllSanPham()).thenReturn(List.of(product(1, "Áo polo"),
                 product(2, "Áo khoác GWCP303"), product(3, "Áo khoác GWCF303"), product(4, "Quần jean")));

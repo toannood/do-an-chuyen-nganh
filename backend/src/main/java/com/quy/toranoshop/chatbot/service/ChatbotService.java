@@ -455,7 +455,7 @@ public class ChatbotService {
     }
 
     private boolean hasSpecificProductCriteria(String text) {
-        if (hasSpecificProductType(text) || parseBudget(text) != null) {
+        if (hasSpecificProductType(text) || parseBudget(text) != null || !detectColors(text).isEmpty()) {
             return true;
         }
         String withoutMeasurements = WEIGHT_PATTERN.matcher(text).replaceAll(" ");
@@ -547,6 +547,14 @@ public class ChatbotService {
         List<String> topColors = styling ? garmentColors(normalizedContext, true, targetColors) : targetColors;
         List<String> bottomColors = styling ? garmentColors(normalizedContext, false, targetColors) : targetColors;
         Set<String> terms = selection.productId() != null ? Set.of() : terms((hasOwnSubtype || globalPriceSuperlative) ? message : searchContext);
+
+        // Colors are variant attributes, not required keywords in the product description.
+        if (!terms.isEmpty() && !targetColors.isEmpty()) {
+            for (String color : detectColors(normalizedContext)) {
+                terms.removeAll(List.of(color.split(" ")));
+            }
+            terms.removeAll(Set.of("grey", "sang", "tong"));
+        }
 
         String topSize = styling ? stylingSize(normalizedContext, true) : targetSize;
         String bottomSize = styling ? stylingSize(normalizedContext, false) : targetSize;
@@ -680,7 +688,8 @@ public class ChatbotService {
         if (Pattern.compile("\\b(xam|grey)\\b").matcher(normalized).find()) colors.add("xam");
         if (Pattern.compile("\\bnavy\\b").matcher(normalized).find()) colors.add("navy");
         else if (Pattern.compile("\\bxanh\\b").matcher(normalized).find()) colors.add("xanh");
-        if (Pattern.compile("\\bnau\\b").matcher(normalized).find()) colors.add("nau");
+        Matcher brown = Pattern.compile("\\bnau(?: nhat| dam)?\\b").matcher(normalized);
+        while (brown.find()) colors.add(brown.group());
         if (Pattern.compile("\\bbe\\b").matcher(normalized).find() && !normalized.contains("ban be")) colors.add("be");
         if (Pattern.compile("\\breu\\b").matcher(normalized).find()) colors.add("reu");
         if (Pattern.compile("\\bhong\\b").matcher(normalized).find()) colors.add("hong");
@@ -1350,6 +1359,7 @@ public class ChatbotService {
         boolean cheapest = asksForCheapest(message);
         boolean mostExpensive = asksForMostExpensive(message);
         boolean wantsDetails = asksForProductDetails(message);
+        boolean showColor = cheapest || mostExpensive || !detectColors(normalize(message)).isEmpty();
         String combinedContext = normalize(message + " " + recentUserContext(history, ChatRole.PRODUCT));
         String sizeAdvice = (asksForSizeAdvice(message) || hasBodyMeasurements(combinedContext))
                 ? suggestSizeFromMeasurements(combinedContext) : null;
@@ -1380,8 +1390,12 @@ public class ChatbotService {
             if (!wantsDetails) {
                 BigDecimal minPrice = cheapestPrice(product);
                 answer.append("\n\n• ").append(product.get("ten"));
-                if ((cheapest || mostExpensive) && variants != null && variants.size() == 1 && variants.get(0).get("mau") != null) {
-                    answer.append(" · Màu ").append(variants.get(0).get("mau"));
+                if (showColor) {
+                    String colors = variants.stream()
+                            .filter(v -> minPrice.compareTo(decimalOrMax(v.get("giaBanHienTai"))) == 0)
+                            .map(v -> (String) v.get("mau")).filter(color -> color != null && !color.isBlank())
+                            .distinct().collect(Collectors.joining(", "));
+                    if (!colors.isBlank()) answer.append(" · Màu ").append(colors);
                 }
                 answer.append(" — Giá: ").append(formatMoney(minPrice)).append("đ · Còn hàng");
                 if (product.get("maSanPham") != null) {

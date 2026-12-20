@@ -115,7 +115,7 @@ public class ChatIntentClassifier {
         return current;
     }
 
-    private boolean isExplicitlyOutOfScope(String normalized) {
+    boolean isExplicitlyOutOfScope(String normalized) {
         return containsAny(normalized,
                 "doanh thu", "doang thu", "doanh so", "loi nhuan", "lai suat", "bao cao",
                 "thong ke ban hang", "thong ke doanh", "tong doanh", "ban duoc bao nhieu",

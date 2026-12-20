@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { useToast } from '../context/ToastContext'
 import Icon from './Icon'
 import ClientLink from './ClientLink'
 import { chatbotApi } from '../features/chatbot/chatbotApi'
@@ -126,10 +127,8 @@ function ShopInteractions() {
   const [cartOpen, setCartOpen] = useState(false)
   const [chatOpen, setChatOpen] = useState(false)
   const [message, setMessage] = useState('')
-  const [emptySubmission, setEmptySubmission] = useState(false)
-  const tooLong = message.trim().length > MAX_MESSAGE_LENGTH
-  const invalidMessage = emptySubmission || tooLong
   const [messages, setMessages] = useState([GREETING])
+  const { showToast } = useToast()
   const [sending, setSending] = useState(false)
   const chatBodyRef = useRef(null)
   const conversationRef = useRef(0)
@@ -147,14 +146,12 @@ function ShopInteractions() {
   const sendMessage = async (event, suggestedMessage) => {
     event?.preventDefault()
     if (sending) return
-    const rawText = (suggestedMessage ?? message).trim()
-    const text = suggestedMessage ? stripSuggestionEmoji(rawText) : rawText
-    if (!text) {
-      setEmptySubmission(true)
+    const rawText = suggestedMessage ?? message
+    const text = suggestedMessage ? stripSuggestionEmoji(rawText) : rawText.trim()
+    if (!text || rawText.length > MAX_MESSAGE_LENGTH) {
+      showToast('Vui lòng nhập nội dung câu hỏi hợp lệ')
       return
     }
-    if (text.length > MAX_MESSAGE_LENGTH) return
-    setEmptySubmission(false)
     const history = messages
       .filter((item) => item.from === 'me' || item.from === 'bot')
       .slice(-8)
@@ -197,7 +194,6 @@ function ShopInteractions() {
 
   const resetConversation = () => {
     conversationRef.current += 1
-    setEmptySubmission(false)
     setMessages([GREETING])
     setMessage('')
     setSending(false)
@@ -205,11 +201,11 @@ function ShopInteractions() {
 
   const closeChat = () => {
     setChatOpen(false)
-    resetConversation()
   }
 
   const goToLogin = () => {
     closeChat()
+    resetConversation()
     window.history.pushState({}, '', '/dang-nhap')
     window.dispatchEvent(new PopStateEvent('popstate'))
   }
@@ -308,32 +304,22 @@ function ShopInteractions() {
             </div>
           )}
           {sending && (
-            <div className="msg chat-typing" role="status">
+            <div className="msg chat-typing" role="status" aria-label="Chatbot đang trả lời…">
               <span className="typing-dots" aria-hidden="true">
                 <span />
                 <span />
                 <span />
               </span>{' '}
-              Trợ lý Torano đang tìm thông tin cho bạn…
+              Chatbot đang trả lời…
             </div>
           )}
         </div>
-        {invalidMessage && (
-          <div id="chat-error" className="chat-error" role="alert">
-            Vui lòng nhập nội dung câu hỏi hợp lệ{tooLong && ` (tối đa ${MAX_MESSAGE_LENGTH} ký tự)`}
-          </div>
-        )}
         <form className="chat-f" onSubmit={sendMessage}>
           <input
             value={message}
-            onChange={(event) => {
-              setMessage(event.target.value)
-              setEmptySubmission(false)
-            }}
+            onChange={(event) => setMessage(event.target.value)}
             placeholder="Nhập tin nhắn..."
             autoComplete="off"
-            aria-invalid={invalidMessage}
-            aria-describedby={invalidMessage ? 'chat-error' : undefined}
             aria-label="Tin nhắn"
             disabled={sending}
           />

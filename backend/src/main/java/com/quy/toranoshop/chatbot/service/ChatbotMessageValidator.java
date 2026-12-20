@@ -10,12 +10,9 @@ public final class ChatbotMessageValidator {
     private ChatbotMessageValidator() {}
 
     public static String validate(String message) {
-        String trimmed = message == null ? "" : message.trim();
-        if (trimmed.isEmpty()) {
+        String trimmed = message == null ? "" : message.strip();
+        if (trimmed.isEmpty() || message.length() > MAX_MESSAGE_LENGTH) {
             throw new AppException(ErrorCode.INVALID_PRODUCT_DATA, "Vui lòng nhập nội dung câu hỏi hợp lệ");
-        }
-        if (trimmed.length() > MAX_MESSAGE_LENGTH) {
-            throw new AppException(ErrorCode.INVALID_PRODUCT_DATA, "Câu hỏi không được vượt quá 500 ký tự");
         }
         return trimmed;
     }

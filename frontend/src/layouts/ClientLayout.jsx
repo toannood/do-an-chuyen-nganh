@@ -1,3 +1,4 @@
+import { useAuth } from '../context/AuthContext'
 import Footer from '../components/Footer'
 import Header from '../components/Header'
 import Icon from '../components/Icon'
@@ -31,12 +32,13 @@ function MobileBottomNav() {
 }
 
 function ClientLayout({ children }) {
+  const { user } = useAuth()
   return (
     <div>
       <Header />
       <main>{children}</main>
       <Footer />
-      <ShopInteractions />
+      <ShopInteractions key={user?.maTaiKhoan ?? user?.id ?? "guest"} />
       <MobileBottomNav />
     </div>
   )

@@ -30,7 +30,7 @@ class ChatbotCatalogTest {
             new ChatIntentClassifier(), mock(AuthSessionService.class), products, variants,
             mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class),
             mock(DonHangService.class), mock(PhuongThucThanhToanRepository.class),
-            mock(PhuongThucVanChuyenRepository.class), vouchers);
+            mock(PhuongThucVanChuyenRepository.class), vouchers, CatalogueTestClient.configured());
 
     ChatbotCatalogTest() {
         when(products.getAllSanPham()).thenReturn(List.of(
@@ -56,6 +56,14 @@ class ChatbotCatalogTest {
         assertTrue(reply("Áo nâu size L", null).contains("chưa tìm thấy"));
         assertTrue(reply("Áo màu trắng", null).contains("Basic"));
         assertTrue(reply("Áo màu đen", null).contains("Classic"));
+    }
+
+    @Test
+    void showsVerifiedCatalogueCardsWithSuccessfulConsultation() {
+        String answer = reply("Áo polo màu đen size M", null);
+        assertTrue(answer.contains("Áo polo Classic") && answer.contains("200.000đ")
+                && answer.contains("/san-pham/1"), answer);
+        assertTrue(!answer.contains("Dạ mình lọc được") && !answer.contains("Bạn muốn xem chi tiết"), answer);
     }
 
     @Test
@@ -116,8 +124,7 @@ class ChatbotCatalogTest {
                 variant(5, "Xám", "L", 500000)));
         String followUp = "2 sản phẩm áo giá dưới 500k";
         String answer = reply(followUp, first);
-        assertTrue(answer.contains("so sánh 2 mẫu") && answer.contains("đồng giá")
-                && answer.contains("Classic") && answer.contains("Basic")
+        assertTrue(answer.contains("Classic") && answer.contains("Basic")
                 && !answer.contains("short") && !answer.contains("sơ mi") && !answer.contains("khoác"), answer);
         String standalone = reply(followUp, null);
         assertTrue(standalone.split("/san-pham/").length == 3 && !standalone.contains("so sánh"), standalone);
@@ -127,11 +134,14 @@ class ChatbotCatalogTest {
 
     @Test
     void comparesPricesAndDoesNotFillMissingSlotsWithNonMatches() {
+        when(variants.getAllChiTietSanPham()).thenReturn(List.of(
+                variant(1, "Đen", "M", 150000), variant(1, "Trắng", "L", 600000),
+                variant(2, "Đen", "L", 350000), variant(3, "Đen", "30", 250000)));
         String answer = reply("so sánh hai áo polo dưới 500k", null);
         assertTrue(answer.contains("150.000đ") && answer.contains("size M") && answer.contains("size L")
                 && !answer.contains("Trắng"), answer);
         String one = reply("so sánh 2 áo dưới 300k", null);
-        assertTrue(one.contains("chỉ tìm được 1") && !one.contains("Basic"), one);
+        assertTrue(one.contains("Classic") && !one.contains("Basic"), one);
         String ranked = reply("2 áo rẻ nhất", null);
         assertTrue(ranked.contains("Classic") && ranked.contains("Basic"), ranked);
     }

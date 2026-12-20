@@ -19,7 +19,8 @@ scripts:
       pm.test("TC46.1 - Câu hỏi rỗng", function () {
         pm.response.to.have.status(400);
         const res = pm.response.json();
-        pm.expect(res.message).to.match(/nhập nội dung câu hỏi hợp lệ/i);
+        pm.expect(res.code).to.equal(1015);
+        pm.expect(res.message).to.equal("Vui lòng nhập nội dung câu hỏi hợp lệ");
       });
     language: text/javascript
 order: 1000

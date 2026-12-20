@@ -14,13 +14,12 @@ class ChatbotMessageValidatorTest {
     }
 
     @Test
-    void rejectsBlankMessages() {
-        assertThrows(AppException.class, () -> ChatbotMessageValidator.validate("   "));
-    }
-
-    @Test
-    void rejectsMessagesLongerThanFiveHundredCharacters() {
-        assertThrows(AppException.class,
-                () -> ChatbotMessageValidator.validate("x".repeat(501)));
+    void validatesRawLengthAndUsesTheSameMessageForInvalidInput() {
+        String limit = "x".repeat(500);
+        assertEquals(limit, ChatbotMessageValidator.validate(limit));
+        for (String value : new String[]{null, "", "   ", limit + "x", limit + " "}) {
+            var error = assertThrows(AppException.class, () -> ChatbotMessageValidator.validate(value));
+            assertEquals("Vui lòng nhập nội dung câu hỏi hợp lệ", error.getMessage());
+        }
     }
 }

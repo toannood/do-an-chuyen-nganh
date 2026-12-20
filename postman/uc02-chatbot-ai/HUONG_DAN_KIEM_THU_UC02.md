@@ -19,23 +19,26 @@ Có thể chạy từ thư mục gốc dự án bằng Newman với Node.js và 
 npx --yes newman@6 run postman/uc02-chatbot-ai/Torano_UC02_ChatbotAI.postman_collection.json -e postman/shared/Ecommerce_Staging.postman_environment.json
 ~~~
 
-## Phạm vi đối chiếu
+## Kiểm thử giao diện và xử lý lỗi
 
-| Ca | Điều kiện chính |
-|---|---|
-| TC24 | Kiểm tra thủ công giao diện khởi tạo |
-| TC25–TC31 | Gợi ý nhanh, danh sách polo, biến thể, giá và lịch sử hội thoại |
-| TC32–TC35 | Làm rõ nhu cầu, phối đồ, chọn size và giới hạn tư vấn độ vừa |
-| TC36–TC37 | Khuyến mãi và điều kiện voucher |
-| TC38–TC42 | Thanh toán, vận chuyển, hướng dẫn, đăng nhập, quyền xem đơn và thống kê |
-| TC43–TC45 | Đổi trả, thiếu dữ liệu, xã giao và ngoài phạm vi |
-| TC46 | Khoảng trắng, 501 ký tự và kiểm tra bổ sung tại biên 500 ký tự |
-| TC47–TC48 | Kiểm tra thủ công vòng đời chat và mô phỏng lỗi |
+Chạy frontend bằng `npm run dev` trong `frontend/` tại http://localhost:5173. Cần khóa Gemini còn hạn mức cho các ca tư vấn thành công. Để thử TC48 khi thiếu khóa, khởi động một backend thử nghiệm với `--gemini.api-key=` và gửi yêu cầu phối đồ cụ thể. Có thể dùng `UC02_API_ORIGIN` để trỏ riêng các yêu cầu chat của bài kiểm thử Chrome tới backend thử nghiệm.
 
-## Phần cần kiểm tra ngoài Collection Runner
+TC37 dùng bảy mã còn hiệu lực trong MySQL demo ngày 20/12/2026. Danh sách chung hiển thị tối đa sáu mã. TC37.3 hỏi riêng TORANOGIAMGIA50 (giảm 50% từ 600.000đ). Kiểm tra lại dữ liệu nếu dùng tệp seed vì tên và điều kiện voucher khác bản demo.
 
-- TC24 mở chat và kiểm tra tiêu đề, trạng thái, lời chào cùng 5 gợi ý.
-- TC25–TC26 kiểm tra tự bỏ emoji, ẩn gợi ý, bố cục danh sách và mở đúng trang chi tiết. Đối chiếu thêm màu, chất liệu, giá và độ phù hợp của gợi ý với dữ liệu thật.
-- TC40, TC44–TC46 kiểm tra thao tác đăng nhập, liên kết CSKH, nút Gửi và giới hạn nhập.
-- TC47 theo Excel, làm mới phải xóa hội thoại, đóng rồi mở lại giữ hội thoại, tải lại trang xóa hội thoại. Final_Nhom3.docx mục 2.3.2 yêu cầu xóa khi đóng nên cần thống nhất trước khi nghiệm thu.
-- TC48 trong môi trường cô lập, giả lập Gemini timeout và kiểm tra gợi ý từ CSDL theo Excel. Khi backend hoặc CSDL mất kết nối, kiểm tra giao diện ngừng tải, báo lỗi và hiện liên hệ CSKH. Mục 2.3.2 của báo cáo lại yêu cầu báo bận kèm liên kết khi AI timeout. Cần thống nhất hai kỳ vọng.
+Từ thư mục gốc, dùng Node.js 22 trở lên và Google Chrome. Các lệnh sau cài Playwright vào thư mục tạm và chạy trên macOS hoặc Linux.
+
+~~~sh
+deps=$(mktemp -d)
+npm install --prefix "$deps" playwright-core@1.66.1
+NODE_PATH="$deps/node_modules" node postman/uc02-chatbot-ai/ui.cjs
+(cd backend && sh mvnw -Dtest='com.quy.toranoshop.chatbot.service.*Test' test)
+~~~
+
+- Chrome kiểm tra TC24–TC26, TC30–TC31, TC33, TC40 và TC44–TC48. Luồng TC31 chạy trước TC30 để kiểm tra chuyển từ một mẫu cụ thể sang tìm giá thấp nhất toàn danh mục.
+- TC46 kiểm tra cả Enter và nút Gửi, gồm chuỗi rỗng, khoảng trắng, 501 ký tự và biên 500 ký tự. Khi dữ liệu sai, toast hiện sau thao tác gửi và nội dung được giữ nguyên.
+- TC48 dùng `GeminiAdviceClientTest` và `ChatbotGroundingTest` để kiểm tra lỗi dịch vụ, phản hồi rỗng, quá thời gian chờ và thiếu khóa. Chrome mô phỏng phản hồi bận, HTTP 500 và mất kết nối.
+- Đối chiếu với [kết quả kiểm thử](KET_QUA_UC02.md). Các bước trùng mã chỉ tính một ca. Sau 31/12/2026 cần kiểm tra lại thời hạn khuyến mãi.
+
+## Tiêu chí nghiệm thu
+
+Theo UC02, đóng rồi mở lại giữ hội thoại trong phiên. Tải lại trang xóa hội thoại. Khi Gemini không khả dụng, chatbot chỉ hiển thị “Chatbot đang bận, vui lòng thử lại sau” và liên kết CSKH. Khi mất kết nối backend, giao diện báo gián đoạn và hiện liên hệ CSKH.

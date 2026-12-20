@@ -38,7 +38,7 @@ class ChatbotServiceTest {
                 new ChatIntentClassifier(), sessions,
                 products, variants, mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class),
                 mock(DonHangService.class), mock(PhuongThucThanhToanRepository.class),
-                mock(PhuongThucVanChuyenRepository.class));
+                mock(PhuongThucVanChuyenRepository.class), null, CatalogueTestClient.configured());
         when(sessions.findAccount(null)).thenReturn(Optional.empty());
         when(products.getAllSanPham()).thenReturn(List.of(SanPhamResponse.builder()
                 .maSanPham(7L).tenSanPham("Áo polo Torano").tenDanhMuc("Áo Polo")
@@ -65,7 +65,7 @@ class ChatbotServiceTest {
                 new ChatIntentClassifier(), sessions,
                 products, variants, mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class),
                 mock(DonHangService.class), mock(PhuongThucThanhToanRepository.class),
-                mock(PhuongThucVanChuyenRepository.class));
+                mock(PhuongThucVanChuyenRepository.class), null, CatalogueTestClient.configured());
         when(sessions.findAccount(null)).thenReturn(Optional.empty());
         when(products.getAllSanPham()).thenReturn(List.of(SanPhamResponse.builder()
                 .maSanPham(12L).tenSanPham("Áo sơ mi Office Classic").tenDanhMuc("Áo sơ mi")
@@ -104,7 +104,7 @@ class ChatbotServiceTest {
                 mock(SanPhamService.class), mock(ChiTietSanPhamService.class),
                 mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class), orders,
                 mock(PhuongThucThanhToanRepository.class),
-                mock(PhuongThucVanChuyenRepository.class));
+                mock(PhuongThucVanChuyenRepository.class), null, CatalogueTestClient.configured());
         when(sessions.findAccount(null)).thenReturn(Optional.empty());
         ChatbotRequest request = new ChatbotRequest();
         request.setMessage("Tra cứu trạng thái đơn hàng của tôi");
@@ -125,7 +125,7 @@ class ChatbotServiceTest {
                 mock(SanPhamService.class), mock(ChiTietSanPhamService.class),
                 mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class), orders,
                 mock(PhuongThucThanhToanRepository.class),
-                mock(PhuongThucVanChuyenRepository.class));
+                mock(PhuongThucVanChuyenRepository.class), null, CatalogueTestClient.configured());
         when(sessions.findAccount(null)).thenReturn(Optional.empty());
         ChatbotRequest request = new ChatbotRequest();
         for (String question : List.of("Cách theo dõi đơn hàng", "Torano có hỗ trợ theo dõi đơn hàng không?")) {
@@ -144,7 +144,7 @@ class ChatbotServiceTest {
                 mock(SanPhamService.class), mock(ChiTietSanPhamService.class),
                 mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class),
                 mock(DonHangService.class), mock(PhuongThucThanhToanRepository.class),
-                mock(PhuongThucVanChuyenRepository.class));
+                mock(PhuongThucVanChuyenRepository.class), null, CatalogueTestClient.configured());
         ChatbotRequest request = new ChatbotRequest();
         request.setMessage("t m71 50kg thì áo size j");
 
@@ -162,7 +162,7 @@ class ChatbotServiceTest {
                 mock(SanPhamService.class), mock(ChiTietSanPhamService.class),
                 mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class),
                 mock(DonHangService.class), mock(PhuongThucThanhToanRepository.class),
-                mock(PhuongThucVanChuyenRepository.class));
+                mock(PhuongThucVanChuyenRepository.class), null, CatalogueTestClient.configured());
         ChatbotRequest request = new ChatbotRequest();
         request.setMessage("Chính sách đổi trả hàng của shop như thế nào?");
 
@@ -179,7 +179,7 @@ class ChatbotServiceTest {
                 mock(SanPhamService.class), mock(ChiTietSanPhamService.class),
                 mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class),
                 mock(DonHangService.class), mock(PhuongThucThanhToanRepository.class),
-                mock(PhuongThucVanChuyenRepository.class));
+                mock(PhuongThucVanChuyenRepository.class), null, CatalogueTestClient.configured());
 
         ChatbotRequest stylingRequest = new ChatbotRequest();
         stylingRequest.setMessage("phối đồ giúp mình");
@@ -211,7 +211,7 @@ class ChatbotServiceTest {
                 new ChatIntentClassifier(), sessions,
                 products, variants, mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class),
                 mock(DonHangService.class), mock(PhuongThucThanhToanRepository.class),
-                mock(PhuongThucVanChuyenRepository.class));
+                mock(PhuongThucVanChuyenRepository.class), null, CatalogueTestClient.configured());
         when(sessions.findAccount(null)).thenReturn(Optional.empty());
         when(products.getAllSanPham()).thenReturn(List.of(
                 SanPhamResponse.builder().maSanPham(1L).tenSanPham("Áo polo HSTP904").tenDanhMuc("Áo Polo").moTa("Chất liệu Smart Fabric").tinhTrang(TinhTrang.DANG_BAN).build(),
@@ -242,7 +242,7 @@ class ChatbotServiceTest {
                 new ChatIntentClassifier(), sessions,
                 products, variants, mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class),
                 mock(DonHangService.class), mock(PhuongThucThanhToanRepository.class),
-                mock(PhuongThucVanChuyenRepository.class));
+                mock(PhuongThucVanChuyenRepository.class), null, CatalogueTestClient.configured());
         when(sessions.findAccount(null)).thenReturn(Optional.empty());
         when(products.getAllSanPham()).thenReturn(List.of(
                 SanPhamResponse.builder().maSanPham(1L).tenSanPham("Áo polo HSTP904").tenDanhMuc("Áo Polo").moTa("Smart Fabric").tinhTrang(TinhTrang.DANG_BAN).build(),
@@ -333,7 +333,7 @@ class ChatbotServiceTest {
 
         ChatbotService service = new ChatbotService(
                 new ChatIntentClassifier(), sessions,
-                products, variants, promoDetails, promos, orders, payments, shippings, vouchers);
+                products, variants, promoDetails, promos, orders, payments, shippings, vouchers, CatalogueTestClient.configured());
 
         com.quy.toranoshop.sanpham.entity.SanPham spEntity1 = new com.quy.toranoshop.sanpham.entity.SanPham();
         spEntity1.setMaSanPham(1L);
@@ -546,7 +546,7 @@ class ChatbotServiceTest {
                 mock(SanPhamService.class), mock(ChiTietSanPhamService.class),
                 mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class),
                 mock(DonHangService.class), mock(PhuongThucThanhToanRepository.class),
-                mock(PhuongThucVanChuyenRepository.class));
+                mock(PhuongThucVanChuyenRepository.class), null, CatalogueTestClient.configured());
 
         ChatbotResponse outOfScope = service.reply(req("Thời tiết hôm nay ở Hà Nội thế nào?"), null);
         assertEquals(ChatRole.OUT_OF_SCOPE, outOfScope.role());
@@ -566,7 +566,7 @@ class ChatbotServiceTest {
                 new ChatIntentClassifier(), sessions,
                 products, variants, mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class),
                 mock(DonHangService.class), mock(PhuongThucThanhToanRepository.class),
-                mock(PhuongThucVanChuyenRepository.class));
+                mock(PhuongThucVanChuyenRepository.class), null, CatalogueTestClient.configured());
         when(sessions.findAccount(null)).thenReturn(Optional.empty());
         when(products.getAllSanPham()).thenReturn(List.of(
                 SanPhamResponse.builder().maSanPham(20L).tenSanPham("Quần short gió HSSB901").tenDanhMuc("Quần Short").tinhTrang(TinhTrang.DANG_BAN).build()
@@ -592,7 +592,7 @@ class ChatbotServiceTest {
                 mock(SanPhamService.class), mock(ChiTietSanPhamService.class),
                 mock(ChiTietKhuyenMaiRepository.class), mock(KhuyenMaiRepository.class),
                 mock(DonHangService.class), mock(PhuongThucThanhToanRepository.class),
-                mock(PhuongThucVanChuyenRepository.class));
+                mock(PhuongThucVanChuyenRepository.class), null, CatalogueTestClient.configured());
 
         ChatbotResponse rev1 = service.reply(reqWithHistory("doang thu tháng này là bảo nhiêu?", "Tư vấn áo polo đang bán", "Áo polo HSTP904"), null);
         assertEquals(ChatRole.OUT_OF_SCOPE, rev1.role());

@@ -26,8 +26,10 @@ scripts:
         pm.expect(d.contactUrl).to.equal(null);
         const m = d.message;
         pm.expect(m).to.be.a("string").and.not.empty;
-        pm.expect(m).to.match(/TORANO50K/);
-        pm.expect(m).to.match(/^(?![\s\S]*TORANOHETHAN)/);
+        for (const code of ["GIAM10", "TORANO50K", "TORANO30K", "TORANO100K", "TORANO20K", "TORANO30PT"]) {
+          pm.expect(m).to.include("Mã " + code + ":");
+        }
+        pm.expect(m).not.to.match(/TORANOHETHAN|TORANO2027/);
       });
     language: text/javascript
 order: 4000

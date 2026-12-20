@@ -1212,8 +1212,10 @@
                   "  pm.expect(d.contactUrl).to.equal(null);",
                   "  const m = d.message;",
                   "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
-                  "  pm.expect(m).to.match(/TORANO50K/);",
-                  "  pm.expect(m).to.match(/^(?![\\s\\S]*TORANOHETHAN)/);",
+                  "  for (const code of [\"GIAM10\", \"TORANO50K\", \"TORANO30K\", \"TORANO100K\", \"TORANO20K\", \"TORANO30PT\"]) {",
+                  "    pm.expect(m).to.include(\"Mã \" + code + \":\");",
+                  "  }",
+                  "  pm.expect(m).not.to.match(/TORANOHETHAN|TORANO2027/);",
                   "});"
                 ]
               }
@@ -1261,6 +1263,53 @@
                   "  const m = d.message;",
                   "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
                   "  pm.expect(m).to.match(/TORANO50K.*50\\.000đ.*400\\.000đ.*31\\/12\\/2026/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC37.3 - Điều kiện mã TORANOGIAMGIA50",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/chatbot/message",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Cho tôi biết điều kiện áp dụng mã TORANOGIAMGIA50.\",\n  \"history\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"TC37.3 - Điều kiện mã TORANOGIAMGIA50\", function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  const res = pm.response.json();",
+                  "  pm.expect(res.code).to.equal(200);",
+                  "  const d = res.data;",
+                  "  pm.expect(d.role).to.equal(\"PROMOTION\");",
+                  "  pm.expect(d.loginRequired).to.equal(false);",
+                  "  pm.expect(d.contactUrl).to.equal(null);",
+                  "  const m = d.message;",
+                  "  pm.expect(m).to.be.a(\"string\").and.not.empty;",
+                  "  pm.expect(m).to.match(/TORANOGIAMGIA50.*50%.*600\\.000đ.*31\\/12\\/2026/);",
                   "});"
                 ]
               }
@@ -2355,7 +2404,8 @@
                   "pm.test(\"TC46.1 - Câu hỏi rỗng\", function () {",
                   "  pm.response.to.have.status(400);",
                   "  const res = pm.response.json();",
-                  "  pm.expect(res.message).to.match(/nhập nội dung câu hỏi hợp lệ/i);",
+                  "  pm.expect(res.code).to.equal(1015);",
+                  "  pm.expect(res.message).to.equal(\"Vui lòng nhập nội dung câu hỏi hợp lệ\");",
                   "});"
                 ]
               }
@@ -2395,7 +2445,8 @@
                   "pm.test(\"TC46.2 - Vượt 500 ký tự\", function () {",
                   "  pm.response.to.have.status(400);",
                   "  const res = pm.response.json();",
-                  "  pm.expect(res.message).to.match(/500 ký tự/i);",
+                  "  pm.expect(res.code).to.equal(1015);",
+                  "  pm.expect(res.message).to.equal(\"Vui lòng nhập nội dung câu hỏi hợp lệ\");",
                   "});"
                 ]
               }

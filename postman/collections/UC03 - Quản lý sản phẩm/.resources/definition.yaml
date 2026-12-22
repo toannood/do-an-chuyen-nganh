@@ -1,2 +1,2 @@
 $kind: collection
-description: "Khung trống cho Use Case 03 - Quản lý sản phẩm (Phụ trách: Hồ Cảnh Quý)."
+description: "Bộ kiểm thử API Use Case 03 - Quản lý sản phẩm (Phụ trách: Hồ Cảnh Quý). Bao gồm TC01–TC23 và Data-Driven Runner."

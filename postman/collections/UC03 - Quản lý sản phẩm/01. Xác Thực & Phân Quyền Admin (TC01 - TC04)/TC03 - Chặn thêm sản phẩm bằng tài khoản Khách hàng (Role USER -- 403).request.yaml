@@ -1,0 +1,32 @@
+$kind: http-request
+name: "TC03 - Chặn thêm sản phẩm bằng tài khoản Khách hàng (Role USER -- 403)"
+description: "TC03: Gửi POST /api/san-pham bằng token khách hàng thường -> kỳ vọng HTTP 403 Forbidden (code: 1030)."
+url: "{{base_url}}/san-pham"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenSanPham": "Áo Test Sai Quyền [UC03-TEST]",
+      "thuongHieu": "TORANO",
+      "moTa": "Test 403 Forbidden",
+      "tinhTrang": "DANG_BAN",
+      "maDanhMuc": 9301,
+      "hinhAnh": []
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC03 - Chan them san pham voi role USER (HTTP 403)', function () {
+          pm.response.to.have.status(403);
+          pm.expect(res.code).to.eql(1030);
+      });
+    language: text/javascript
+order: 4000

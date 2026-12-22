@@ -1,0 +1,3 @@
+$kind: collection
+description: "Kiểm tra các API lấy danh mục, màu sắc và kích thước phục vụ form thêm/sửa sản phẩm."
+order: 4000

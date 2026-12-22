@@ -1,0 +1,38 @@
+$kind: http-request
+name: "TC15 - Thêm biến thể mới hợp lệ (Màu + Size + Tồn kho + Giá -- 200)"
+description: "TC15: Admin tạo biến thể mới cho sản phẩm 9301 và lưu created_ctsp_id."
+url: "{{base_url}}/chi-tiet-san-pham"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maSanPham": 9301,
+      "maMau": 9301,
+      "maKichThuoc": 9301,
+      "soLuongTon": 30,
+      "donGia": 420000
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC15 - Them bien the moi thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+          pm.expect(res.data.id).to.be.a('number');
+          pm.expect(Number(res.data.soLuongTon)).to.eql(30);
+          pm.expect(Number(res.data.giaGoc)).to.eql(420000);
+          pm.expect(res.data.tinhTrang).to.eql('DANG_BAN');
+      });
+      if (res && res.data && res.data.id) {
+          pm.environment.set('created_ctsp_id', String(res.data.id));
+      }
+    language: text/javascript
+order: 3000

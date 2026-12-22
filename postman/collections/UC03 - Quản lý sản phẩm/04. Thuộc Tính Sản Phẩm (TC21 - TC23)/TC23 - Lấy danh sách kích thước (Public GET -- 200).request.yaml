@@ -1,0 +1,18 @@
+$kind: http-request
+name: "TC23 - Lấy danh sách kích thước (Public GET -- 200)"
+description: "TC23: GET /api/kich-thuoc trả về danh sách kích thước."
+url: "{{base_url}}/kich-thuoc"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC23 - Lay danh sach kich thuoc thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+          pm.expect(res.data).to.be.an('array').and.not.empty;
+      });
+    language: text/javascript
+order: 3000

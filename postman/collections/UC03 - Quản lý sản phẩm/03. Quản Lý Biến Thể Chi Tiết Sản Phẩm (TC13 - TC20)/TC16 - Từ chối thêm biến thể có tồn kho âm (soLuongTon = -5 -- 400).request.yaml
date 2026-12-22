@@ -1,0 +1,29 @@
+$kind: http-request
+name: "TC16 - Từ chối thêm biến thể có tồn kho âm (soLuongTon = -5 -- 400)"
+description: "TC16: Kiểm tra @Min(0) trên trường soLuongTon -> kỳ vọng HTTP 400 Bad Request."
+url: "{{base_url}}/chi-tiet-san-pham"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maSanPham": 9301,
+      "maMau": 9301,
+      "maKichThuoc": 9301,
+      "soLuongTon": -5,
+      "donGia": 350000
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('TC16 - Tu choi soLuongTon am (HTTP 400)', function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 4000

@@ -1,0 +1,41 @@
+$kind: http-request
+name: "TC08 - Thêm mới sản phẩm hợp lệ kèm hình ảnh (HTTP 200)"
+description: "TC08: Admin tạo sản phẩm mới gắn với danh mục 9301 kèm danh sách URL ảnh và lưu created_san_pham_id."
+url: "{{base_url}}/san-pham"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenSanPham": "Áo Sơ Mi Bamboo Test [UC03-TEST]",
+      "thuongHieu": "TORANO",
+      "moTa": "Vải sợi tre chống nhăn, phom dáng Slim Fit",
+      "tinhTrang": "DANG_BAN",
+      "maDanhMuc": 9301,
+      "hinhAnh": [
+        "https://placehold.co/400x400/111111/ffffff?text=UC03+Img+1",
+        "https://placehold.co/400x400/333333/ffffff?text=UC03+Img+2"
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC08 - Them moi san pham thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+          pm.expect(res.data.maSanPham).to.be.a('number');
+          pm.expect(res.data.tinhTrang).to.eql('DANG_BAN');
+          pm.expect(res.data.hinhAnh).to.be.an('array').with.lengthOf(2);
+      });
+      if (res && res.data && res.data.maSanPham) {
+          pm.environment.set('created_san_pham_id', String(res.data.maSanPham));
+      }
+    language: text/javascript
+order: 4000

@@ -1,0 +1,31 @@
+$kind: http-request
+name: "TC18 - Từ chối thêm biến thể với sản phẩm không tồn tại (404)"
+description: "TC18: Truyền maSanPham=999999 -> kỳ vọng HTTP 404 (code: 1011)."
+url: "{{base_url}}/chi-tiet-san-pham"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maSanPham": 999999,
+      "maMau": 9301,
+      "maKichThuoc": 9301,
+      "soLuongTon": 10,
+      "donGia": 350000
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC18 - San pham khong ton tai (HTTP 404, code 1011)', function () {
+          pm.response.to.have.status(404);
+          pm.expect(res.code).to.eql(1011);
+      });
+    language: text/javascript
+order: 6000

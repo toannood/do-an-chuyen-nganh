@@ -1,0 +1,18 @@
+$kind: http-request
+name: "TC22 - Lấy danh sách màu sắc (Public GET -- 200)"
+description: "TC22: GET /api/mau trả về danh sách màu sắc."
+url: "{{base_url}}/mau"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC22 - Lay danh sach mau sac thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+          pm.expect(res.data).to.be.an('array').and.not.empty;
+      });
+    language: text/javascript
+order: 2000

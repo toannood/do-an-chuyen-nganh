@@ -1,0 +1,1506 @@
+{
+  "info": {
+    "name": "UC03 - Quản lý sản phẩm",
+    "description": "Bộ kiểm thử API Postman cho Use Case 03 - Quản lý sản phẩm (Phụ trách: Hồ Cảnh Quý). Bao gồm phân quyền Admin, CRUD sản phẩm, biến thể chi tiết, thuộc tính và Data-Driven Runner.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Xác Thực & Phân Quyền Admin (TC01 - TC04)",
+      "description": "Đăng nhập Admin/User và kiểm tra phân quyền SCOPE_QUAN_TRI (401 khi không có token, 403 khi dùng token khách hàng).",
+      "item": [
+        {
+          "name": "TC01.1 - Đăng nhập tài khoản Admin (admin@torano.vn)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC01.1 - Dang nhap Admin thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.data.token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "if (res && res.data && res.data.token) {",
+                  "    pm.environment.set('admin_token', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{admin_email}}\",\n  \"matKhau\": \"{{admin_password}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/dang-nhap",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "dang-nhap"
+              ]
+            },
+            "description": "TC01.1: Đăng nhập tài khoản quản trị admin@torano.vn / 123456 và lưu JWT vào biến admin_token."
+          },
+          "response": []
+        },
+        {
+          "name": "TC01.2 - Đăng nhập tài khoản Khách hàng (hocq@gmail.com)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC01.2 - Dang nhap Khach hang thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.data.token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "if (res && res.data && res.data.token) {",
+                  "    pm.environment.set('token', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"hocq@gmail.com\",\n  \"matKhau\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/dang-nhap",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "dang-nhap"
+              ]
+            },
+            "description": "TC01.2: Đăng nhập tài khoản khách hàng thường hocq@gmail.com / 123456 để dùng kiểm chứng lỗi phân quyền 403."
+          },
+          "response": []
+        },
+        {
+          "name": "TC02 - Chặn thêm sản phẩm khi chưa đăng nhập (No Token -- 401)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC02 - Chan them san pham khi chua dang nhap (HTTP 401)', function () {",
+                  "    pm.response.to.have.status(401);",
+                  "    pm.expect(res.code).to.eql(1021);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenSanPham\": \"Áo Test Không Token [UC03-TEST]\",\n  \"thuongHieu\": \"TORANO\",\n  \"moTa\": \"Test 401 Unauthorized\",\n  \"tinhTrang\": \"DANG_BAN\",\n  \"maDanhMuc\": 9301,\n  \"hinhAnh\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/san-pham",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "san-pham"
+              ]
+            },
+            "description": "TC02: Gửi POST /api/san-pham không kèm Authorization header -> kỳ vọng HTTP 401 Unauthorized (code: 1021)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC03 - Chặn thêm sản phẩm bằng tài khoản Khách hàng (Role USER -- 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC03 - Chan them san pham voi role USER (HTTP 403)', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "    pm.expect(res.code).to.eql(1030);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenSanPham\": \"Áo Test Sai Quyền [UC03-TEST]\",\n  \"thuongHieu\": \"TORANO\",\n  \"moTa\": \"Test 403 Forbidden\",\n  \"tinhTrang\": \"DANG_BAN\",\n  \"maDanhMuc\": 9301,\n  \"hinhAnh\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/san-pham",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "san-pham"
+              ]
+            },
+            "description": "TC03: Gửi POST /api/san-pham bằng token khách hàng thường -> kỳ vọng HTTP 403 Forbidden (code: 1030)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC04 - Chặn xóa sản phẩm bằng tài khoản Khách hàng (Role USER -- 403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC04 - Chan xoa san pham voi role USER (HTTP 403)', function () {",
+                  "    pm.response.to.have.status(403);",
+                  "    pm.expect(res.code).to.eql(1030);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/san-pham/{{sp_test_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "san-pham",
+                "{{sp_test_id}}"
+              ]
+            },
+            "description": "TC04: Gửi DELETE /api/san-pham/9301 bằng token khách hàng thường -> kỳ vọng HTTP 403 Forbidden (code: 1030)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02. Quản Lý Sản Phẩm CRUD & Xóa Mềm (TC05 - TC12)",
+      "description": "Kiểm thử xem danh sách, xem chi tiết, thêm mới, cập nhật, xóa mềm (NGUNG_KINH_DOANH) và khôi phục (DANG_BAN) sản phẩm.",
+      "item": [
+        {
+          "name": "TC05 - Lấy danh sách tất cả sản phẩm (Public GET -- 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC05 - Lay danh sach san pham thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "    pm.expect(res.data).to.be.an('array').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/san-pham",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "san-pham"
+              ]
+            },
+            "description": "TC05: Kiểm tra GET /api/san-pham trả về danh sách sản phẩm (không yêu cầu đăng nhập)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC06 - Lấy chi tiết sản phẩm theo ID hợp lệ (Public GET -- 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC06 - Lay chi tiet san pham thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "    pm.expect(Number(res.data.maSanPham)).to.eql(Number(pm.environment.get('sp_test_id') || 9301));",
+                  "    pm.expect(res.data.tenSanPham).to.be.a('string').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/san-pham/{{sp_test_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "san-pham",
+                "{{sp_test_id}}"
+              ]
+            },
+            "description": "TC06: Lấy chi tiết sản phẩm seed id=9301 và kiểm tra đủ trường thông tin."
+          },
+          "response": []
+        },
+        {
+          "name": "TC07 - Lấy chi tiết sản phẩm không tồn tại (ID=999999 -- 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC07 - San pham khong ton tai tra ve HTTP 404 (code 1011)', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(res.code).to.eql(1011);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/san-pham/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "san-pham",
+                "999999"
+              ]
+            },
+            "description": "TC07: Kiểm tra GET /api/san-pham/999999 trả về HTTP 404 (code: 1011)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC08 - Thêm mới sản phẩm hợp lệ kèm hình ảnh (HTTP 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC08 - Them moi san pham thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "    pm.expect(res.data.maSanPham).to.be.a('number');",
+                  "    pm.expect(res.data.tinhTrang).to.eql('DANG_BAN');",
+                  "    pm.expect(res.data.hinhAnh).to.be.an('array').with.lengthOf(2);",
+                  "});",
+                  "if (res && res.data && res.data.maSanPham) {",
+                  "    pm.environment.set('created_san_pham_id', String(res.data.maSanPham));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenSanPham\": \"Áo Sơ Mi Bamboo Test [UC03-TEST]\",\n  \"thuongHieu\": \"TORANO\",\n  \"moTa\": \"Vải sợi tre chống nhăn, phom dáng Slim Fit\",\n  \"tinhTrang\": \"DANG_BAN\",\n  \"maDanhMuc\": 9301,\n  \"hinhAnh\": [\n    \"https://placehold.co/400x400/111111/ffffff?text=UC03+Img+1\",\n    \"https://placehold.co/400x400/333333/ffffff?text=UC03+Img+2\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/san-pham",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "san-pham"
+              ]
+            },
+            "description": "TC08: Admin tạo sản phẩm mới gắn với danh mục 9301 kèm danh sách URL ảnh và lưu created_san_pham_id."
+          },
+          "response": []
+        },
+        {
+          "name": "TC09 - Từ chối thêm sản phẩm với danh mục không tồn tại (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC09 - Tu choi danh muc khong ton tai (HTTP 404, code 1001)', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(res.code).to.eql(1001);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenSanPham\": \"Áo Test Danh Mục Sai [UC03-TEST]\",\n  \"thuongHieu\": \"TORANO\",\n  \"moTa\": \"Danh mục không tồn tại\",\n  \"tinhTrang\": \"DANG_BAN\",\n  \"maDanhMuc\": 999999,\n  \"hinhAnh\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/san-pham",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "san-pham"
+              ]
+            },
+            "description": "TC09: Admin tạo sản phẩm với maDanhMuc=999999 -> kỳ vọng HTTP 404 (code: 1001)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC10 - Cập nhật thông tin sản phẩm vừa tạo (HTTP 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC10 - Cap nhat san pham thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "    pm.expect(res.data.tenSanPham).to.include('Updated');",
+                  "    pm.expect(res.data.thuongHieu).to.eql('TORANO PREMIUM');",
+                  "    pm.expect(res.data.hinhAnh).to.be.an('array').with.lengthOf(1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenSanPham\": \"Áo Sơ Mi Bamboo Updated [UC03-TEST]\",\n  \"thuongHieu\": \"TORANO PREMIUM\",\n  \"moTa\": \"Mô tả đã được cập nhật qua API PUT\",\n  \"tinhTrang\": \"DANG_BAN\",\n  \"maDanhMuc\": 9301,\n  \"hinhAnh\": [\n    \"https://placehold.co/400x400/222222/ffffff?text=UC03+Updated\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/san-pham/{{created_san_pham_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "san-pham",
+                "{{created_san_pham_id}}"
+              ]
+            },
+            "description": "TC10: Admin cập nhật tên, thương hiệu, mô tả và hình ảnh sản phẩm vừa tạo ở TC08."
+          },
+          "response": []
+        },
+        {
+          "name": "TC11.1 - Xóa mềm sản phẩm (NGUNG_KINH_DOANH -- 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC11.1 - Xoa mem san pham thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/san-pham/{{created_san_pham_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "san-pham",
+                "{{created_san_pham_id}}"
+              ]
+            },
+            "description": "TC11.1: Admin gọi DELETE /api/san-pham/{{created_san_pham_id}} để ngừng kinh doanh sản phẩm."
+          },
+          "response": []
+        },
+        {
+          "name": "TC11.2 - Kiểm chứng sản phẩm đã chuyển NGUNG_KINH_DOANH",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC11.2 - Xac nhan tinhTrang = NGUNG_KINH_DOANH', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.data.tinhTrang).to.eql('NGUNG_KINH_DOANH');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/san-pham/{{created_san_pham_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "san-pham",
+                "{{created_san_pham_id}}"
+              ]
+            },
+            "description": "TC11.2: GET lại sản phẩm vừa xóa mềm để xác nhận tinhTrang = NGUNG_KINH_DOANH."
+          },
+          "response": []
+        },
+        {
+          "name": "TC12.1 - Khôi phục sản phẩm ngừng kinh doanh (DANG_BAN -- 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC12.1 - Khoi phuc san pham thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/san-pham/restore/{{created_san_pham_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "san-pham",
+                "restore",
+                "{{created_san_pham_id}}"
+              ]
+            },
+            "description": "TC12.1: Admin gọi PUT /api/san-pham/restore/{{created_san_pham_id}} để mở bán lại."
+          },
+          "response": []
+        },
+        {
+          "name": "TC12.2 - Kiểm chứng sản phẩm đã trở lại DANG_BAN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC12.2 - Xac nhan tinhTrang = DANG_BAN', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.data.tinhTrang).to.eql('DANG_BAN');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/san-pham/{{created_san_pham_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "san-pham",
+                "{{created_san_pham_id}}"
+              ]
+            },
+            "description": "TC12.2: GET lại sản phẩm sau khi restore để xác nhận tinhTrang = DANG_BAN."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03. Quản Lý Biến Thể Chi Tiết Sản Phẩm (TC13 - TC20)",
+      "description": "Kiểm thử CRUD biến thể (màu, size, tồn kho, đơn giá) và các ràng buộc validation (@Min, @DecimalMin, FK 404).",
+      "item": [
+        {
+          "name": "TC13 - Lấy danh sách biến thể theo mã sản phẩm (Public GET -- 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC13 - Lay danh sach bien the theo ma san pham (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "    pm.expect(res.data).to.be.an('array').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/chi-tiet-san-pham/san-pham/{{sp_test_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "chi-tiet-san-pham",
+                "san-pham",
+                "{{sp_test_id}}"
+              ]
+            },
+            "description": "TC13: Lấy danh sách biến thể của sản phẩm seed id=9301."
+          },
+          "response": []
+        },
+        {
+          "name": "TC14 - Lấy chi tiết biến thể không tồn tại (ID=999999 -- 404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC14 - Bien the khong ton tai tra ve HTTP 404 (code 1013)', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(res.code).to.eql(1013);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/chi-tiet-san-pham/999999",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "chi-tiet-san-pham",
+                "999999"
+              ]
+            },
+            "description": "TC14: GET /api/chi-tiet-san-pham/999999 trả về HTTP 404 (code: 1013)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC15 - Thêm biến thể mới hợp lệ (Màu + Size + Tồn kho + Giá -- 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC15 - Them bien the moi thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "    pm.expect(res.data.id).to.be.a('number');",
+                  "    pm.expect(Number(res.data.soLuongTon)).to.eql(30);",
+                  "    pm.expect(Number(res.data.giaGoc)).to.eql(420000);",
+                  "    pm.expect(res.data.tinhTrang).to.eql('DANG_BAN');",
+                  "});",
+                  "if (res && res.data && res.data.id) {",
+                  "    pm.environment.set('created_ctsp_id', String(res.data.id));",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maSanPham\": 9301,\n  \"maMau\": 9301,\n  \"maKichThuoc\": 9301,\n  \"soLuongTon\": 30,\n  \"donGia\": 420000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/chi-tiet-san-pham",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "chi-tiet-san-pham"
+              ]
+            },
+            "description": "TC15: Admin tạo biến thể mới cho sản phẩm 9301 và lưu created_ctsp_id."
+          },
+          "response": []
+        },
+        {
+          "name": "TC16 - Từ chối thêm biến thể có tồn kho âm (soLuongTon = -5 -- 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC16 - Tu choi soLuongTon am (HTTP 400)', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maSanPham\": 9301,\n  \"maMau\": 9301,\n  \"maKichThuoc\": 9301,\n  \"soLuongTon\": -5,\n  \"donGia\": 350000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/chi-tiet-san-pham",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "chi-tiet-san-pham"
+              ]
+            },
+            "description": "TC16: Kiểm tra @Min(0) trên trường soLuongTon -> kỳ vọng HTTP 400 Bad Request."
+          },
+          "response": []
+        },
+        {
+          "name": "TC17 - Từ chối thêm biến thể có đơn giá dưới 1.000đ (donGia = 500 -- 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC17 - Tu choi donGia duoi 1000 (HTTP 400)', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maSanPham\": 9301,\n  \"maMau\": 9301,\n  \"maKichThuoc\": 9301,\n  \"soLuongTon\": 10,\n  \"donGia\": 500\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/chi-tiet-san-pham",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "chi-tiet-san-pham"
+              ]
+            },
+            "description": "TC17: Kiểm tra @DecimalMin(1000.0) trên trường donGia -> kỳ vọng HTTP 400 Bad Request."
+          },
+          "response": []
+        },
+        {
+          "name": "TC18 - Từ chối thêm biến thể với sản phẩm không tồn tại (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC18 - San pham khong ton tai (HTTP 404, code 1011)', function () {",
+                  "    pm.response.to.have.status(404);",
+                  "    pm.expect(res.code).to.eql(1011);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maSanPham\": 999999,\n  \"maMau\": 9301,\n  \"maKichThuoc\": 9301,\n  \"soLuongTon\": 10,\n  \"donGia\": 350000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/chi-tiet-san-pham",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "chi-tiet-san-pham"
+              ]
+            },
+            "description": "TC18: Truyền maSanPham=999999 -> kỳ vọng HTTP 404 (code: 1011)."
+          },
+          "response": []
+        },
+        {
+          "name": "TC19 - Cập nhật giá & tồn kho biến thể vừa tạo (HTTP 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC19 - Cap nhat bien the thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "    pm.expect(Number(res.data.soLuongTon)).to.eql(45);",
+                  "    pm.expect(Number(res.data.giaGoc)).to.eql(459000);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"soLuongTon\": 45,\n  \"donGia\": 459000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/chi-tiet-san-pham/{{created_ctsp_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "chi-tiet-san-pham",
+                "{{created_ctsp_id}}"
+              ]
+            },
+            "description": "TC19: Admin cập nhật soLuongTon=45 và donGia=459000 cho biến thể vừa tạo."
+          },
+          "response": []
+        },
+        {
+          "name": "TC20.1 - Xóa mềm biến thể (NGUNG_KINH_DOANH -- 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC20.1 - Xoa mem bien the thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/chi-tiet-san-pham/{{created_ctsp_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "chi-tiet-san-pham",
+                "{{created_ctsp_id}}"
+              ]
+            },
+            "description": "TC20.1: Admin xóa mềm biến thể vừa tạo."
+          },
+          "response": []
+        },
+        {
+          "name": "TC20.2 - Khôi phục biến thể về DANG_BAN (HTTP 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC20.2 - Khoi phuc bien the thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/chi-tiet-san-pham/restore/{{created_ctsp_id}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "chi-tiet-san-pham",
+                "restore",
+                "{{created_ctsp_id}}"
+              ]
+            },
+            "description": "TC20.2: Admin khôi phục biến thể về trạng thái DANG_BAN."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04. Thuộc Tính Sản Phẩm (TC21 - TC23)",
+      "description": "Kiểm tra các API lấy danh mục, màu sắc và kích thước phục vụ form thêm/sửa sản phẩm.",
+      "item": [
+        {
+          "name": "TC21 - Lấy danh sách danh mục sản phẩm (Public GET -- 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC21 - Lay danh sach danh muc thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "    pm.expect(res.data).to.be.an('array').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/danh-muc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "danh-muc"
+              ]
+            },
+            "description": "TC21: GET /api/danh-muc trả về danh sách danh mục."
+          },
+          "response": []
+        },
+        {
+          "name": "TC22 - Lấy danh sách màu sắc (Public GET -- 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC22 - Lay danh sach mau sac thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "    pm.expect(res.data).to.be.an('array').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/mau",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mau"
+              ]
+            },
+            "description": "TC22: GET /api/mau trả về danh sách màu sắc."
+          },
+          "response": []
+        },
+        {
+          "name": "TC23 - Lấy danh sách kích thước (Public GET -- 200)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC23 - Lay danh sach kich thuoc thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.code).to.eql(200);",
+                  "    pm.expect(res.data).to.be.an('array').and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/kich-thuoc",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "kich-thuoc"
+              ]
+            },
+            "description": "TC23: GET /api/kich-thuoc trả về danh sách kích thước."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05. Collection Runner Tự Động (CSV Data-Driven)",
+      "description": "Chạy Data-Driven bằng Postman Collection Runner với product_data.csv hoặc variant_data.csv.",
+      "item": [
+        {
+          "name": "RUN01 - Thêm sản phẩm Data-Driven từ product_data.csv",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const currentToken = pm.environment.get('admin_token');",
+                  "if (!currentToken) {",
+                  "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+                  "    pm.sendRequest({",
+                  "        url: baseUrl + '/auth/dang-nhap',",
+                  "        method: 'POST',",
+                  "        header: { 'Content-Type': 'application/json' },",
+                  "        body: {",
+                  "            mode: 'raw',",
+                  "            raw: JSON.stringify({ email: pm.environment.get('admin_email') || 'admin@torano.vn', matKhau: pm.environment.get('admin_password') || '123456' })",
+                  "        }",
+                  "    }, function (err, response) {",
+                  "        if (!err && response && response.code === 200) {",
+                  "            const body = response.json();",
+                  "            if (body && body.data && body.data.token) {",
+                  "                pm.environment.set('admin_token', body.data.token);",
+                  "            }",
+                  "        }",
+                  "    });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expectedStatus = Number(pm.iterationData.get('expectedStatus') || 200);",
+                  "const expectedCode = pm.iterationData.get('expectedCode');",
+                  "const tcId = pm.iterationData.get('testCase') || 'Single_Run';",
+                  "pm.test('[' + tcId + '] HTTP status khop ' + expectedStatus, function () {",
+                  "    pm.response.to.have.status(expectedStatus);",
+                  "});",
+                  "if (expectedCode !== undefined && String(expectedCode) !== '') {",
+                  "    const res = pm.response.json();",
+                  "    pm.test('[' + tcId + '] response code khop ' + expectedCode, function () {",
+                  "        pm.expect(Number(res.code)).to.eql(Number(expectedCode));",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"tenSanPham\": \"{{tenSanPham}}\",\n  \"thuongHieu\": \"{{thuongHieu}}\",\n  \"moTa\": \"{{moTa}}\",\n  \"tinhTrang\": \"{{tinhTrang}}\",\n  \"maDanhMuc\": {{maDanhMuc}},\n  \"hinhAnh\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/san-pham",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "san-pham"
+              ]
+            },
+            "description": "Chọn file postman/uc03-quan-ly-san-pham/product_data.csv trong Collection Runner để chạy tự động."
+          },
+          "response": []
+        },
+        {
+          "name": "RUN02 - Thêm biến thể Data-Driven từ variant_data.csv",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const currentToken = pm.environment.get('admin_token');",
+                  "if (!currentToken) {",
+                  "    const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';",
+                  "    pm.sendRequest({",
+                  "        url: baseUrl + '/auth/dang-nhap',",
+                  "        method: 'POST',",
+                  "        header: { 'Content-Type': 'application/json' },",
+                  "        body: {",
+                  "            mode: 'raw',",
+                  "            raw: JSON.stringify({ email: pm.environment.get('admin_email') || 'admin@torano.vn', matKhau: pm.environment.get('admin_password') || '123456' })",
+                  "        }",
+                  "    }, function (err, response) {",
+                  "        if (!err && response && response.code === 200) {",
+                  "            const body = response.json();",
+                  "            if (body && body.data && body.data.token) {",
+                  "                pm.environment.set('admin_token', body.data.token);",
+                  "            }",
+                  "        }",
+                  "    });",
+                  "}"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const expectedStatus = Number(pm.iterationData.get('expectedStatus') || 200);",
+                  "const expectedCode = pm.iterationData.get('expectedCode');",
+                  "const tcId = pm.iterationData.get('testCase') || 'Single_Run';",
+                  "pm.test('[' + tcId + '] HTTP status khop ' + expectedStatus, function () {",
+                  "    pm.response.to.have.status(expectedStatus);",
+                  "});",
+                  "if (expectedCode !== undefined && String(expectedCode) !== '') {",
+                  "    const res = pm.response.json();",
+                  "    pm.test('[' + tcId + '] response code khop ' + expectedCode, function () {",
+                  "        pm.expect(Number(res.code)).to.eql(Number(expectedCode));",
+                  "    });",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{admin_token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"maSanPham\": {{maSanPham}},\n  \"maMau\": {{maMau}},\n  \"maKichThuoc\": {{maKichThuoc}},\n  \"soLuongTon\": {{soLuongTon}},\n  \"donGia\": {{donGia}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/chi-tiet-san-pham",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "chi-tiet-san-pham"
+              ]
+            },
+            "description": "Chọn file postman/uc03-quan-ly-san-pham/variant_data.csv trong Collection Runner để chạy tự động."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

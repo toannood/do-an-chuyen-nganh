@@ -1,0 +1,18 @@
+$kind: http-request
+name: "TC13 - Lấy danh sách biến thể theo mã sản phẩm (Public GET -- 200)"
+description: "TC13: Lấy danh sách biến thể của sản phẩm seed id=9301."
+url: "{{base_url}}/chi-tiet-san-pham/san-pham/{{sp_test_id}}"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC13 - Lay danh sach bien the theo ma san pham (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+          pm.expect(res.data).to.be.an('array').and.not.empty;
+      });
+    language: text/javascript
+order: 1000

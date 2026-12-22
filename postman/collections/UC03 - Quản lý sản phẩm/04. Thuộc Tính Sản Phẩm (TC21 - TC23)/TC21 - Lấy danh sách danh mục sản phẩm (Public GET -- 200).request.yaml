@@ -1,0 +1,18 @@
+$kind: http-request
+name: "TC21 - Lấy danh sách danh mục sản phẩm (Public GET -- 200)"
+description: "TC21: GET /api/danh-muc trả về danh sách danh mục."
+url: "{{base_url}}/danh-muc"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC21 - Lay danh sach danh muc thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+          pm.expect(res.data).to.be.an('array').and.not.empty;
+      });
+    language: text/javascript
+order: 1000

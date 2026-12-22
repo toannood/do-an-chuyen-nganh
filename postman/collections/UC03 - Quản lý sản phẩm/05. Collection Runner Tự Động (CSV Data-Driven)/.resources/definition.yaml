@@ -1,0 +1,3 @@
+$kind: collection
+description: "Chạy Data-Driven bằng Postman Collection Runner với product_data.csv hoặc variant_data.csv."
+order: 5000

@@ -1,0 +1,19 @@
+$kind: http-request
+name: "TC12.1 - Khôi phục sản phẩm ngừng kinh doanh (DANG_BAN -- 200)"
+description: "TC12.1: Admin gọi PUT /api/san-pham/restore/{{created_san_pham_id}} để mở bán lại."
+url: "{{base_url}}/san-pham/restore/{{created_san_pham_id}}"
+method: PUT
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC12.1 - Khoi phuc san pham thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+      });
+    language: text/javascript
+order: 9000

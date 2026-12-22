@@ -1,0 +1,19 @@
+$kind: http-request
+name: "TC11.1 - Xóa mềm sản phẩm (NGUNG_KINH_DOANH -- 200)"
+description: "TC11.1: Admin gọi DELETE /api/san-pham/{{created_san_pham_id}} để ngừng kinh doanh sản phẩm."
+url: "{{base_url}}/san-pham/{{created_san_pham_id}}"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC11.1 - Xoa mem san pham thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+      });
+    language: text/javascript
+order: 7000

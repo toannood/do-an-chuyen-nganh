@@ -1,0 +1,19 @@
+$kind: http-request
+name: "TC06 - Lấy chi tiết sản phẩm theo ID hợp lệ (Public GET -- 200)"
+description: "TC06: Lấy chi tiết sản phẩm seed id=9301 và kiểm tra đủ trường thông tin."
+url: "{{base_url}}/san-pham/{{sp_test_id}}"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC06 - Lay chi tiet san pham thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+          pm.expect(Number(res.data.maSanPham)).to.eql(Number(pm.environment.get('sp_test_id') || 9301));
+          pm.expect(res.data.tenSanPham).to.be.a('string').and.not.empty;
+      });
+    language: text/javascript
+order: 2000

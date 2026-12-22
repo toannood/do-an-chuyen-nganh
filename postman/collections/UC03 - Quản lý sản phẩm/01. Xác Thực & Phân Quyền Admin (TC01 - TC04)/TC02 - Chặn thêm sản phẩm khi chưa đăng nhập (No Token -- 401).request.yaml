@@ -1,0 +1,30 @@
+$kind: http-request
+name: "TC02 - Chặn thêm sản phẩm khi chưa đăng nhập (No Token -- 401)"
+description: "TC02: Gửi POST /api/san-pham không kèm Authorization header -> kỳ vọng HTTP 401 Unauthorized (code: 1021)."
+url: "{{base_url}}/san-pham"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenSanPham": "Áo Test Không Token [UC03-TEST]",
+      "thuongHieu": "TORANO",
+      "moTa": "Test 401 Unauthorized",
+      "tinhTrang": "DANG_BAN",
+      "maDanhMuc": 9301,
+      "hinhAnh": []
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC02 - Chan them san pham khi chua dang nhap (HTTP 401)', function () {
+          pm.response.to.have.status(401);
+          pm.expect(res.code).to.eql(1021);
+      });
+    language: text/javascript
+order: 3000

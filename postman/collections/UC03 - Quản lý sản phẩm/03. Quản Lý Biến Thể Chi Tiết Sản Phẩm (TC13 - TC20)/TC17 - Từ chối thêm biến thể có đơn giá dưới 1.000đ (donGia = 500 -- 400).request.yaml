@@ -1,0 +1,29 @@
+$kind: http-request
+name: "TC17 - Từ chối thêm biến thể có đơn giá dưới 1.000đ (donGia = 500 -- 400)"
+description: "TC17: Kiểm tra @DecimalMin(1000.0) trên trường donGia -> kỳ vọng HTTP 400 Bad Request."
+url: "{{base_url}}/chi-tiet-san-pham"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maSanPham": 9301,
+      "maMau": 9301,
+      "maKichThuoc": 9301,
+      "soLuongTon": 10,
+      "donGia": 500
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('TC17 - Tu choi donGia duoi 1000 (HTTP 400)', function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 5000

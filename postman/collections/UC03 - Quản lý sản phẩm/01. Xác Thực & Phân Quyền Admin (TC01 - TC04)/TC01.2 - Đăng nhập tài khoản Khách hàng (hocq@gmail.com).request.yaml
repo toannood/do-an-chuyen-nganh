@@ -1,0 +1,29 @@
+$kind: http-request
+name: "TC01.2 - Đăng nhập tài khoản Khách hàng (hocq@gmail.com)"
+description: "TC01.2: Đăng nhập tài khoản khách hàng thường hocq@gmail.com / 123456 để dùng kiểm chứng lỗi phân quyền 403."
+url: "{{base_url}}/auth/dang-nhap"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "hocq@gmail.com",
+      "matKhau": "123456"
+    }
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC01.2 - Dang nhap Khach hang thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.data.token).to.be.a('string').and.not.empty;
+      });
+      if (res && res.data && res.data.token) {
+          pm.environment.set('token', res.data.token);
+      }
+    language: text/javascript
+order: 2000

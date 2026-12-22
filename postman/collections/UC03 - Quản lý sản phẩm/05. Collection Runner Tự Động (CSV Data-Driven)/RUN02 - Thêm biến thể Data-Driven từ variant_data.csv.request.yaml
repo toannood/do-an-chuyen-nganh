@@ -1,0 +1,61 @@
+$kind: http-request
+name: "RUN02 - Thêm biến thể Data-Driven từ variant_data.csv"
+description: "Chọn file postman/uc03-quan-ly-san-pham/variant_data.csv trong Collection Runner để chạy tự động."
+url: "{{base_url}}/chi-tiet-san-pham"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "maSanPham": {{maSanPham}},
+      "maMau": {{maMau}},
+      "maKichThuoc": {{maKichThuoc}},
+      "soLuongTon": {{soLuongTon}},
+      "donGia": {{donGia}}
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: beforeRequest
+    code: |-
+      const currentToken = pm.environment.get('admin_token');
+      if (!currentToken) {
+          const baseUrl = pm.environment.get('base_url') || 'http://localhost:8080/api';
+          pm.sendRequest({
+              url: baseUrl + '/auth/dang-nhap',
+              method: 'POST',
+              header: { 'Content-Type': 'application/json' },
+              body: {
+                  mode: 'raw',
+                  raw: JSON.stringify({ email: pm.environment.get('admin_email') || 'admin@torano.vn', matKhau: pm.environment.get('admin_password') || '123456' })
+              }
+          }, function (err, response) {
+              if (!err && response && response.code === 200) {
+                  const body = response.json();
+                  if (body && body.data && body.data.token) {
+                      pm.environment.set('admin_token', body.data.token);
+                  }
+              }
+          });
+      }
+    language: text/javascript
+  - type: afterResponse
+    code: |-
+      const expectedStatus = Number(pm.iterationData.get('expectedStatus') || 200);
+      const expectedCode = pm.iterationData.get('expectedCode');
+      const tcId = pm.iterationData.get('testCase') || 'Single_Run';
+      pm.test('[' + tcId + '] HTTP status khop ' + expectedStatus, function () {
+          pm.response.to.have.status(expectedStatus);
+      });
+      if (expectedCode !== undefined && String(expectedCode) !== '') {
+          const res = pm.response.json();
+          pm.test('[' + tcId + '] response code khop ' + expectedCode, function () {
+              pm.expect(Number(res.code)).to.eql(Number(expectedCode));
+          });
+      }
+    language: text/javascript
+order: 2000

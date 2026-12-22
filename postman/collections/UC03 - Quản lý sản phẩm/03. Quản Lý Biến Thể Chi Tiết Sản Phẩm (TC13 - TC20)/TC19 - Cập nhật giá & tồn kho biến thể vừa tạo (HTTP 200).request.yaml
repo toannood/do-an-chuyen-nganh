@@ -1,0 +1,30 @@
+$kind: http-request
+name: "TC19 - Cập nhật giá & tồn kho biến thể vừa tạo (HTTP 200)"
+description: "TC19: Admin cập nhật soLuongTon=45 và donGia=459000 cho biến thể vừa tạo."
+url: "{{base_url}}/chi-tiet-san-pham/{{created_ctsp_id}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "soLuongTon": 45,
+      "donGia": 459000
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC19 - Cap nhat bien the thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+          pm.expect(Number(res.data.soLuongTon)).to.eql(45);
+          pm.expect(Number(res.data.giaGoc)).to.eql(459000);
+      });
+    language: text/javascript
+order: 7000

@@ -1,0 +1,19 @@
+$kind: http-request
+name: "TC20.2 - Khôi phục biến thể về DANG_BAN (HTTP 200)"
+description: "TC20.2: Admin khôi phục biến thể về trạng thái DANG_BAN."
+url: "{{base_url}}/chi-tiet-san-pham/restore/{{created_ctsp_id}}"
+method: PUT
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC20.2 - Khoi phuc bien the thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+      });
+    language: text/javascript
+order: 9000

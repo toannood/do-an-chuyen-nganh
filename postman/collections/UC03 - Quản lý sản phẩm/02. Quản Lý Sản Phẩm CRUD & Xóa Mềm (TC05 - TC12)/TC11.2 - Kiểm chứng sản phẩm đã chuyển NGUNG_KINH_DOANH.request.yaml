@@ -1,0 +1,17 @@
+$kind: http-request
+name: "TC11.2 - Kiểm chứng sản phẩm đã chuyển NGUNG_KINH_DOANH"
+description: "TC11.2: GET lại sản phẩm vừa xóa mềm để xác nhận tinhTrang = NGUNG_KINH_DOANH."
+url: "{{base_url}}/san-pham/{{created_san_pham_id}}"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC11.2 - Xac nhan tinhTrang = NGUNG_KINH_DOANH', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.data.tinhTrang).to.eql('NGUNG_KINH_DOANH');
+      });
+    language: text/javascript
+order: 8000

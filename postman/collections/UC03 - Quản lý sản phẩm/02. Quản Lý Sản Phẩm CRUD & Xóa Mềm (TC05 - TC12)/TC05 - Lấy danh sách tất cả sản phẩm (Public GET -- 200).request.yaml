@@ -1,0 +1,18 @@
+$kind: http-request
+name: "TC05 - Lấy danh sách tất cả sản phẩm (Public GET -- 200)"
+description: "TC05: Kiểm tra GET /api/san-pham trả về danh sách sản phẩm (không yêu cầu đăng nhập)."
+url: "{{base_url}}/san-pham"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC05 - Lay danh sach san pham thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+          pm.expect(res.data).to.be.an('array').and.not.empty;
+      });
+    language: text/javascript
+order: 1000

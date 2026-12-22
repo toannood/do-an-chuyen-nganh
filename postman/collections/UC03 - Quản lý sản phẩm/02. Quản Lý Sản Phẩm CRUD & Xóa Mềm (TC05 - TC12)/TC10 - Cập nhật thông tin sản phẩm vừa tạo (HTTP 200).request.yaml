@@ -1,0 +1,37 @@
+$kind: http-request
+name: "TC10 - Cập nhật thông tin sản phẩm vừa tạo (HTTP 200)"
+description: "TC10: Admin cập nhật tên, thương hiệu, mô tả và hình ảnh sản phẩm vừa tạo ở TC08."
+url: "{{base_url}}/san-pham/{{created_san_pham_id}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenSanPham": "Áo Sơ Mi Bamboo Updated [UC03-TEST]",
+      "thuongHieu": "TORANO PREMIUM",
+      "moTa": "Mô tả đã được cập nhật qua API PUT",
+      "tinhTrang": "DANG_BAN",
+      "maDanhMuc": 9301,
+      "hinhAnh": [
+        "https://placehold.co/400x400/222222/ffffff?text=UC03+Updated"
+      ]
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC10 - Cap nhat san pham thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.code).to.eql(200);
+          pm.expect(res.data.tenSanPham).to.include('Updated');
+          pm.expect(res.data.thuongHieu).to.eql('TORANO PREMIUM');
+          pm.expect(res.data.hinhAnh).to.be.an('array').with.lengthOf(1);
+      });
+    language: text/javascript
+order: 6000

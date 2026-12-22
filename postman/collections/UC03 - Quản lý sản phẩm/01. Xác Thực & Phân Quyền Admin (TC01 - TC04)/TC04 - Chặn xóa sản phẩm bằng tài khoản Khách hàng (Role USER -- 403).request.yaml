@@ -1,0 +1,19 @@
+$kind: http-request
+name: "TC04 - Chặn xóa sản phẩm bằng tài khoản Khách hàng (Role USER -- 403)"
+description: "TC04: Gửi DELETE /api/san-pham/9301 bằng token khách hàng thường -> kỳ vọng HTTP 403 Forbidden (code: 1030)."
+url: "{{base_url}}/san-pham/{{sp_test_id}}"
+method: DELETE
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC04 - Chan xoa san pham voi role USER (HTTP 403)', function () {
+          pm.response.to.have.status(403);
+          pm.expect(res.code).to.eql(1030);
+      });
+    language: text/javascript
+order: 5000

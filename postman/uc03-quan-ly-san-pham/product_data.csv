@@ -1,0 +1,4 @@
+testCase,tenSanPham,thuongHieu,moTa,tinhTrang,maDanhMuc,expectedStatus,expectedCode
+TC08_TaoSP_HopLe_DangBan,Áo Polo Pique Basic [UC03-TEST],TORANO,Cotton Pique thoáng mát,DANG_BAN,9301,200,200
+TC08_TaoSP_HopLe_NgungKD,Áo Sơ Mi Dài Tay [UC03-TEST],TORANO PREMIUM,Vải sợi tre chống nhăn,NGUNG_KINH_DOANH,9301,200,200
+TC09_TaoSP_DanhMucKhongTonTai,Áo Test Danh Mục Sai [UC03-TEST],TORANO,Kiểm tra mã danh mục 999999,DANG_BAN,999999,404,1001

@@ -1,0 +1,32 @@
+$kind: http-request
+name: "TC09 - Từ chối thêm sản phẩm với danh mục không tồn tại (404)"
+description: "TC09: Admin tạo sản phẩm với maDanhMuc=999999 -> kỳ vọng HTTP 404 (code: 1001)."
+url: "{{base_url}}/san-pham"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "tenSanPham": "Áo Test Danh Mục Sai [UC03-TEST]",
+      "thuongHieu": "TORANO",
+      "moTa": "Danh mục không tồn tại",
+      "tinhTrang": "DANG_BAN",
+      "maDanhMuc": 999999,
+      "hinhAnh": []
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{admin_token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC09 - Tu choi danh muc khong ton tai (HTTP 404, code 1001)', function () {
+          pm.response.to.have.status(404);
+          pm.expect(res.code).to.eql(1001);
+      });
+    language: text/javascript
+order: 5000

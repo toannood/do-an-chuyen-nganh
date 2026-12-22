@@ -1,0 +1,3 @@
+$kind: collection
+description: "Kiểm thử CRUD biến thể (màu, size, tồn kho, đơn giá) và các ràng buộc validation (@Min, @DecimalMin, FK 404)."
+order: 3000

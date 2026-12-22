@@ -1,0 +1,17 @@
+$kind: http-request
+name: "TC14 - Lấy chi tiết biến thể không tồn tại (ID=999999 -- 404)"
+description: "TC14: GET /api/chi-tiet-san-pham/999999 trả về HTTP 404 (code: 1013)."
+url: "{{base_url}}/chi-tiet-san-pham/999999"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC14 - Bien the khong ton tai tra ve HTTP 404 (code 1013)', function () {
+          pm.response.to.have.status(404);
+          pm.expect(res.code).to.eql(1013);
+      });
+    language: text/javascript
+order: 2000

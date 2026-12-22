@@ -1,0 +1,17 @@
+$kind: http-request
+name: "TC12.2 - Kiểm chứng sản phẩm đã trở lại DANG_BAN"
+description: "TC12.2: GET lại sản phẩm sau khi restore để xác nhận tinhTrang = DANG_BAN."
+url: "{{base_url}}/san-pham/{{created_san_pham_id}}"
+method: GET
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC12.2 - Xac nhan tinhTrang = DANG_BAN', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.data.tinhTrang).to.eql('DANG_BAN');
+      });
+    language: text/javascript
+order: 10000

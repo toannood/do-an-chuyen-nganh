@@ -1,0 +1,3 @@
+$kind: collection
+description: "Kiểm thử xem danh sách, xem chi tiết, thêm mới, cập nhật, xóa mềm (NGUNG_KINH_DOANH) và khôi phục (DANG_BAN) sản phẩm."
+order: 2000

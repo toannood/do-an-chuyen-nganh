@@ -1,0 +1,25 @@
+$kind: http-request
+name: "TC07 - Cảnh báo khi nhấn nút (+) vượt tồn kho"
+description: "Cảnh báo khi nhấn nút (+) vượt tồn kho | Mong đợi: Khi sản phẩm đã đạt số lượng tối đa trong kho là 8, người dùng tiếp tục nhấn nút (+), hệ thống hiển thị thông báo: “Sản phẩm chỉ còn tối đa 8 sản phẩm trong kho”. Số lượng sản phẩm vẫn giữ nguyên là 8, không tăng thêm.Số lượng sản phẩm trong giỏ hàng và csdl không đổi.Tổng tiền giỏ hàng vẫn giữ nguyên là 5.592.000đ"
+url: "{{base_url}}/gio-hang/items/{{cart_item_id}}?maTaiKhoan={{ma_tai_khoan}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "soLuong": 999
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('TC07 - Tu choi nhan (+) vuot ton kho (HTTP 400)', function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 5000

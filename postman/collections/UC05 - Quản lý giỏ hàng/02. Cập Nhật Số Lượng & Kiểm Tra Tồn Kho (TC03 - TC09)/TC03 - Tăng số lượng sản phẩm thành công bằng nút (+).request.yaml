@@ -1,0 +1,25 @@
+$kind: http-request
+name: "TC03 - Tăng số lượng sản phẩm thành công bằng nút (+)"
+description: "Tăng số lượng sản phẩm thành công bằng nút (+) | Mong đợi: Số lượng Short khaki HSBK800 tăng từ 1 lên 2, được lưu vào CSDL; tổng tiền tạm tính tăng thêm 490.000đ."
+url: "{{base_url}}/gio-hang/items/{{cart_item_id}}?maTaiKhoan={{ma_tai_khoan}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "soLuong": 2
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('TC03 - Tang so luong thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 1000

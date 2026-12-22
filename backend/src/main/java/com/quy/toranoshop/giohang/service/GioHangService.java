@@ -157,8 +157,8 @@ public class GioHangService {
         }
 
         if (soLuongMoi == null || soLuongMoi <= 0) {
-            chiTietGioHangRepository.delete(item);
-            return capNhatTongTienVaTraVe(gioHang);
+            throw new AppException(ErrorCode.SO_LUONG_TON_KHONG_DU,
+                    "Số lượng mua tối thiểu là 1. Nếu muốn bỏ sản phẩm, quý khách vui lòng bấm nút Xóa!");
         }
 
         ChiTietSanPham chiTietSanPham = item.getChiTietSanPham();

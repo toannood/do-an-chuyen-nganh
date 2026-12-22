@@ -1,0 +1,19 @@
+$kind: http-request
+name: "TC11 - Hủy thao tác xóa sản phẩm khỏi giỏ hàng"
+description: "Hủy thao tác xóa sản phẩm khỏi giỏ hàng | Mong đợi: Khi ấn Hủy,hộp thoại đóng; Short khaki HSBK800 vẫn còn trong giỏ hàng và CSDL với số lượng 1; tổng tiền tạm tính không đổi."
+url: "{{base_url}}/gio-hang?maTaiKhoan={{ma_tai_khoan}}"
+method: GET
+headers:
+  Content-Type: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('TC11 - Kiem tra gio hang khong doi khi bam HUY BO (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 2000

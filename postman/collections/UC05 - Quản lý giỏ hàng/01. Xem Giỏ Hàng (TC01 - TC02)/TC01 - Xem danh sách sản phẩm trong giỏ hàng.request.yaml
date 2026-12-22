@@ -1,0 +1,24 @@
+$kind: http-request
+name: "TC01 - Xem danh sách sản phẩm trong giỏ hàng"
+description: "Xem danh sách sản phẩm trong giỏ hàng | Mong đợi: Hiển thị đủ hình ảnh, tên sản phẩm, màu sắc, kích thước, đơn giá và số lượng của 2 sản phẩm trong dữ liệu kiểm thử; tổng số lượng 4, tổng tiền tạm tính 4.687.000đ."
+url: "{{base_url}}/gio-hang?maTaiKhoan={{ma_tai_khoan}}"
+method: GET
+headers:
+  Content-Type: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      const res = pm.response.json();
+      pm.test('TC01 - Lay gio hang thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+          pm.expect(res.data).to.be.an('object');
+      });
+      if (res && res.data && Array.isArray(res.data.items) && res.data.items.length > 0) {
+          pm.environment.set('cart_item_id', String(res.data.items[0].id));
+      }
+    language: text/javascript
+order: 1000

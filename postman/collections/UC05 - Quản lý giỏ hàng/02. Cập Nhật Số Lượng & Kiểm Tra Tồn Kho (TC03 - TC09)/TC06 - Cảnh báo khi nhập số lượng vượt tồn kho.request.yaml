@@ -1,0 +1,25 @@
+$kind: http-request
+name: "TC06 - Cảnh báo khi nhập số lượng vượt tồn kho"
+description: "Cảnh báo khi nhập số lượng vượt tồn kho | Mong đợi: Hiển thị “Sản phẩm chỉ còn tối đa 8 sản phẩm trong kho”; tự điều chỉnh số lượng từ 7 lên mức tối đa 8 và lưu vào CSDL; tổng tiền tạm tính tăng thêm 699.000đ."
+url: "{{base_url}}/gio-hang/items/{{cart_item_id}}?maTaiKhoan={{ma_tai_khoan}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "soLuong": 999
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('TC06 - Tu choi nhap so luong vuot ton kho (HTTP 400)', function () {
+          pm.response.to.have.status(400);
+      });
+    language: text/javascript
+order: 4000

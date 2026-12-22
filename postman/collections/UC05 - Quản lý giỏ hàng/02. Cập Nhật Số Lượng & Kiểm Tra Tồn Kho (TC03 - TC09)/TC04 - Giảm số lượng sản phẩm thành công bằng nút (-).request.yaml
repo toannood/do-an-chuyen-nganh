@@ -1,0 +1,25 @@
+$kind: http-request
+name: "TC04 - Giảm số lượng sản phẩm thành công bằng nút (-)"
+description: "Giảm số lượng sản phẩm thành công bằng nút (-) | Mong đợi: Số lượng Áo Tshirt active HSTS902 giảm từ 3 xuống 2, được lưu vào CSDL; tổng tiền tạm tính giảm 237.150đ."
+url: "{{base_url}}/gio-hang/items/{{cart_item_id}}?maTaiKhoan={{ma_tai_khoan}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "soLuong": 1
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('TC04 - Giam so luong thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 2000

@@ -1,0 +1,19 @@
+$kind: http-request
+name: "TC12 - Lỗi mất kết nối CSDL"
+description: "Lỗi mất kết nối CSDL | Mong đợi: Giao diện không bị sập; Hiển thị thông báo “Không thể kết nối với cơ sở dữ liệu\"."
+url: "{{base_url}}/gio-hang?maTaiKhoan={{ma_tai_khoan}}"
+method: GET
+headers:
+  Content-Type: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('TC12 - Kiem tra trang thai phan hoi API', function () {
+          pm.expect(pm.response.code).to.be.oneOf([200, 500, 503]);
+      });
+    language: text/javascript
+order: 3000

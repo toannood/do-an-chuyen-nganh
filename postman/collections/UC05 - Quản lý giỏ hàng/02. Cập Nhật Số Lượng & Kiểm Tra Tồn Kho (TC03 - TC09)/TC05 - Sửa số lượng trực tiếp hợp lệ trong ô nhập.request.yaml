@@ -1,0 +1,25 @@
+$kind: http-request
+name: "TC05 - Sửa số lượng trực tiếp hợp lệ trong ô nhập"
+description: "Sửa số lượng trực tiếp hợp lệ trong ô nhập | Mong đợi: Số lượng Short khaki HSBK800 cập nhật từ 1 thành 4 trên giao diện và CSDL; tổng tiền tạm tính tăng thêm 1.470.000đ."
+url: "{{base_url}}/gio-hang/items/{{cart_item_id}}?maTaiKhoan={{ma_tai_khoan}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "soLuong": 4
+    }
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('TC05 - Cap nhat so luong truc tiep thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 3000

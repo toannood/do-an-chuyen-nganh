@@ -1,0 +1,19 @@
+$kind: http-request
+name: "TC10 - Xóa sản phẩm khỏi giỏ hàng thành công"
+description: "Xóa sản phẩm khỏi giỏ hàng thành công | Mong đợi: Khi ấn xác nhận,hộp thoại đóng; Short khaki HSBK800 bị xóa khỏi giao diện và CSDL; hiển thị “Đã xóa sản phẩm khỏi giỏ hàng”. Tổng tiền tạm tính giảm 490.000đ, từ 4.687.000đ xuống 4.197.000đ; giỏ còn GWCF303 với số lượng 3."
+url: "{{base_url}}/gio-hang/items/{{cart_item_id}}?maTaiKhoan={{ma_tai_khoan}}"
+method: DELETE
+headers:
+  Content-Type: application/json
+auth:
+  type: bearer
+  credentials:
+    token: "{{token}}"
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('TC10 - Xoa san pham khoi gio hang thanh cong (HTTP 200)', function () {
+          pm.response.to.have.status(200);
+      });
+    language: text/javascript
+order: 1000

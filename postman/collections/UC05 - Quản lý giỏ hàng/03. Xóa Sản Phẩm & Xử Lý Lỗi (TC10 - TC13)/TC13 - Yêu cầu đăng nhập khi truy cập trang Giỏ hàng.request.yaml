@@ -1,0 +1,17 @@
+$kind: http-request
+name: "TC13 - Yêu cầu đăng nhập khi truy cập trang Giỏ hàng"
+description: "Yêu cầu đăng nhập khi truy cập trang Giỏ hàng | Mong đợi: Hiển thị thông báo“Vui lòng đăng nhập để sử dụng giỏ hàng” , đồng thời chuyển đến trang “Đăng nhập”; không hiển thị danh sách sản phẩm trong giỏ hàng."
+url: "{{base_url}}/gio-hang"
+method: GET
+headers:
+  Content-Type: application/json
+auth:
+  type: noauth
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('TC13 - Chan truy cap khi chua dang nhap (HTTP 400/401)', function () {
+          pm.expect(pm.response.code).to.be.oneOf([400, 401]);
+      });
+    language: text/javascript
+order: 4000

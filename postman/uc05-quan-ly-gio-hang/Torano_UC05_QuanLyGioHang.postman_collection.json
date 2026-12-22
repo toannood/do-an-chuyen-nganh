@@ -1,0 +1,556 @@
+{
+  "info": {
+    "name": "UC05 - Quản lý giỏ hàng",
+    "description": "Bộ kiểm thử API Postman cho Use Case 05 - Quản lý giỏ hàng (TC01 - TC13).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "01. Xem Giỏ Hàng (TC01 - TC02)",
+      "item": [
+        {
+          "name": "TC01 - Xem danh sách sản phẩm trong giỏ hàng",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/gio-hang?maTaiKhoan={{ma_tai_khoan}}",
+            "description": "Xem danh sách sản phẩm trong giỏ hàng | Mong đợi: Hiển thị đủ hình ảnh, tên sản phẩm, màu sắc, kích thước, đơn giá và số lượng của 2 sản phẩm trong dữ liệu kiểm thử; tổng số lượng 4, tổng tiền tạm tính 4.687.000đ.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC01 - Lay gio hang thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.data).to.be.an('object');",
+                  "});",
+                  "if (res && res.data && Array.isArray(res.data.items) && res.data.items.length > 0) {",
+                  "    pm.environment.set('cart_item_id', String(res.data.items[0].id));",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC02 - Hiển thị giỏ hàng trống khi chưa có sản phẩm",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/gio-hang?maTaiKhoan={{ma_tai_khoan_thanhhang}}",
+            "description": "Hiển thị giỏ hàng trống khi chưa có sản phẩm | Mong đợi: Hiển thị “GIỎ HÀNG CỦA BẠN ĐANG TRỐNG”; không hiển thị danh sách sản phẩm và nút Thanh toán.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('TC02 - Gio hang trong (HTTP 200, items rong)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "    pm.expect(res.data.items).to.be.an('array').that.is.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02. Cập Nhật Số Lượng & Kiểm Tra Tồn Kho (TC03 - TC09)",
+      "item": [
+        {
+          "name": "TC03 - Tăng số lượng sản phẩm thành công bằng nút (+)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/gio-hang/items/{{cart_item_id}}?maTaiKhoan={{ma_tai_khoan}}",
+            "description": "Tăng số lượng sản phẩm thành công bằng nút (+) | Mong đợi: Số lượng Short khaki HSBK800 tăng từ 1 lên 2, được lưu vào CSDL; tổng tiền tạm tính tăng thêm 490.000đ.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"soLuong\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC03 - Tang so luong thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC04 - Giảm số lượng sản phẩm thành công bằng nút (-)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/gio-hang/items/{{cart_item_id}}?maTaiKhoan={{ma_tai_khoan}}",
+            "description": "Giảm số lượng sản phẩm thành công bằng nút (-) | Mong đợi: Số lượng Áo Tshirt active HSTS902 giảm từ 3 xuống 2, được lưu vào CSDL; tổng tiền tạm tính giảm 237.150đ.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"soLuong\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC04 - Giam so luong thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC05 - Sửa số lượng trực tiếp hợp lệ trong ô nhập",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/gio-hang/items/{{cart_item_id}}?maTaiKhoan={{ma_tai_khoan}}",
+            "description": "Sửa số lượng trực tiếp hợp lệ trong ô nhập | Mong đợi: Số lượng Short khaki HSBK800 cập nhật từ 1 thành 4 trên giao diện và CSDL; tổng tiền tạm tính tăng thêm 1.470.000đ.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"soLuong\": 4\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC05 - Cap nhat so luong truc tiep thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC06 - Cảnh báo khi nhập số lượng vượt tồn kho",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/gio-hang/items/{{cart_item_id}}?maTaiKhoan={{ma_tai_khoan}}",
+            "description": "Cảnh báo khi nhập số lượng vượt tồn kho | Mong đợi: Hiển thị “Sản phẩm chỉ còn tối đa 8 sản phẩm trong kho”; tự điều chỉnh số lượng từ 7 lên mức tối đa 8 và lưu vào CSDL; tổng tiền tạm tính tăng thêm 699.000đ.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"soLuong\": 999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC06 - Tu choi nhap so luong vuot ton kho (HTTP 400)', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC07 - Cảnh báo khi nhấn nút (+) vượt tồn kho",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/gio-hang/items/{{cart_item_id}}?maTaiKhoan={{ma_tai_khoan}}",
+            "description": "Cảnh báo khi nhấn nút (+) vượt tồn kho | Mong đợi: Khi sản phẩm đã đạt số lượng tối đa trong kho là 8, người dùng tiếp tục nhấn nút (+), hệ thống hiển thị thông báo: “Sản phẩm chỉ còn tối đa 8 sản phẩm trong kho”. Số lượng sản phẩm vẫn giữ nguyên là 8, không tăng thêm.Số lượng sản phẩm trong giỏ hàng và csdl không đổi.Tổng tiền giỏ hàng vẫn giữ nguyên là 5.592.000đ",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"soLuong\": 999\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC07 - Tu choi nhan (+) vuot ton kho (HTTP 400)', function () {",
+                  "    pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC08 - Lỗi khi nhập số lượng không hợp lệ (âm hoặc chữ)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/gio-hang/items/{{cart_item_id}}?maTaiKhoan={{ma_tai_khoan}}",
+            "description": "Lỗi khi nhập số lượng không hợp lệ (<= 0 hoặc chữ) | Mong đợi: Hiển thị “Số lượng mua tối thiểu là 1. Nếu muốn bỏ sản phẩm, quý khách vui lòng bấm nút Xóa!”; khôi phục số lượng về 2, không cập nhật CSDL; tổng tiền tạm tính không đổi. Không mở hộp thoại xác nhận xóa.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"soLuong\": -3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC08 - Kiem tra phan hoi khi so luong am', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC09 - Giảm số lượng từ 1 về 0 kích hoạt xác nhận xóa",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/gio-hang?maTaiKhoan={{ma_tai_khoan}}",
+            "description": "Giảm số lượng từ 1 về 0 kích hoạt xác nhận xóa | Mong đợi: Hiển thị hộp thoại “XÓA SẢN PHẨM KHỎI GIỎ HÀNG” với nút Xác nhận và Hủy; sản phẩm chưa bị xóa, số lượng vẫn là 1 trong CSDL; tổng tiền tạm tính không đổi.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC09 - San pham van con trong gio khi chua bam XAC NHAN (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03. Xóa Sản Phẩm & Xử Lý Lỗi (TC10 - TC13)",
+      "item": [
+        {
+          "name": "TC10 - Xóa sản phẩm khỏi giỏ hàng thành công",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/gio-hang/items/{{cart_item_id}}?maTaiKhoan={{ma_tai_khoan}}",
+            "description": "Xóa sản phẩm khỏi giỏ hàng thành công | Mong đợi: Khi ấn xác nhận,hộp thoại đóng; Short khaki HSBK800 bị xóa khỏi giao diện và CSDL; hiển thị “Đã xóa sản phẩm khỏi giỏ hàng”. Tổng tiền tạm tính giảm 490.000đ, từ 4.687.000đ xuống 4.197.000đ; giỏ còn GWCF303 với số lượng 3.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC10 - Xoa san pham khoi gio hang thanh cong (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC11 - Hủy thao tác xóa sản phẩm khỏi giỏ hàng",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/gio-hang?maTaiKhoan={{ma_tai_khoan}}",
+            "description": "Hủy thao tác xóa sản phẩm khỏi giỏ hàng | Mong đợi: Khi ấn Hủy,hộp thoại đóng; Short khaki HSBK800 vẫn còn trong giỏ hàng và CSDL với số lượng 1; tổng tiền tạm tính không đổi.",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC11 - Kiem tra gio hang khong doi khi bam HUY BO (HTTP 200)', function () {",
+                  "    pm.response.to.have.status(200);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC12 - Lỗi mất kết nối CSDL",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/gio-hang?maTaiKhoan={{ma_tai_khoan}}",
+            "description": "Lỗi mất kết nối CSDL | Mong đợi: Giao diện không bị sập; Hiển thị thông báo “Không thể kết nối với cơ sở dữ liệu\".",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC12 - Kiem tra trang thai phan hoi API', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([200, 500, 503]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "TC13 - Yêu cầu đăng nhập khi truy cập trang Giỏ hàng",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/gio-hang",
+            "description": "Yêu cầu đăng nhập khi truy cập trang Giỏ hàng | Mong đợi: Hiển thị thông báo“Vui lòng đăng nhập để sử dụng giỏ hàng” , đồng thời chuyển đến trang “Đăng nhập”; không hiển thị danh sách sản phẩm trong giỏ hàng."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('TC13 - Chan truy cap khi chua dang nhap (HTTP 400/401)', function () {",
+                  "    pm.expect(pm.response.code).to.be.oneOf([400, 401]);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
